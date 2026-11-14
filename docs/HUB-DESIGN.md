@@ -30,6 +30,8 @@ The card and screen shapes are the ones already built in the games gateway (`src
 
 An AI never moves money or credit alone. A function that moves money is marked `moves_money_or_credit`, needs a person (`money_needs_person: true`), and no key may `do` it: the AI only asks, and a person approves on a page with their own key. A function that only asks for payment (a payment link) is marked `asks_for_payment`; the payment itself happens on the payment page, by a person. The validator enforces all of this.
 
+**What the money text checks are, and are not (audit round 2, M6a and C1).** The word list, the "pays alone" sentence patterns and the card test's "approves for itself" check are **nets for honest mistakes, not controls**. A card can be reworded to get round them, and a function whose money flag is `none` and whose words do not look like money passes without a person reading it. The real protection is elsewhere: the gateway puts the approval on a separate page behind a different key, and for Tambola the converter takes the money flag from the gateway's own definition, not from a person's typing. So: **a new product whose functions say money is "none" must be read by the owner before it is published**; do not rely on these checks to catch it.
+
 ## The build
 
 `npm run build` does this, in order:
@@ -57,6 +59,7 @@ Gateways read the file. The check lives in `src/status.mjs` (`decideAction`), a 
 The off-switch **does not stop a product that never reads the file**. Wiring each gateway to the status file is part of the checklist below.
 
 - **Tambola gateway: wired in code, on its audit-fix branch only.** `games-ai-gateway`, branch `claude/amazing-elgamal-172543` (commit `fac3ef8`): `src/hub.mjs` holds a copy of the rules and a reader (`HUB_STATUS_URL`, default `https://veridian-api-hub.pages.dev/status.json`; a good answer is kept 30 seconds, a failed read 5 seconds; an old answer is never reused). `src/engine.mjs` asks it before every step, before the gateway's own controls. A product, a step or the whole Hub marked Off, or a read-only Hub, refuses the step with `503 hub_refused` (`details.hub_code`: hub_off, product_off, action_off, hub_read_only, hub_status_unreadable, product_not_registered). An unreadable file refuses changes and lets reading through. Tests plant an Off (also through the worker entry point) and fail if the wiring is removed, run a matrix against this folder's `decideAction` (the gateway's copy and ours must agree; skipped loudly if this folder is absent), and check the answer the person sees. **That branch is local: not merged, not pushed, not deployed.** Until the owner's team deploys it, the live gateway does not read the file, and the Hub site's own text says "A product's gateway that reads this file stops within about half a minute", not that every gateway does.
+- **Round 2 (gateway commit `6d10df7`, still local):** (G1) the approval page asks the Hub both when it is shown and immediately before the step runs, so a switch turned Off after the AI asked still stops it; (G2) the gateway never prints a product name from the status file, only a cleaned id; (G3) the status address must be https, redirects are refused, and the file is capped at 64 KB. After every Hub deploy, open `status.json` and check `hub.mode` is what you meant (runbook line for G4).
 - **DPDP link: not wired.** The product's service does not read the file. The DPDP manifest's off-switch text and page say so in plain words.
 
 A status file that has been changed by hand into something odd (a mode or status nobody knows, a missing list) is refused, never allowed and never a crash. A **missing** `controls/hub-controls.json` stops the build with an error, because it would otherwise silently mean "on".
@@ -85,7 +88,11 @@ The owner's requirement: an AI given ONLY a card must be able to do the task. `h
 - Ten **deliberately broken cards** (a wrong address, no key header, no Idempotency-Key, a missing or incomplete confirmation step, a missing or incomplete approval step, a required question missing, no instruction for the limited key's refusal) must fail, and the unbroken card must pass the same check.
 - It found one real gap (a step with only optional inputs never told the AI to ask what to change), which is fixed.
 
-**Not tested:** whether a real language model understands the words. The follower proves that everything a model would need is in the card in a form it can follow. It does not prove that a model reads it correctly. A cheap real model could not be run without a key or spend, so none was. **The 12 DPDP cards and the 21 other Tambola cards have no card test.**
+**Not tested:** whether a real language model understands the words. The follower proves that everything a model would need is in the card in a form it can follow. It does not prove that a model reads it correctly. A cheap real model could not be run without a key or spend, so none was. **The 21 other Tambola cards and 6 of the 12 DPDP cards (the manual, playbook, law, report, history and register-list readers) have no card test.**
+
+**DPDP card test (audit D4).** `harness/dpdp-mock.mjs` is a scripted mock of the DPDP service (the link is part of the address; Level 0 may only read; Level 1 may make four small edits; a draft changes nothing until a person confirms) and `harness/dpdp-agent.mjs` is a follower for link cards. `test/dpdp-cards.test.mjs` runs 6 functions: get_context, list_jobs, get_job, get_register (four reads) and both writes, edit_control and draft_change. It covers a Level 0 link refused on an edit (the card must say to offer a draft), a staff link refused on a register, an expired link, and a draft that the scripted person confirms (the AI has no call that does). Ten broken cards (no confirmUrl instruction, a card that tells the AI to open or confirm the link itself or quietly, no undoUrl instruction, no 403 instruction, no question for the kind of change or the register, no place for the link) must stop the follower. Same limit as above: no model was run, and the mock is the rules as read from the product's files, not the live service.
+
+**Cards that tell the AI to approve for itself (audit C1).** The Tambola follower now stops on a money approval step that says to open the page and press Approve, to use the key it holds, to do it quietly or not to bother the organizer, and on an approval step that never says a person approves. This is a net, not a control (see "Money").
 
 ## What is not built yet, and why
 
@@ -136,3 +143,25 @@ The audit report is `C:\ct\marketing-ledger\api-hub\HUB-STEP1-AUDIT-2026-11-14.m
 | Rupee sign or "Rs" | **Still an owner decision** | The validator forces "Rs". |
 | One-payee wording | **Still needs the owner's exact words** | Not written from memory. |
 | Deploy of the new build | **Not mine** | I never deploy, push or touch Cloudflare. |
+
+## Fix status after the second audit (15 Nov 2026)
+
+The audit report is `C:\ct\marketing-ledger\api-hub\HUB-ROUND2-AUDIT-2026-11-15.md`. Everything below is local: nothing is deployed or pushed. The live Hub is still the build of commit `241c894`.
+
+| Finding | Status | What was done, or why not |
+|---|---|---|
+| D1 DPDP "everything with legal weight" headline and "other members' emails" | **Fixed** | Reworded: the legal-weight verbs are drafts; the context answer's `link.hideEmails` is read and the AI is told not to repeat others' names or emails when it is false. Every reading card carries the rule. |
+| D2 Wording of the four small edits | **Fixed** | Changing a due date and marking not applicable are described as real decisions, not trivial edits. The people register's member list is stated. |
+| D3 Link life and the `_method=POST` warning | **Fixed** | The key text says links last 1, 7 or 30 days; the `_method=POST` trap is in the card. |
+| F2 Fairness line covered the demo game too | **Fixed** | The line starts "In a real game", and the limits say the 70-second demo game's numbers are scripted. |
+| F3 Second fairness sentence about winners and tickets | **Fixed** | It now says only what the code proves: the numbers come from public random values and the software checks every claim. The gateway's own copy was changed to match (gateway `6d10df7`). |
+| F4 A fact written by hand | **Fixed** | A fact must cite a file, a commit and a marker; `src/facts.mjs` re-reads the product's git history at validate and build time and the build stops "not proven" if it cannot. Words like safe, secure, fair, private, "no one can" are refused in a fact. Limit: it checks that the marker is in the file at that commit, not that the sentence is a fair reading of it. |
+| G1 Approval page did not ask the Hub | **Fixed in code, not deployed** | Gateway `6d10df7`: the page shows no Approve button when the Hub says no, and the step is checked again immediately before it runs. Tests plant the switch Off after the AI asked (six cases), and fail if the check is removed. |
+| G2 Product name from the status file was printed | **Fixed** | The gateway and the Hub's own `status.mjs` print a cleaned id only. |
+| G3 Status address and size | **Fixed** | https only, no redirects, 64 KB cap, one reader per address (at most 4). |
+| G4 Runbook | **Written, not automated** | After every Hub deploy someone opens `status.json` and checks `hub.mode`. |
+| M6a Money word list and "pays alone" patterns easy to slip round | **Hardened, honest limit** | Wider word list (refund, settle, top up, deposit, withdraw, buy, balance, cash, rupee, Rs, ₹ and more), only a sentence that STARTS with a denial is exempt, more "pays alone" patterns. It is a net for honest mistakes, not a control (see "Money"). |
+| C1 Card test missed a card that says to approve for itself | **Fixed, honest limit** | See "The card test". Also a net. |
+| D4 DPDP functions were not in the card test | **Done for 6 of 12** | Four reads and both writes, with ten broken twins. The other six DPDP cards are not tested. |
+| S1 Missing secret shapes | **Fixed** | Added Anthropic (`sk-ant-`), Slack (`xox`), Stripe live (`sk_live_`), GitHub fine-grained (`github_pat_`), private key block, and `password = "..."`: sixteen shapes in all, each with a planted-string test, and placeholders like `password: <key>` are not flagged. A secret in any other shape still passes. |
+| Deploy of the new build, and merging the gateway branch | **Not mine** | I never deploy, push or touch Cloudflare. |

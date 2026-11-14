@@ -52,9 +52,11 @@ It also refuses a money step that does not need a person, a key that may "do" a 
 
 **Money honesty (audit M6).** A function whose money flag is `none` but whose id, title, text or inputs mention payment (pay, refund, credit, fee, price and so on) is refused unless it carries `money_reviewed` with a named reviewer, a date and the reason no money moves. A card sentence that says an AI may pay or approve alone is refused (a sentence that denies it is fine). Every Tambola review today was written by the builder session and has `human_confirmed: false`: **no human has signed any of them yet.**
 
+**These money text checks are nets for honest mistakes, not controls (audit round 2, M6a and C1).** A card can be reworded round them. The real protection is the gateway (approval on a separate page behind a different key; for Tambola the converter takes the money flag from the gateway). A new product whose functions say money is "none" must be read by the owner before it is published.
+
 **Facts.** A line an AI may repeat (for example the fairness line) must carry evidence: a file, the commit that was read and a marker text. The converter writes it only if it finds the marker in the product's own code, and the validator refuses "we", "100%", "certified", "guaranteed" and "cheat-proof".
 
-Anything that looks like a key or secret (ten shapes, see `src/secrets.mjs`) stops the build, both in a manifest and in anything the build writes into `dist/`. The build writes into `dist.tmp` first and swaps it in only when everything is clean, so a failed build leaves the old `dist/` as it was.
+Anything that looks like a key or secret (sixteen shapes, see `src/secrets.mjs`) stops the build, both in a manifest and in anything the build writes into `dist/`. The build writes into `dist.tmp` first and swaps it in only when everything is clean, so a failed build leaves the old `dist/` as it was.
 
 ## Products that use a link instead of a key
 
@@ -73,11 +75,16 @@ A gateway asks `decideAction(status, { product, action, kind })` from `src/statu
 **Who reads the file today:**
 
 - **Corporate Tambola gateway: yes, in code, on the audit-fix branch** (`claude/amazing-elgamal-172543`, commit `fac3ef8` and the ones before it, in `games-ai-gateway`). It reads `HUB_STATUS_URL` (default `https://veridian-api-hub.pages.dev/status.json`) and refuses a step with `503 hub_refused` when the product, the step or the whole Hub is Off, or the Hub is read-only. It keeps the answer for 30 seconds (5 seconds after a failed read), never reuses an old answer, and refuses changes when the file cannot be read (looking still works). A test that plants an Off fails if the wiring is removed, and a test compares the gateway's copy of the rules with this folder's `decideAction`. **That branch is local only: it is not merged, pushed or deployed, so the live gateway does not read the file until the owner's team deploys it.**
+- **Round 2 (audit G1 to G3), gateway commit `6d10df7`, still local:** the approval page asks the Hub when it is shown and again just before the step runs; the gateway never prints a product name from the status file; the status address must be https, with no redirects and a 64 KB cap. After every Hub deploy, open `status.json` and check `hub.mode`.
 - **Veridian DPDP link: no.** The product's service does not read the file. Marking DPDP Off in the Hub changes this site only; the product page says so in plain words. To stop the service itself the person revokes their link, or the product's owner switches the service off in its own hosting.
 
 ## The card test
 
 `harness/` holds a scripted **mock of the games gateway** and a scripted **card follower** that is given only an Instruction Card and does what a careful assistant would do with it. `test/cards.test.mjs` runs it on 9 Tambola functions, including both money ones (`create_payment_link`, `cancel_game`/`reopen_game`) and the steps that need a typed sentence, and a deliberately broken card that must fail. No real model is called and nothing is spent. See [docs/HUB-DESIGN.md](docs/HUB-DESIGN.md) for exactly what that does and does not prove. The DPDP cards have **no** such test.
+
+The same test now also covers the DPDP link (`test/dpdp-cards.test.mjs`): four reads (get_context, list_jobs, get_job, get_register) and both writes (edit_control, draft_change), with ten broken cards that must fail. Six of the 12 DPDP cards and 21 Tambola cards are not covered. No real model was run.
+
+The status of every second-audit finding (D1 to D4, F2 to F4, G1 to G4, M6a, C1, S1) is in the table at the end of [docs/HUB-DESIGN.md](docs/HUB-DESIGN.md).
 
 ## Folder map
 
