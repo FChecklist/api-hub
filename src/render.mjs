@@ -85,8 +85,9 @@ export function llmsTxt(items, status) {
     out.push(`## ${m.name} [${st.status}]`, m.summary, "");
     if (st.status === "Off") { out.push(`OFF: ${st.reason ?? ""} Every function refuses. Do not try.`, ""); continue; }
     for (const f of m.facts ?? []) out.push(`You may say (proven in the product's own code, see its page): ${f.line}`, "");
-    out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`, "Functions:");
+    out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`);
     if (isLink(m)) out.push("Credential: the person's own link (the text after /ai/ in it). Put it in the address as pasted. Never show it, save it or send it anywhere else.");
+    out.push("Functions:");
     for (const a of m.actions) { if (st.disabled_actions.includes(a.id)) continue; out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`); }
     if (st.disabled_actions.length) out.push(`Switched off in the Hub (do not try): ${st.disabled_actions.join(", ")}`);
     out.push("");
