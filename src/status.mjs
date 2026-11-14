@@ -48,17 +48,19 @@ export function decideAction(status, { product, action, kind }) {
 
 function decide(status, { product, action, kind }) {
   const refuse = (code, message) => ({ allowed: false, code, message });
+  // Only the ids the caller itself uses are printed, cleaned and cut short. Nothing that the status file says about itself (a product name) is printed: it reaches an AI (audit G2).
+  const shown = (id) => String(id ?? "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 60);
   const isWrite = kind !== "read";
   if (!status || status.schema_version !== 1 || !status.hub || !status.products) return isWrite ? refuse("hub_status_unreadable", "The Hub's status file could not be read, so every change is refused until it can. Nothing was done. Tell the organizer to use the product's own console.") : { allowed: true, code: null, message: "Reading is allowed, but the Hub's status file could not be read." };
   if (!MODES.includes(status.hub.mode)) return refuse("hub_off", "The Hub's status says a mode nobody can read, so it counts as switched off. Nothing was done. Do not retry; tell the organizer to use the product's own console.");
   if (status.hub.mode === "off") return refuse("hub_off", "The Hub is switched off. Nothing was done. Do not retry; tell the organizer to use the product's own console.");
   const p = status.products[product];
-  if (!p) return refuse("product_not_registered", `The product '${product}' is not registered in the Hub. Nothing was done.`);
+  if (!p) return refuse("product_not_registered", `The product '${shown(product)}' is not registered in the Hub. Nothing was done.`);
   if (!STATUSES.includes(p.status) || !MODES.includes(p.mode) || !Array.isArray(p.disabled_actions)) return refuse("product_off", `The Hub's status for '${product}' cannot be read, so it counts as switched off. Nothing was done. Do not retry.`);
-  if (p.status === "Off" || p.mode === "off") return refuse("product_off", `${p.name} is switched off in the Hub. Nothing was done. Do not retry; tell the organizer to use the product's own console.`);
-  if (p.disabled_actions.includes(action)) return refuse("action_off", `The step '${action}' of ${p.name} is switched off in the Hub. Nothing was done. Do not retry.`);
+  if (p.status === "Off" || p.mode === "off") return refuse("product_off", `${shown(product)} is switched off in the Hub. Nothing was done. Do not retry; tell the organizer to use the product's own console.`);
+  if (p.disabled_actions.includes(action)) return refuse("action_off", `The step '${shown(action)}' of ${shown(product)} is switched off in the Hub. Nothing was done. Do not retry.`);
   if (isWrite && (status.hub.mode === "read_only" || p.mode === "read_only" || p.writes_allowed === false)) return refuse("hub_read_only", "The Hub is read-only: looking works, every change is refused. Nothing was done. Do not retry.");
-  return { allowed: true, code: null, message: p.status === "Testing" ? `${p.name} is in testing.` : "Allowed." };
+  return { allowed: true, code: null, message: p.status === "Testing" ? `${shown(product)} is in testing.` : "Allowed." };
 }
 
 /** For a gateway: fetch the status file. Returns null when it cannot be read (then decideAction fails safe). */

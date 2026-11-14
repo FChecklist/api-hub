@@ -43,8 +43,8 @@ export const findGame = (given) => [given, ...GAME_CANDIDATES].filter(Boolean).f
 export const FACT_DEFS = [
   {
     id: "no_one_knows_next_number",
-    line: "No one knows the next number. Not the organizer, a Host, a Co-host, the AI assistant, or the system itself: each number comes from a public random value (the drand beacon) that does not exist until the moment the number is called, and it is signed, so anyone can check it afterwards.",
-    limits: "This holds because the game takes each number from the public drand beacon and every phone checks its signature; it relies on that beacon being unpredictable, which is the beacon's own promise and was not tested here. It was read in the game's code, not shown by running a live game.",
+    line: "In a real game: No one knows the next number. Not the organizer, a Host, a Co-host, the AI assistant, or the system itself: each number comes from a public random value (the drand beacon) that does not exist until the moment the number is called, and it is signed, so anyone can check it afterwards.",
+    limits: "This holds because the game takes each number from the public drand beacon and every phone checks its signature; it relies on that beacon being unpredictable, which is the beacon's own promise and was not tested here. It was read in the game's code, not shown by running a live game. It is NOT true of the free 70-second demo game, whose numbers are scripted so that every part can be seen in a short time.",
     evidence: [
       { file: "packages/beacon/src/index.ts", marker: "Nothing about call k can be known before that round is published" },
       { file: "packages/beacon/src/index.ts", marker: "export function verifyRound" },

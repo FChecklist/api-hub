@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { resolve, dirname, basename } from "node:path";
 import { checkSchema } from "./jsonschema.mjs";
 import { findSecrets } from "./secrets.mjs";
+import { checkFactEvidence } from "./facts.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
@@ -36,6 +37,8 @@ function cardSentences(a) {
   out.push(["screen.text", sentences(a.screen?.text)]);
   return out;
 }
+/** Words that make a promise of safety or fairness. A fact may not use them: it may say what the code does, not that the result is safe. */
+export const PROMISE = /\b100 ?%|\b(certified|guarantee[sd]?|cheat-?proof|unhackable|tamper-?proof|safe|safely|secure|secured|unfair|fair|fairly|private|privately)\b|\b(no one|nobody|no-one) (can|could|will ever|is able)\b/i;
 const MARKUP =/[*<>|`#\\]/;
 const WE = /\b(we|our|us)\b/i;
 
@@ -120,7 +123,8 @@ export function validateManifest(m, schema = loadSchema()) {
   for (const f of m.facts ?? []) {
     const w = `fact ${f.id}`;
     if (WE.test(f.line ?? "")) add(w, 'the line says "we", "our" or "us": write "the system"');
-    if (/\b100 ?%|\b(certified|guarantee[sd]?|cheat-?proof|unhackable|tamper-?proof)\b/i.test(`${f.line} ${f.limits}`)) add(w, "the line makes a promise nobody can keep (certified, guaranteed, 100%, cheat-proof)");
+    if (PROMISE.test(`${f.line} ${f.limits}`)) add(w, "the line makes a promise nobody can keep (certified, guaranteed, 100%, cheat-proof, safe, secure, fair, private, nobody can ...)");
+    for (const p of checkFactEvidence(f)) add(w, p); // a fact must cite a file the Hub can check, at the commit it names (audit F4)
     const seen = new Set(); for (const e of f.evidence ?? []) { const k = e.file + "|" + e.marker; if (seen.has(k)) add(w, `the evidence ${e.file} is listed twice`); seen.add(k); }
   }
   // no secret anywhere in the manifest
