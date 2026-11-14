@@ -1,0 +1,133 @@
+// CONVERTER: the Corporate Tambola manifest is MADE from the gateway's own generated registry (its 30 actions, cards, roles, states and error catalog). Nothing is copied by hand.
+//   node tools/convert-tambola.mjs [--gateway <folder of games-ai-gateway>] [--out manifests/tambola.json]
+// The gateway folder is only READ. If it is not given, these are tried: the GATEWAY_DIR variable, the audit-fix worktree, then C:/ct/games-ai-gateway.
+import { existsSync, writeFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildScreen, buildWidget } from "../src/screen.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const GATEWAY_CANDIDATES = [process.env.GATEWAY_DIR, "C:/ct/games-ai-gateway/.claude/worktrees/amazing-elgamal-172543", "C:/ct/games-ai-gateway"].filter(Boolean);
+export const findGateway = (given) => [given, ...GATEWAY_CANDIDATES].filter(Boolean).find((d) => existsSync(resolve(d, "generated/bundle.generated.mjs")) && existsSync(resolve(d, "games/tambola/cards.mjs"))) ?? null;
+
+const placeholder = (v) => (typeof v === "string" ? v.replace(/\{\{game_id\}\}/g, "<game id>").replace(/\{\{start_at\}\}/g, "<date and time the organizer gave>").replace(/\{\{([a-z_]+)\}\}/g, "<$1>") : Array.isArray(v) ? v.map(placeholder) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, placeholder(x)])) : v);
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+export function convert(bundle, { code = "tambola" } = {}) {
+  const reg = bundle.registry; const g = reg.games[code];
+  const byId = Object.fromEntries(g.actions.map((a) => [a.id, a]));
+  const catalog = Object.fromEntries(reg.error_catalog.map((e) => [e.code, e]));
+  const apiBase = `${reg.api_base}/${code}`;
+  const keys = [
+    { prefix: g.credentials.organizer.prefix, name: "Organizer key", level: "full", who: "The organizer, who owns the account. Keep it to yourself; do not hand it to an AI.", how_to_get: "In the organizer's own console of the game. If it leaks, retire it there at once." },
+    { prefix: g.credentials.ai.prefix, name: "AI work key", level: "limited", who: "An AI assistant working for the organizer. It cannot pay, cancel a game that was never paid, erase, copy a game or manage keys and the team.", how_to_get: "The organizer pastes it from the console, or asks the game to e-mail a fresh 24-hour one (request_fresh_ai_key)." },
+    { prefix: g.credentials.host.prefix, name: "Host key", level: "role", who: "A Host who runs the live game for the organizer. It sees only the published games and can use a few steps.", how_to_get: "The organizer adds the Host in the console and gives the Host the key." },
+  ];
+
+  const stateFor = (a) => { for (const sm of Object.values(g.lifecycle.state_machine)) void sm; for (const [from, sm] of Object.entries(g.lifecycle.state_machine)) for (const t of sm.transitions) if (t.via === a.id) { void from; return t.to; } return a.card.when.states[0] ?? "no_game"; };
+  const linksFor = (state) => (g.state_actions[state]?.organizer ?? []).map((id) => { const b = byId[id]; const ha = b.human_approval; return { action: id, title: b.title, method: b.card.how.method, endpoint: b.card.how.endpoint, required_inputs: Object.keys(b.inputs.properties ?? {}).filter((n) => (b.inputs.required ?? []).includes(n)).map((name) => ({ name })), needs_human_approval: ha ? (ha.always ? "always" : "when the game is paid") : "no", needs_person_confirmation: !!b.confirm && !ha }; });
+
+  const actions = g.actions.map((a) => {
+    const c = a.card; const ha = a.human_approval;
+    const money = ha ? "moves_money_or_credit" : a.id === "create_payment_link" ? "asks_for_payment" : "none";
+    const state = stateFor(a);
+    const links = linksFor(state);
+    const screen0 = buildScreen({ gameTitle: g.title, state, stateMeaning: g.states[state], say: g.states[state], links, order: g.screen_order, hasTypedText: false });
+    const widget = buildWidget(screen0);
+    const props = a.inputs.properties ?? {}; const required = a.inputs.required ?? [];
+    const exBody = a.kind === "read" && c.how.method === "GET" ? null : placeholder(clone(a.example ?? {}));
+    const query = c.how.method === "GET" && Object.keys(a.example ?? {}).length ? "?" + Object.entries(placeholder(a.example)).map(([k, v]) => `${k}=${encodeURIComponent(String(v)).replace(/%3C/g, "<").replace(/%3E/g, ">").replace(/%20/g, "+")}`).join("&") : "";
+    const examplePath = c.how.endpoint + query;
+    const sampleResult = Object.fromEntries(Object.keys(a.output ?? {}).slice(0, 6).map((k) => [k, "<value>"]));
+    const how = [];
+    const add = (step, extra = {}) => how.push({ n: how.length + 1, step, ...extra });
+    add(a.id === "check_key" ? "Ask the organizer for their key: the organizer key (ctk_), the AI work key (cta_) or a Host key (cth_). Ask for nothing else. Send it only in the header Authorization: Bearer <key>." : "Make sure you have checked the key in this conversation (check_key). If not, do that first.");
+    for (const q of c.how.ask_first) add(`Ask the organizer: ${q.question}`);
+    if (a.idempotency === "required") add("Make up a new unique text of 8 to 64 characters for the Idempotency-Key header. Use the same text if you must retry this same step.");
+    add(`Call the step. ${c.how.method === "GET" ? "Put the inputs in the address." : "Send the inputs as a JSON body."}`, { example_call: { method: c.how.method, path: examplePath.startsWith(c.how.endpoint) ? c.how.endpoint + (query ? query : "") : examplePath, headers: c.how.headers, body: exBody } });
+    if (c.how.person_step) add(c.how.person_step);
+    add("Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.", { example_answer: { ok: true, action: a.id, state, result: sampleResult, say_to_organizer: g.states[state], screen_text: screen0.text } });
+
+    const when_not = [];
+    const others = Object.keys(g.states).filter((s) => !c.when.states.includes(s));
+    if (c.when.states.length && others.length) when_not.push(`Do not use it while the game is: ${others.join(", ").replace(/_/g, " ")}.`);
+    if (!a.roles.includes("host")) when_not.push("Do not use it with a Host key.");
+    if (!a.ai_key && !ha) when_not.push("Do not use it with the AI work key (cta_): the game keeps this step for the organizer's own key.");
+    if (a.kind === "write") when_not.push("Do not use it unless the organizer asked for this change.");
+    if (!when_not.length) when_not.push("Do not use it to guess: use it only when the organizer's request needs it.");
+
+    const wrong = [];
+    const code_ = (k, extra) => { if (catalog[k]) wrong.push({ code: k, do: extra ?? catalog[k].todo }); };
+    code_("missing_key"); code_("key_not_accepted"); code_("rate_limited");
+    if (Object.keys(props).length) code_("invalid_input");
+    if (JSON.stringify(a.inputs).includes('"free_text":true') || Object.values(props).some((p) => p.free_text)) code_("personal_data_refused");
+    if (Object.hasOwn(props, "game_id")) code_("game_not_found");
+    if (a.enforce_states) code_("wrong_state");
+    if (a.idempotency === "required") code_("idempotency_key_required");
+    if (ha) code_("approval_required"); else if (a.confirm) code_("confirmation_required");
+    if (!a.ai_key) code_("role_not_allowed", "Do not retry. Tell the organizer this step is done with their own key or in their console.");
+    if (a.kind === "write") code_("gateway_read_only");
+    code_("gateway_paused"); code_("game_unreachable");
+
+    const say = ["Tell the organizer in one plain sentence what happened (say_to_organizer, in your own words)."];
+    if (ha) say.push("Say clearly: this step moves money or credit, so only a person can approve it, on the page; you only asked.");
+    else if (a.confirm) say.push("Say clearly what the step does and that it cannot be undone, then ask the organizer to type the sentence themself.");
+    if (money === "asks_for_payment") say.push("Say that the AI never pays: a person opens the payment link and pays on the payment page.");
+    say.push("Then show the screen exactly as written.");
+
+    return {
+      id: a.id, title: a.title, read_write: a.kind === "read" ? "read" : "write", money, money_needs_person: money !== "none",
+      where: {
+        api: { method: c.how.method, path: c.how.endpoint },
+        roles: a.roles,
+        key_levels: [
+          { prefix: keys[0].prefix, may: a.roles.includes("organizer") ? "do" : "no" },
+          { prefix: keys[1].prefix, may: !a.roles.includes("organizer") ? "no" : a.ai_key ? "do" : ha ? "ask_only" : "no" },
+          { prefix: keys[2].prefix, may: a.roles.includes("host") ? "do" : "no" },
+        ].map((k) => (ha && k.may === "do" ? { ...k, may: "ask_only" } : k)),
+        product_screen: null,
+      },
+      inputs: clone(a.inputs),
+      card: {
+        what: c.what, why: c.why, when: c.when.note, when_not,
+        how, can: c.can, must_never: c.cannot, say,
+        show: "Show screen.text exactly as written, with its numbered choices. If the chat can show pictures or open links, also offer screen.image_url (the picture) or screen.page_url (the phone page).",
+        if_wrong: wrong,
+        next: screen0.choices.filter((x) => x.n > 0).map((x) => x.action),
+      },
+      screen: {
+        text: screen0.text, choices: screen0.choices,
+        image: { kind: "svg", how: "Every answer carries screen.image_url: the same screen as a picture (SVG). A PNG version is not built yet." },
+        page: { how: "Every answer carries screen.page_url: the same screen as a phone-sized page that stays for 24 hours and cannot change anything." },
+        widget,
+      },
+      _required: required.length,
+    };
+  });
+  for (const a of actions) delete a._required;
+
+  const limits = reg.limits;
+  return {
+    schema_version: 1, code, name: g.title, status: "Testing",
+    summary: "An AI can help an organizer set up a Corporate Tambola game: make a free draft, set the prizes and the time, look at the status, get a payment link for the finance team, and follow the live game. The AI never pays and never presses a live button.",
+    api: { where: "The Corporate Games AI gateway, a separate small web service in front of the Corporate Tambola game. It is built and tested but not deployed yet, so it has no public address.", origin: null, base_path: apiBase, deployed: false, openapi_path: "/openapi.json", docs_path: "/ai" },
+    keys,
+    limits: { per_key_per_minute: limits.per_key_minute.max, writes_per_key_per_minute: limits.write_minute.max, per_address_per_minute: limits.per_ip_minute.max, max_body_bytes: limits.max_body_bytes },
+    off_switch: { how: "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. It also reads the Hub's status file: a product the Hub marks Off refuses everything.", gateway_setting: "GATEWAY_MODE", status_path: `${reg.api_base}/status` },
+    do_not: g.do_not.filter((t) => typeof t === "string" && t.length >= 8),
+    actions,
+  };
+}
+
+async function main() {
+  const args = process.argv.slice(2); const arg = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
+  const dir = findGateway(arg("--gateway"));
+  if (!dir) { console.error("The gateway folder was not found. Give --gateway <folder> or set GATEWAY_DIR (it must hold generated/bundle.generated.mjs and games/tambola/cards.mjs)."); process.exit(2); }
+  const bundle = (await import(pathToFileURL(resolve(dir, "generated/bundle.generated.mjs")).href)).default;
+  const m = convert(bundle);
+  const out = resolve(ROOT, arg("--out") ?? "manifests/tambola.json");
+  writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  console.log(`Wrote ${out}: ${m.actions.length} functions, read from ${dir}`);
+}
+if (process.argv[1] && fileURLToPathSafe(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+function fileURLToPathSafe(p) { return resolve(p); }
