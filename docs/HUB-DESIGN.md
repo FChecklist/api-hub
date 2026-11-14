@@ -54,7 +54,10 @@ Two layers, both visible in `dist/status.json`:
 
 Gateways read the file. The check lives in `src/status.mjs` (`decideAction`), a few lines with no dependencies that a gateway can copy. The rules fail safe: if the file cannot be read, changes are refused; if the mode cannot be read, the Hub counts as off. Reading still works for a person looking.
 
-The off-switch **does not stop a product that never reads the file**. Wiring each gateway to the status file is part of the checklist below. **The Tambola gateway is not connected to it yet**: switching Tambola off in the Hub changes the Hub's pages and files, but does not stop the gateway. Today the gateway's own switch is the only one that works, and the Hub page and the Tambola manifest say so in plain words.
+The off-switch **does not stop a product that never reads the file**. Wiring each gateway to the status file is part of the checklist below.
+
+- **Tambola gateway: wired in code, on its audit-fix branch only.** `games-ai-gateway`, branch `claude/amazing-elgamal-172543` (commit `fac3ef8`): `src/hub.mjs` holds a copy of the rules and a reader (`HUB_STATUS_URL`, default `https://veridian-api-hub.pages.dev/status.json`; a good answer is kept 30 seconds, a failed read 5 seconds; an old answer is never reused). `src/engine.mjs` asks it before every step, before the gateway's own controls. A product, a step or the whole Hub marked Off, or a read-only Hub, refuses the step with `503 hub_refused` (`details.hub_code`: hub_off, product_off, action_off, hub_read_only, hub_status_unreadable, product_not_registered). An unreadable file refuses changes and lets reading through. Tests plant an Off (also through the worker entry point) and fail if the wiring is removed, run a matrix against this folder's `decideAction` (the gateway's copy and ours must agree; skipped loudly if this folder is absent), and check the answer the person sees. **That branch is local: not merged, not pushed, not deployed.** Until the owner's team deploys it, the live gateway does not read the file, and the Hub site's own text says "A product's gateway that reads this file stops within about half a minute", not that every gateway does.
+- **DPDP link: not wired.** The product's service does not read the file. The DPDP manifest's off-switch text and page say so in plain words.
 
 A status file that has been changed by hand into something odd (a mode or status nobody knows, a missing list) is refused, never allowed and never a crash. A **missing** `controls/hub-controls.json` stops the build with an error, because it would otherwise silently mean "on".
 
@@ -67,17 +70,34 @@ Do these in order. The build and the tests tell you when one is missing.
 3. **Limits.** Fill `limits` (calls a minute per key, writes a minute, per address, largest request). Say what happens when they are passed.
 4. **Tests.** Add a test in `test/` for the converter (the committed manifest equals a fresh conversion) and for the product's money steps. Run `npm test`: every test must be green.
 5. **Docs page.** Run `npm run build` and read `dist/products/<code>.html` as the owner would. Check every card reads in plain words and every screen makes sense.
-6. **Off-switch.** Make the product's gateway call `decideAction` before each function (and `loadStatus` to fetch the file). Test that a product marked Off refuses, and that an unreadable status file refuses changes. Add an entry to `controls/hub-controls.json` only when the owner wants an override.
+6. **Off-switch.** Make the product's gateway call `decideAction` before each function (and `loadStatus` to fetch the file). Test that a product marked Off refuses, and that an unreadable status file refuses changes. Add an entry to `controls/hub-controls.json` only when the owner wants an override. If the product cannot do this yet, its manifest's `off_switch.how` must say so plainly (the DPDP manifest does).
 7. **Status.** Keep the product `Testing` until its API is deployed and proven. Only then change it to `Live` and fill `api.origin` and `api.deployed`.
+8. **Credential.** A product whose credential is a link (not a key header) sets `api.auth: "link_token"` and names its key kinds `level0`, `level1` ... The Hub then says the link is never to be shown or stored.
+9. **Card test.** Run the scripted card follower on the product's main functions (see "The card test"). The DPDP product does not have this yet.
+
+## The card test: what was tested and what was not
+
+The owner's requirement: an AI given ONLY a card must be able to do the task. `harness/` and `test/cards.test.mjs` test this **without a model and without spending anything**:
+
+- `harness/mock-gateway.mjs` is a scripted mock of the games gateway with its own small rule table (keys, the limited AI key, idempotency, the typed sentence, the person's approval page). The table is compared with the real gateway's own generated actions (skipped loudly if the gateway folder is absent).
+- `harness/card-agent.mjs` is a scripted follower. It reads only the card: it asks the questions the card lists, builds the call from the example call, follows the card's own steps for `confirmation_required` and `approval_required`, and never types the sentence or presses Approve (only the scripted person can).
+- It runs on 9 Tambola functions: check_key, list_games, game_status, create_game, change_settings, create_payment_link, erase_guest_data, cancel_game and reopen_game. That includes both money steps (a payment link, and cancelling or reopening a paid game) and the steps that need a typed sentence. It also runs the limited AI key against a step that key may not do.
+- Ten **deliberately broken cards** (a wrong address, no key header, no Idempotency-Key, a missing or incomplete confirmation step, a missing or incomplete approval step, a required question missing, no instruction for the limited key's refusal) must fail, and the unbroken card must pass the same check.
+- It found one real gap (a step with only optional inputs never told the AI to ask what to change), which is fixed.
+
+**Not tested:** whether a real language model understands the words. The follower proves that everything a model would need is in the card in a form it can follow. It does not prove that a model reads it correctly. A cheap real model could not be run without a key or spend, so none was. **The 12 DPDP cards and the 21 other Tambola cards have no card test.**
 
 ## What is not built yet, and why
 
-- **No deploy.** Nothing is on Cloudflare. The Pages project `veridian-api-hub` is empty on purpose; deploying is the owner's decision.
+- **The Hub is deployed only as an earlier build.** The live copy at https://veridian-api-hub.pages.dev (status Testing) is the build of commit `241c894`. Everything after it needs a new build and upload by the owner's team.
 - **No keys, limits or call log console.** Step 2 of the plan. Today `limits` only describes what a product's own gateway enforces.
-- **The Tambola gateway does not read the status file yet.** The gateway was not touched. The rules and tests are here; the wiring is its own small job. Until it is done, the Hub says plainly that the product's own switch is the only one that works.
-- **Only one product.** Corporate Tambola. Its status is `Testing` because its gateway is not deployed.
+- **The Tambola gateway reads the status file only on a branch** (see above): not merged, pushed or deployed. The DPDP service does not read it at all.
+- **Two products.** Corporate Tambola (Testing: its gateway is not deployed) and the Veridian DPDP AI link (Testing).
+- **DPDP limits.** Its card wording and screens are **hand-written**, not generated. Its deployment was taken from the product's own README and was not checked: the manifest says "deployed: false" and the page says the Hub did not check. The shared idea pool and the old snapshot are left out on purpose. No DPDP function moves money. Nobody has run a real AI on these cards.
 - **Screen pictures are SVG only.** The gateway has no PNG yet either.
-- **Not tested with a real AI.** The cards and screens follow the gateway's rules and pass the validator, but nobody has watched a real assistant use them.
+- **Not tested with a real AI.** The cards and screens follow the gateway's rules and pass the validator and the scripted card test, but nobody has watched a real assistant use them.
+- **Example answers are placeholders.** They show the shape only; no recorded real answers exist.
+- **No human has signed the money reviews.** Every `money_reviewed` entry in the Tambola manifest has `human_confirmed: false`.
 - **No sign-in or owner console.** The owner edits `controls/hub-controls.json` by hand and runs the build.
 
 ## Fix status after the independent audit (14 Nov 2026)
@@ -86,7 +106,7 @@ The audit report is `C:\ct\marketing-ledger\api-hub\HUB-STEP1-AUDIT-2026-11-14.m
 
 | Finding | Status | What was done, or why not |
 |---|---|---|
-| H1 A page said the gateway reads the Hub status file | **Fixed** | The Tambola manifest (made by the converter) and the Hub page now say it is not connected yet and that the gateway's own switch is the only one that works. The gateway was not changed. |
+| H1 A page said the gateway reads the Hub status file | **Fixed, then made true** | First the pages were made honest ("not connected yet"). Then the gateway was wired (`games-ai-gateway` branch `claude/amazing-elgamal-172543`, commit `fac3ef8`, local only) and only after the wiring and its tests existed was the Tambola off-switch sentence made positive again. The wiring is not deployed; the sentence says what the gateway does, which is true of that branch. |
 | M1 Product page scrolls sideways at 390 px | **Fixed** | Long text wraps and tables scroll inside themselves. Measured in a real browser at 390 px with all 30 panels open: the page is 390 wide (home page too). |
 | M2 Secret guard too narrow | **Fixed** | Ten shapes in `src/secrets.mjs`, a planted-string test for each (it also proves no other pattern catches that string, so removing a pattern fails its test), and a scan of every file in `dist/` at the end of the build. |
 | M3 Money tools did not say a person approves | **Fixed** | The fixed sentence comes first for every money step in `mcp-tools.json` and the OpenAPI summary and description. |
@@ -95,11 +115,24 @@ The audit report is `C:\ct\marketing-ledger\api-hub\HUB-STEP1-AUDIT-2026-11-14.m
 | M5b The first answer of money and confirmation steps was missing from the how-steps | **Fixed** | Each such step now has a how-step with the first answer (`approval_required` or `confirmation_required`) and what to do. |
 | M5c Speed list contradicted its own question | **Fixed** | The list of speeds is removed; the default is 12 and the question explains it. |
 | M5d `create_game` "when not" was wrong | **Fixed** | Written by hand in the converter. |
-| M6 The money flag is self-declared | **Not fixed** | Not in this round's order. A word-list check needs a named human reviewer flag in the schema and a review of every Tambola read step that mentions payment. Open question for the gateway owner: what happens to the price when `change_settings` raises `max_players` on a paid game. |
+| M6 The money flag is self-declared | **Fixed, with a limit** | The validator refuses a function whose flag is `none` when its id, title, text or inputs mention payment, unless `money_reviewed` names a reviewer, a date and why no money moves. It also refuses card sentences that say an AI may pay or approve alone (negations are fine). Tests fail if either rule is removed. The 8 Tambola reviews were written by the builder session: **no human has signed them** (`human_confirmed: false`). Still open for the gateway owner: what happens to the price when `change_settings` raises `max_players` on a paid game. |
 | L1 `decideAction` and the controls file | **Fixed** (one part cannot be) | Odd modes or statuses and a missing list are refused and never crash; a missing controls file is a build error. A gateway that labels a write as "read" cannot be caught from here: wire it with the kind taken from the manifest. |
 | L2 Test and build hygiene | **Fixed** | The skipped converter tests say "SKIPPED, NOT PROVEN"; the manifest records the gateway commit it was made from (`source`); the comment in `screen.mjs` names the right test file; the build writes to `dist.tmp` and swaps. |
-| L3 Owner wording: fairness line | **Not fixed, on purpose** | "No one knows the next number" was not added. The gateway does not contain the game's random-source code, and it could not be proved from there that the line is true for every mode (a Host presses Next number in host-calling mode). Add it once the game's own code is checked. |
+| L3 Owner wording: fairness line | **Added, with evidence** | The game's own code (`packages/beacon/src/index.ts` and `control.ts`, commit `c6897f29061c`) was read: numbers come from a public random beacon (drand) and can be checked against it; the code says nothing about a call can be known before its round is published, that it is unknown to everybody (the Host included), and that nobody can choose a number. The manifest carries the line, the files, the commit and the marker texts, and the converter writes it only if it finds them. **Limits, printed with it:** it was not shown by running a live game, and it relies on the beacon's own promise that a round cannot be predicted. |
 | L3 Rupee sign or "Rs" | **Not fixed: owner decision** | The validator forces "Rs". The owner must say which wins; then the validator and the cards change together. |
 | L3 One-payee wording | **Not fixed: needs the owner's exact words** | Not written from memory. |
 | L4 Screens offered steps the safe key cannot use | **Fixed** | Those steps now read "(the organizer does this)" on every screen. |
-| L5 Files an AI reads | **Partly fixed** | `llms.txt` says how to send a key; `_headers` stops `status.json` being cached and adds `nosniff`. The API address is still unknown until the gateway is deployed. |
+| L5 Files an AI reads | **Partly fixed** | `llms.txt` says how to send a key (and, for a link product, that the link is the credential); `_headers` stops `status.json` being cached and adds `nosniff`. The Tambola API address is still unknown until the gateway is deployed. |
+
+## Work ordered after the fix round (15 Nov 2026)
+
+| Order | Status | What was done, or why not |
+|---|---|---|
+| Gateway reads the Hub status file | **Done in code, not deployed** | See "The off-switch". Gateway commit `fac3ef8`, local branch only. The owner's team must merge and deploy it. |
+| M6 money honesty | **Done** | See the table above. |
+| Fairness line | **Added, with evidence** | See the table above. |
+| Card test, at least 6 functions including both money ones | **Done, scripted only** | See "The card test". No real model was used. |
+| Next product: Veridian DPDP AI link | **Done as Testing** | `manifests/dpdp.json`, 12 functions, made through the same validator. Paths, verbs and shapes come from the product's own `api-definition.ts` by `tools/convert-dpdp.mjs`, which stops if the product adds an endpoint or changes a verb list. **The cards and screens are hand-written** and say so. Drafts and four small undoable edits only; no money; the link is never shown; no personal details in free text. Left out: the shared idea pool (other organisations read it) and the old snapshot. |
+| Rupee sign or "Rs" | **Still an owner decision** | The validator forces "Rs". |
+| One-payee wording | **Still needs the owner's exact words** | Not written from memory. |
+| Deploy of the new build | **Not mine** | I never deploy, push or touch Cloudflare. |
