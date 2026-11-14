@@ -123,11 +123,13 @@ test("DRIFT: when the product marks a function money-sensitive, or adds a money-
   x.functions.find((f) => f.id === "create_rfi").money_sensitive = true; assert.ok(!directSplit(x).direct.some((d) => d.id === "create_rfi"));
   assert.ok(checkAgainstProduct(projexa(), x).some((p) => p.includes("create_rfi") && /does not allow to be direct/.test(p)), "the committed card still lists create_rfi as direct, which the rule no longer allows");
   const y = plain(); y.functions.find((f) => f.id === "create_wiki_page").declared_params.push("unitPrice"); assert.ok(!directSplit(y).direct.some((d) => d.id === "create_wiki_page"));
-  const z = plain(); z.functions.push({ id: "pay_vendor_now", label: "Pay", module: "meetings", kind: "write", link_level: 1, money_sensitive: false, min_role_rank: 2, declared_params: ["note"], required: [] });
+  const z = plain(); z.functions.push({ id: "create_site_note", label: "Note", module: "meetings", kind: "write", link_level: 1, money_sensitive: false, min_role_rank: 2, declared_params: ["note"], required: [] });
   // A NEW level-1 function in an ordinary area is direct by the rule (the rule is about areas and field names, which is why a human must read new functions) ...
-  assert.ok(directSplit(z).direct.some((d) => d.id === "pay_vendor_now"));
+  assert.ok(directSplit(z).direct.some((d) => d.id === "create_site_note"));
+  // R2: and a new function with a payment word in its name is never direct, whatever its area
+  const z2 = plain(); z2.functions.push({ ...z.functions.at(-1), id: "pay_vendor_now" }); assert.ok(!directSplit(z2).direct.some((d) => d.id === "pay_vendor_now"));
   // ... but it can never get onto the card quietly: the committed card does not list it, and the drift check says so.
-  assert.ok(checkAgainstProduct(projexa(), z).some((p) => p.includes("pay_vendor_now") && /does not list it/.test(p)));
+  assert.ok(checkAgainstProduct(projexa(), z).some((p) => p.includes("create_site_note") && /does not list it/.test(p)));
 });
 test("DRIFT: a hand edit that puts a delete, a money change or attendance on the direct list is caught", { skip }, () => {
   const x = product();
@@ -137,4 +139,10 @@ test("DRIFT: a hand edit that puts a delete, a money change or attendance on the
   }
   const m2 = projexa(); fn(m2, "make_change").where.key_levels.find((k) => k.prefix === "level0").may = "do"; assert.ok(checkAgainstProduct(m2, x).some((p) => /Level 0/.test(p)));
   const m3 = projexa(); fn(m3, "make_change").card = JSON.parse(JSON.stringify(fn(m3, "make_change").card).replace(/no undo/gi, "an undo")); assert.ok(checkAgainstProduct(m3, x).some((p) => /no undo/.test(p)));
+});
+
+test("DRIFT (R2): the committed copy of the product registry (tools/projexa-registry.snapshot.json) is exactly what the product says now", { skip }, async () => {
+  const { snapshotOf, loadDirectFiles } = await import("../src/projexa-direct.mjs");
+  const fresh = snapshotOf(product(), null); const have = loadDirectFiles().snapshot;
+  assert.deepEqual({ ...have, note: null, source: null }, { ...fresh, note: null, source: null }, "run npm run convert:projexa and commit the new copy; if the direct list changes, a person must read it and edit tools/projexa-direct-allowed.json");
 });

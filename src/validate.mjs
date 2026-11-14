@@ -7,6 +7,7 @@ import { resolve, dirname, basename } from "node:path";
 import { checkSchema } from "./jsonschema.mjs";
 import { findSecrets } from "./secrets.mjs";
 import { checkFactEvidence } from "./facts.mjs";
+import { checkDirectList } from "./projexa-direct.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
@@ -77,6 +78,8 @@ export function validateManifest(m, schema = loadSchema()) {
   const ids = new Set(); const dup = new Set();
   for (const a of m.actions) { if (ids.has(a?.id)) dup.add(a.id); ids.add(a?.id); }
   for (const d of dup) add(`function ${d}`, "the id is used twice");
+  // PROJEXA (round-3 audit R2): the short list of changes an AI may make at once is checked on EVERY build against the committed list, the committed copy of the product registry and a hard floor (no claim, delete, money, time or pay step)
+  if (m.code === "projexa") for (const p of checkDirectList(m)) add("function make_change", p);
   const prefixes = new Set((m.keys ?? []).map((k) => k.prefix));
 
   if (m.status === "Live" && !(m.api?.deployed === true && m.api?.origin)) add("status", "a product can be Live only when its API is deployed and its https origin is known (use Testing until then)");

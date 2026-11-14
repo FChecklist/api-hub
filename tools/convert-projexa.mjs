@@ -36,28 +36,9 @@ const TOOLS_16 = ["list_projects", "get_portfolio", "get_context", "list_records
 const ROLE_WORDS = [[1, "viewer"], [2, "member"], [3, "manager"], [4, "branch manager"], [5, "admin"], [6, "platform admin"]]; // role-rank.ts of the product, as the manual prints it
 const rolesFrom = (rank) => ROLE_WORDS.filter(([r]) => r >= rank).map(([, w]) => w);
 
-// ---- DIRECT_RULE (HAND-WRITTEN POLICY, flagged in the manifest): which changes the Hub's cards let an AI make at once ----
-/** Modules the Hub's author read and judged to hold ordinary working records (meetings, RFIs, notes, plans). Anything in another module is ask-only. */
-export const DIRECT_MODULES = new Set(["meetings", "interior", "schedule", "rfis", "work_progress", "documents", "drawings", "milestones", "permits", "punch_list", "site_diary", "submittals", "wiki"]);
-/** A function id that is about people's attendance, time, pay or personal records is ask-only. */
-export const PERSONAL_RE = /attendance|timesheet|time_entry|roster|payroll|salary|wage|employee|leave|hr_/i;
-/** A parameter name that is a sum of money: the function is ask-only. (A quantity is not money.) */
-export const MONEYISH_PARAM = /amount|rate|cost|price|total|budget|salary|wage|paid|payment|fee|tax|gst|currency|exchange|value/i;
-/** The computed split of the product's write functions. */
-export function directSplit(x) {
-  const del = new RegExp(x.delete_id_re); const direct = []; const ask = [];
-  for (const f of x.functions.filter((g) => g.kind === "write")) {
-    const why = [];
-    if (f.link_level !== 1) why.push("level 2 in the product");
-    if (f.money_sensitive) why.push("marked money-sensitive by the product");
-    if (del.test(f.id)) why.push("deletes, cancels, removes or rejects");
-    if (PERSONAL_RE.test(f.id)) why.push("attendance, time or pay");
-    if (!DIRECT_MODULES.has(f.module)) why.push(`the ${f.module} area is not on the direct list`);
-    if (f.declared_params.some((p) => MONEYISH_PARAM.test(p))) why.push("takes an amount, rate, cost or price");
-    (why.length ? ask : direct).push({ id: f.id, label: f.label, module: f.module, level: f.link_level, money: f.money_sensitive, why });
-  }
-  return { direct, ask };
-}
+// ---- DIRECT_RULE (HAND-WRITTEN POLICY): moved to src/projexa-direct.mjs so the BUILD can enforce it without bun and without the product folder (round-3 audit R2). Re-exported here for the tests. ----
+import { DIRECT_MODULES, PERSONAL_RE, MONEYISH_PARAM, directSplit, snapshotOf, loadDirectFiles, checkDirectList, SNAPSHOT_FILE, ALLOWED_FILE } from "../src/projexa-direct.mjs";
+export { DIRECT_MODULES, PERSONAL_RE, MONEYISH_PARAM, directSplit };
 
 export const EXCLUDED = {
   manual: "The product also serves its manual and OpenAPI documents at the link. They are the product's own words for AIs; the Hub gives its own cards instead, so it does not offer them as functions.",
@@ -491,7 +472,14 @@ async function main() {
   const commit = git("rev-parse", "HEAD");
   const dirty = git("status", "--porcelain", "--", "supabase/functions/ai-work-link", "supabase/functions/_shared/ai-link");
   const { direct, ask } = directSplit(x);
-  const source = commit ? { repo: "compliance-tracker", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12), notes: `HAND-WRITTEN CARDS. Made by machine, with bun, from the product's own TypeScript in ${DEF_FILE} and its MCP tool list (API version ${x.api_version}): the 16 tools and their input shapes, every REST path and method, the record kinds, the limits, the error meanings and, for the product's ${x.functions.length} link functions, each one's kind, level, own money flag and parameter names. HAND-WRITTEN: the words of the Instruction Cards and screens; the choice of which areas count as ordinary working records (DIRECT_MODULES in tools/convert-projexa.mjs); the words that mark attendance, time, pay and money-like fields (PERSONAL_RE, MONEYISH_PARAM). From these the converter computes the ${direct.length} functions an AI may change directly and the ${ask.length} that are ask-only. The service lives in the compliance-tracker repository, not in the PROJEXA app repository; this Hub did not call the service${dirty ? ", and the product's working folder had uncommitted changes in the service when this was made" : ""}.` } : null;
+  const source0 = commit ? { repo: "compliance-tracker", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12), notes: `HAND-WRITTEN CARDS. Made by machine, with bun, from the product's own TypeScript in ${DEF_FILE} and its MCP tool list (API version ${x.api_version}): the 16 tools and their input shapes, every REST path and method, the record kinds, the limits, the error meanings and, for the product's ${x.functions.length} link functions, each one's kind, level, own money flag and parameter names. HAND-WRITTEN: the words of the Instruction Cards and screens; the choice of which areas count as ordinary working records (DIRECT_MODULES in tools/convert-projexa.mjs); the words that mark attendance, time, pay and money-like fields (PERSONAL_RE, MONEYISH_PARAM). From these the converter computes the ${direct.length} functions an AI may change directly and the ${ask.length} that are ask-only. The service lives in the compliance-tracker repository, not in the PROJEXA app repository; this Hub did not call the service${dirty ? ", and the product's working folder had uncommitted changes in the service when this was made" : ""}.` } : null;
+  // R2: refresh the committed copy of the product's registry, then refuse to go on if the computed direct list is not the one a person has read and committed
+  const snapSource = commit ? { repo: "compliance-tracker", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12) } : null;
+  writeFileSync(resolve(ROOT, SNAPSHOT_FILE), JSON.stringify(snapshotOf(x, snapSource), null, 1) + "\n");
+  const allowedFile = loadDirectFiles().allowed;
+  const want = direct.map((d) => d.id).sort().join(","); const have = (allowedFile?.allowed ?? []).slice().sort().join(",");
+  if (want !== have) { console.error(`REFUSED: the product's rule makes ${direct.length} changes eligible for direct use, but ${ALLOWED_FILE} (the list a person has read) holds ${(allowedFile?.allowed ?? []).length}.\nNew: ${direct.map((d) => d.id).filter((id) => !(allowedFile?.allowed ?? []).includes(id)).join(", ") || "none"}\nNo longer eligible: ${(allowedFile?.allowed ?? []).filter((id) => !direct.some((d) => d.id === id)).join(", ") || "none"}\nRead each one, then edit ${ALLOWED_FILE} and run this again. The registry copy ${SNAPSHOT_FILE} was refreshed; the manifest was not.`); process.exit(3); }
+  const source = source0;
   const m = convert(x, { source, commit: commit ? commit.slice(0, 12) : null, repoDir: dir });
   const out = resolve(ROOT, arg("--out") ?? "manifests/projexa.json");
   writeFileSync(out, JSON.stringify(m, null, 2) + "\n");

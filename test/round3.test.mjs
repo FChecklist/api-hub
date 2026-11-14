@@ -55,3 +55,61 @@ test("R1: THE GUARD. A card that says there is no undo while the hint is false f
   const r = clone(load("projexa")); r.actions.find((a) => a.id === "get_context").irreversible = false;
   assert.ok(problems(r).some((p) => /get_context: irreversible belongs to write steps only/.test(p)));
 });
+
+// ---------------------------------------------------------------- R2: the direct list is enforced by the build itself (no bun, no product folder)
+import { checkDirectList, loadDirectFiles, directSplit, FORBIDDEN_DIRECT, listedDirect, DIRECT_LIST_RE } from "../src/projexa-direct.mjs";
+import { BuildError } from "../src/build.mjs";
+
+const plantDirect = (m, ids) => { // what the audit did by hand: put more functions in the choice list AND in the card sentence
+  const mc = m.actions.find((a) => a.id === "make_change"); mc.inputs.properties.function.enum.push(...ids);
+  for (const h of mc.card.how) if (DIRECT_LIST_RE.test(h.step)) h.step = h.step.replace(/(THE DIRECT LIST \([^)]*\): [a-z_, ]+)\./, (_, x) => `${x}, ${ids.join(", ")}.`);
+  return m;
+};
+
+test("R2: the committed direct list, the committed copy of the product registry and the manifest agree (every build, no product folder needed)", () => {
+  const files = loadDirectFiles(); assert.ok(files.snapshot && files.allowed, "both committed files exist");
+  assert.equal(files.snapshot.functions.length, 144); assert.equal(files.snapshot.functions.filter((f) => f.kind === "write").length, 119); assert.equal(files.allowed.allowed.length, 40);
+  assert.deepEqual(checkDirectList(load("projexa")), []);
+  const { direct, ask } = directSplit(files.snapshot); assert.equal(direct.length, 40); assert.equal(ask.length, 79);
+  const { card, choice } = listedDirect(load("projexa").actions.find((a) => a.id === "make_change"));
+  assert.deepEqual([...card].sort(), [...files.allowed.allowed].sort()); assert.deepEqual([...choice].sort(), [...files.allowed.allowed].sort());
+});
+
+test("R2: THE AUDIT'S PLANT. Adding a progress claim and a delete to the card and the choice list is refused by the validator and by the build", () => {
+  const ids = ["submit_progress_claim", "delete_meeting"]; const snap = loadDirectFiles().snapshot.functions.map((f) => f.id);
+  for (const id of ids) assert.ok(snap.includes(id), `${id} is a real product function`);
+  const m = plantDirect(clone(load("projexa")), ids);
+  const p = problems(m); assert.ok(p.some((x) => /submit_progress_claim .*may never be on the direct list/.test(x)), p.join("\n")); assert.ok(p.some((x) => /delete_meeting .*may never be on the direct list/.test(x)));
+  assert.ok(p.some((x) => /differs from tools\/projexa-direct-allowed\.json/.test(x)));
+  const ws = workspace({ projexa: m }, { hub_mode: "on" });
+  assert.throws(() => buildHub({ manifestsDir: ws.manifestsDir, controlsPath: ws.controlsPath, outDir: ws.outDir }), (e) => e instanceof BuildError || /direct list/.test(String(e.message)));
+});
+
+test("R2: the same plant fails even when the allowed file is edited too (the hard floor and the registry copy still say no), and so does every kind of step the audit named", () => {
+  const files = loadDirectFiles(); const snap = files.snapshot.functions.filter((f) => f.kind === "write").map((f) => f.id);
+  const named = snap.filter((id) => /claim|change_order|timesheet|attendance|budget|vendor|^delete_|payment|invoice|payroll/.test(id)); assert.ok(named.length >= 15, `found ${named.length} such functions in the product`);
+  for (const id of named) {
+    const m = plantDirect(clone(load("projexa")), [id]); const edited = { snapshot: files.snapshot, allowed: { ...files.allowed, allowed: [...files.allowed.allowed, id] } };
+    const p = checkDirectList(m, edited);
+    assert.ok(p.some((x) => x.includes(id) && /may never be on the direct list|has not been read|no longer|not eligible|new and has not/.test(x)), `${id} must be refused even when the allowed file is edited: ${p.join(" | ")}`);
+  }
+  for (const id of named) assert.ok(!files.allowed.allowed.includes(id), `${id} is not on the committed list`);
+  assert.ok(FORBIDDEN_DIRECT.test("submit_progress_claim") && FORBIDDEN_DIRECT.test("create_change_order") && FORBIDDEN_DIRECT.test("approve_timesheet") && FORBIDDEN_DIRECT.test("delete_meeting"));
+  assert.ok(!files.allowed.allowed.some((id) => FORBIDDEN_DIRECT.test(id)));
+});
+
+test("R2: a change in the product's registry copy is reported until a person edits the allowed list (a new ordinary function, a function that became money-sensitive)", () => {
+  const files = loadDirectFiles(); const snap = clone(files.snapshot);
+  snap.functions.push({ id: "create_wiki_widget", kind: "write", link_level: 1, money_sensitive: false, module: "wiki", declared_params: ["title"] });
+  let p = checkDirectList(load("projexa"), { snapshot: snap, allowed: files.allowed }); assert.ok(p.some((x) => /create_wiki_widget is new and has not been read by a person/.test(x)), p.join(" | "));
+  const snap2 = clone(files.snapshot); snap2.functions.find((f) => f.id === "create_rfi").money_sensitive = true;
+  p = checkDirectList(load("projexa"), { snapshot: snap2, allowed: files.allowed }); assert.ok(p.some((x) => /create_rfi is no longer eligible/.test(x)), p.join(" | "));
+  assert.ok(checkDirectList(load("projexa"), { snapshot: null, allowed: files.allowed })[0].includes("projexa-registry.snapshot.json is missing"), "fails closed without the copy");
+  assert.ok(checkDirectList(load("projexa"), { snapshot: files.snapshot, allowed: null })[0].includes("projexa-direct-allowed.json is missing"), "fails closed without the list");
+});
+
+test("R2: a planted edit gets through when the check is taken away (so the test above proves the check, not the data)", () => {
+  const m = plantDirect(clone(load("projexa")), ["submit_progress_claim", "delete_meeting"]);
+  // the old rules (schema + words) alone: nothing but the direct-list check complains
+  const rest = problems(m).filter((x) => !/direct list|allowed|registry|projexa-direct|eligible/.test(x)); assert.deepEqual(rest, [], "only the direct-list check sees the plant");
+});

@@ -1,0 +1,1915 @@
+{
+ "note": "A COPY of the product's own function registry, made by `npm run convert:projexa` (tools/convert-projexa.mjs) so the build can check the direct list without bun or the product folder. Do not edit by hand: a hand edit is not the product.",
+ "source": {
+  "repo": "compliance-tracker",
+  "branch": "fix/r47-percent-entries-cap",
+  "commit": "9f08a381449e"
+ },
+ "delete_id_re": "^(delete_|remove_|void_|archive_|cancel_|retire_|reject_)",
+ "tools": [
+  "list_projects",
+  "get_portfolio",
+  "get_context",
+  "list_records",
+  "get_record",
+  "get_history",
+  "search",
+  "fetch",
+  "check_change",
+  "propose_change",
+  "suggest_improvement",
+  "list_functions",
+  "describe_function",
+  "run_read_function",
+  "make_change",
+  "list_suggestions"
+ ],
+ "functions": [
+  {
+   "id": "add_boq_lines",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "batchNo",
+    "boqId",
+    "lines",
+    "projectId"
+   ]
+  },
+  {
+   "id": "add_meeting_action_item",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "assigneeUserId",
+    "dueDate",
+    "meetingId",
+    "projectId",
+    "title"
+   ]
+  },
+  {
+   "id": "add_meeting_outcome",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "meetingId",
+    "notes",
+    "projectId"
+   ]
+  },
+  {
+   "id": "add_mood_board_item",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "documentId",
+    "label",
+    "moodBoardId",
+    "notes",
+    "projectId"
+   ]
+  },
+  {
+   "id": "add_room",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "ceilingHeightCm",
+    "floorPlanId",
+    "name",
+    "polygon",
+    "projectId"
+   ]
+  },
+  {
+   "id": "add_roster_entry",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "manpower",
+   "declared_params": [
+    "dailyRate",
+    "employeeCode",
+    "name",
+    "projectId",
+    "trade"
+   ]
+  },
+  {
+   "id": "add_sprint_task",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "issueId",
+    "projectId",
+    "sprintId"
+   ]
+  },
+  {
+   "id": "answer_rfi",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "rfis",
+   "declared_params": [
+    "answer",
+    "projectId",
+    "rfiId"
+   ]
+  },
+  {
+   "id": "apply_boq_import",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "documentId",
+    "parentBoqId",
+    "projectId",
+    "title"
+   ]
+  },
+  {
+   "id": "approve_kpi_entry",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "kpis",
+   "declared_params": [
+    "entryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "approve_timesheet",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "timesheets",
+   "declared_params": [
+    "timeEntryId"
+   ]
+  },
+  {
+   "id": "archive_project",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "projects",
+   "declared_params": [
+    "projectId",
+    "status"
+   ]
+  },
+  {
+   "id": "archive_task",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "isArchived",
+    "issueId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "cancel_change_order",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "change_orders",
+   "declared_params": [
+    "changeOrderId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "capture_artifact",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "memory",
+   "declared_params": [
+    "text",
+    "title"
+   ]
+  },
+  {
+   "id": "capture_schedule_baseline",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "name",
+    "projectId"
+   ]
+  },
+  {
+   "id": "close_rfi",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "rfis",
+   "declared_params": [
+    "projectId",
+    "rfiId"
+   ]
+  },
+  {
+   "id": "close_sprint",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "projectId",
+    "sprintId"
+   ]
+  },
+  {
+   "id": "compare_boq_revisions",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "againstBoqId",
+    "boqId"
+   ]
+  },
+  {
+   "id": "compare_schedule_baseline",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "baselineId"
+   ]
+  },
+  {
+   "id": "create_activity",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "categoryId",
+    "name",
+    "plannedQuantity",
+    "projectId",
+    "unit"
+   ]
+  },
+  {
+   "id": "create_boq",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "idempotency_key",
+    "lineItems",
+    "projectId",
+    "title"
+   ]
+  },
+  {
+   "id": "create_boq_category",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "organisation",
+   "declared_params": [
+    "name",
+    "projectId"
+   ]
+  },
+  {
+   "id": "create_boq_revision",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "allowScopeReductionOverride",
+    "boqId",
+    "lineItems",
+    "projectId",
+    "sourceChangeOrderId",
+    "title"
+   ]
+  },
+  {
+   "id": "create_change_order",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "change_orders",
+   "declared_params": [
+    "costImpact",
+    "description",
+    "projectId",
+    "reason",
+    "scheduleImpactDays",
+    "title",
+    "trade"
+   ]
+  },
+  {
+   "id": "create_company",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "organisation",
+   "declared_params": [
+    "abbr",
+    "companyName",
+    "country",
+    "dateOfIncorporation",
+    "isGroup",
+    "parentCompanyId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "create_currency",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "code",
+    "name",
+    "projectId",
+    "symbol"
+   ]
+  },
+  {
+   "id": "create_customer",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "creditLimit",
+    "customerName",
+    "defaultPaymentTermsDays",
+    "gstin",
+    "pan",
+    "projectId"
+   ]
+  },
+  {
+   "id": "create_document",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "documents",
+   "declared_params": [
+    "category",
+    "expiryDate",
+    "externalUrl",
+    "name"
+   ]
+  },
+  {
+   "id": "create_drawing",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "drawings",
+   "declared_params": [
+    "discipline",
+    "drawingNo",
+    "externalUrl",
+    "kind",
+    "name",
+    "projectId",
+    "rev",
+    "status"
+   ]
+  },
+  {
+   "id": "create_exchange_rate",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "fromCurrencyId",
+    "projectId",
+    "rate",
+    "rateDate",
+    "toCurrencyId"
+   ]
+  },
+  {
+   "id": "create_ffe_item",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "interior",
+   "declared_params": [
+    "category",
+    "depthCm",
+    "description",
+    "documentId",
+    "heightCm",
+    "itemName",
+    "leadTimeDays",
+    "projectId",
+    "quantity",
+    "roomOrArea",
+    "sku",
+    "unitCost",
+    "unitPrice",
+    "widthCm"
+   ]
+  },
+  {
+   "id": "create_floor_plan",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "floorLevel",
+    "name",
+    "projectId"
+   ]
+  },
+  {
+   "id": "create_material",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "materials",
+   "declared_params": [
+    "name",
+    "projectId",
+    "reorderLevel",
+    "spec",
+    "unit",
+    "unitCost"
+   ]
+  },
+  {
+   "id": "create_material_order",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "materials",
+   "declared_params": [
+    "boqLineItemId",
+    "expectedDate",
+    "materialId",
+    "notes",
+    "projectId",
+    "quantity",
+    "reference"
+   ]
+  },
+  {
+   "id": "create_meeting",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "durationMinutes",
+    "projectId",
+    "scheduledAt",
+    "title"
+   ]
+  },
+  {
+   "id": "create_milestone",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "milestones",
+   "declared_params": [
+    "description",
+    "projectId",
+    "targetDate",
+    "title"
+   ]
+  },
+  {
+   "id": "create_mom",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "actionItems",
+    "agenda",
+    "attendees",
+    "meetingType",
+    "minutes",
+    "projectId",
+    "scheduledAt",
+    "title"
+   ]
+  },
+  {
+   "id": "create_mood_board",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "description",
+    "projectId",
+    "roomOrArea",
+    "title"
+   ]
+  },
+  {
+   "id": "create_permit",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "permits",
+   "declared_params": [
+    "expiryDate",
+    "externalUrl",
+    "issueDate",
+    "name",
+    "permitAuthority",
+    "permitNumber",
+    "projectId"
+   ]
+  },
+  {
+   "id": "create_progress_category",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "name",
+    "parentCategoryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "create_progress_claim",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "billing",
+   "declared_params": [
+    "boqId",
+    "customerId",
+    "milestoneDescription",
+    "projectId",
+    "retentionPercent",
+    "scheduledDate"
+   ]
+  },
+  {
+   "id": "create_project",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "projects",
+   "declared_params": [
+    "clientId",
+    "description",
+    "name",
+    "productId",
+    "shell",
+    "startDate",
+    "targetDate"
+   ]
+  },
+  {
+   "id": "create_punch_list_item",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "punch_list",
+   "declared_params": [
+    "assignedToId",
+    "description",
+    "dueDate",
+    "location",
+    "priority",
+    "projectId",
+    "trade"
+   ]
+  },
+  {
+   "id": "create_rfi",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "rfis",
+   "declared_params": [
+    "assignedToId",
+    "ballInCourt",
+    "dueDate",
+    "projectId",
+    "question",
+    "subject"
+   ]
+  },
+  {
+   "id": "create_schedule_task",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "assigneeIds",
+    "boqLineItemId",
+    "description",
+    "dueDate",
+    "durationDays",
+    "predecessorId",
+    "priority",
+    "projectId",
+    "startDate",
+    "title",
+    "typeId"
+   ]
+  },
+  {
+   "id": "create_site_diary",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "site_diary",
+   "declared_params": [
+    "diaryDate",
+    "instructions",
+    "issues",
+    "labourCount",
+    "materialReceived",
+    "projectId",
+    "remarks",
+    "visitors",
+    "weather",
+    "workDone"
+   ]
+  },
+  {
+   "id": "create_site_instruction",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "site_instructions",
+   "declared_params": [
+    "boqId",
+    "costImpact",
+    "description",
+    "drawingRef",
+    "issueDate",
+    "projectId",
+    "timeImpact",
+    "toContractor"
+   ]
+  },
+  {
+   "id": "create_sprint",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "endDate",
+    "goal",
+    "name",
+    "projectId",
+    "startDate"
+   ]
+  },
+  {
+   "id": "create_submittal",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "submittals",
+   "declared_params": [
+    "dueDate",
+    "projectId",
+    "specSection",
+    "title",
+    "type"
+   ]
+  },
+  {
+   "id": "create_vendor",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "creditLimit",
+    "defaultPaymentTermsDays",
+    "gst",
+    "pan",
+    "projectId",
+    "trade",
+    "vendorName",
+    "vendorType"
+   ]
+  },
+  {
+   "id": "create_wiki_page",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "wiki",
+   "declared_params": [
+    "content",
+    "parentPageId",
+    "projectId",
+    "title"
+   ]
+  },
+  {
+   "id": "delete_attendance",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "manpower",
+   "declared_params": [
+    "attendanceId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_boq",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "boqId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_boq_category",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "organisation",
+   "declared_params": [
+    "categoryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_meeting",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "meetingId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_mom",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "meetingId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_permit",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "permits",
+   "declared_params": [
+    "permitId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_progress_entry",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "progress",
+   "declared_params": [
+    "entryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "delete_time_entry",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "timesheets",
+   "declared_params": [
+    "entryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "dispose_document",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "documents",
+   "declared_params": [
+    "documentId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "draft_progress_claim",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "billing",
+   "declared_params": [
+    "claimId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "get_billing_due_queue",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "billing",
+   "declared_params": []
+  },
+  {
+   "id": "get_boq_line_items",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "boqId",
+    "cursor",
+    "limit"
+   ]
+  },
+  {
+   "id": "get_change_order",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "change_orders",
+   "declared_params": [
+    "changeOrderId"
+   ]
+  },
+  {
+   "id": "get_construction_budget_status",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "budget",
+   "declared_params": []
+  },
+  {
+   "id": "get_construction_kpi_status",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "reports",
+   "declared_params": []
+  },
+  {
+   "id": "get_construction_project_dashboard",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "dashboard",
+   "declared_params": []
+  },
+  {
+   "id": "get_daily_progress_report",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "date"
+   ]
+  },
+  {
+   "id": "get_designer_timesheet_report",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "timesheets",
+   "declared_params": [
+    "from",
+    "to"
+   ]
+  },
+  {
+   "id": "get_ffe_margin_summary",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "interior",
+   "declared_params": []
+  },
+  {
+   "id": "get_gantt_schedule",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": []
+  },
+  {
+   "id": "get_manpower_cost_report",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "manpower",
+   "declared_params": [
+    "date",
+    "dateFrom",
+    "dateTo",
+    "trade"
+   ]
+  },
+  {
+   "id": "get_material_cost_report",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "materials",
+   "declared_params": [
+    "from",
+    "groupBy",
+    "to"
+   ]
+  },
+  {
+   "id": "get_project_analysis",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "reports",
+   "declared_params": []
+  },
+  {
+   "id": "get_project_budget_variance",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "budget",
+   "declared_params": [
+    "asOfDate",
+    "budgetId"
+   ]
+  },
+  {
+   "id": "get_project_exceptions",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "reports",
+   "declared_params": []
+  },
+  {
+   "id": "get_project_schedule",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "assigneeId",
+    "statusId"
+   ]
+  },
+  {
+   "id": "list_billing_claims",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "billing",
+   "declared_params": []
+  },
+  {
+   "id": "list_change_orders",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "change_orders",
+   "declared_params": [
+    "status"
+   ]
+  },
+  {
+   "id": "list_milestones",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": false,
+   "module": "milestones",
+   "declared_params": []
+  },
+  {
+   "id": "list_organisation_records",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "master"
+   ]
+  },
+  {
+   "id": "mark_punch_item_ready",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "punch_list",
+   "declared_params": [
+    "itemId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "place_furniture",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "ffeItemId",
+    "floorPlanId",
+    "projectId",
+    "roomId",
+    "rotationDeg",
+    "x",
+    "y"
+   ]
+  },
+  {
+   "id": "preview_boq_import",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "documentId"
+   ]
+  },
+  {
+   "id": "publish_mom",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "meetingId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "recall_precedent",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": false,
+   "module": "memory",
+   "declared_params": [
+    "query"
+   ]
+  },
+  {
+   "id": "record_attendance",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "manpower",
+   "declared_params": [
+    "date",
+    "hours",
+    "projectId",
+    "rosterId",
+    "status"
+   ]
+  },
+  {
+   "id": "record_attendance_batch",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": true,
+   "module": "manpower",
+   "declared_params": [
+    "date",
+    "entries",
+    "projectId"
+   ]
+  },
+  {
+   "id": "record_customer_approval",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "scope",
+   "declared_params": [
+    "approvedOn",
+    "boqId",
+    "evidenceDocumentId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "record_customer_complaint",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "disputes",
+   "declared_params": [
+    "category",
+    "description",
+    "projectId",
+    "severity"
+   ]
+  },
+  {
+   "id": "record_material_issue",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "materials",
+   "declared_params": [
+    "boqLineItemId",
+    "issuedDate",
+    "issuedTo",
+    "materialId",
+    "note",
+    "projectId",
+    "quantity"
+   ]
+  },
+  {
+   "id": "record_material_receipt",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "materials",
+   "declared_params": [
+    "materialId",
+    "materialName",
+    "notes",
+    "projectId",
+    "quantity",
+    "receivedDate",
+    "reference",
+    "spec",
+    "unit",
+    "unitCost"
+   ]
+  },
+  {
+   "id": "record_timesheet",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "activityType",
+    "hours",
+    "issueId",
+    "projectId",
+    "spentOn",
+    "task"
+   ]
+  },
+  {
+   "id": "record_vendor_dispute",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "disputes",
+   "declared_params": [
+    "amountDisputed",
+    "boqLineItemId",
+    "description",
+    "projectId"
+   ]
+  },
+  {
+   "id": "record_work_progress",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "activityId",
+    "boqLineItemId",
+    "entryDate",
+    "itemCode",
+    "percent",
+    "projectId",
+    "quantityDone",
+    "remarks"
+   ]
+  },
+  {
+   "id": "reject_progress_claim",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "billing",
+   "declared_params": [
+    "claimId",
+    "projectId",
+    "rejectionReason"
+   ]
+  },
+  {
+   "id": "reject_timesheet",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "timesheets",
+   "declared_params": [
+    "rejectionReason",
+    "timeEntryId"
+   ]
+  },
+  {
+   "id": "remove_mood_board_item",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "itemId",
+    "moodBoardId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "remove_placement",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "floorPlanId",
+    "placementId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "remove_room",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "floorPlanId",
+    "projectId",
+    "roomId"
+   ]
+  },
+  {
+   "id": "remove_sprint_task",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "issueId",
+    "projectId",
+    "sprintId"
+   ]
+  },
+  {
+   "id": "rename_boq_category",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "organisation",
+   "declared_params": [
+    "categoryId",
+    "name",
+    "projectId"
+   ]
+  },
+  {
+   "id": "review_submittal",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "submittals",
+   "declared_params": [
+    "comments",
+    "projectId",
+    "status",
+    "submittalId"
+   ]
+  },
+  {
+   "id": "run_named_report",
+   "kind": "read",
+   "link_level": 0,
+   "money_sensitive": true,
+   "module": "reports",
+   "declared_params": [
+    "boqId",
+    "category",
+    "date",
+    "groupBy",
+    "reportSlug",
+    "trade",
+    "vendorId",
+    "weekStart"
+   ]
+  },
+  {
+   "id": "seal_boq",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "boqId",
+    "controlTotals",
+    "expectedLineCount",
+    "projectId"
+   ]
+  },
+  {
+   "id": "set_progress_drawing",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "confirmed",
+    "drawingDocumentId",
+    "progressEntryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "submit_boq_for_approval",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "boqId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "submit_change_order_for_approval",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "change_orders",
+   "declared_params": [
+    "changeOrderId",
+    "projectId",
+    "signers"
+   ]
+  },
+  {
+   "id": "submit_kpi_entry",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "kpis",
+   "declared_params": [
+    "actualValue",
+    "kpiDefinitionId",
+    "period",
+    "projectId"
+   ]
+  },
+  {
+   "id": "submit_progress_claim",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "billing",
+   "declared_params": [
+    "claimId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "submit_timesheet",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "timesheets",
+   "declared_params": [
+    "projectId",
+    "timeEntryId"
+   ]
+  },
+  {
+   "id": "update_activity",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "activityId",
+    "categoryId",
+    "name",
+    "plannedQuantity",
+    "projectId",
+    "unit"
+   ]
+  },
+  {
+   "id": "update_attendance",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "manpower",
+   "declared_params": [
+    "attendanceId",
+    "hoursWorked",
+    "projectId",
+    "status"
+   ]
+  },
+  {
+   "id": "update_boq",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "scope",
+   "declared_params": [
+    "boqId",
+    "projectId",
+    "title"
+   ]
+  },
+  {
+   "id": "update_boq_line",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "scope",
+   "declared_params": [
+    "description",
+    "lineItemId",
+    "projectId",
+    "unit"
+   ]
+  },
+  {
+   "id": "update_boq_line_amounts",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "scope",
+   "declared_params": [
+    "lineItemId",
+    "projectId",
+    "qtyContract",
+    "qtyProject",
+    "rateContract",
+    "rateProject"
+   ]
+  },
+  {
+   "id": "update_change_order",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "change_orders",
+   "declared_params": [
+    "changeOrderId",
+    "costImpact",
+    "description",
+    "projectId",
+    "reason",
+    "scheduleImpactDays",
+    "title",
+    "trade"
+   ]
+  },
+  {
+   "id": "update_customer",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "creditLimit",
+    "customerId",
+    "customerName",
+    "defaultPaymentTermsDays",
+    "gstin",
+    "isActive",
+    "pan",
+    "projectId"
+   ]
+  },
+  {
+   "id": "update_document_metadata",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "documents",
+   "declared_params": [
+    "category",
+    "documentId",
+    "expiryDate",
+    "name",
+    "projectId"
+   ]
+  },
+  {
+   "id": "update_drawing",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "drawings",
+   "declared_params": [
+    "category",
+    "discipline",
+    "drawingId",
+    "name",
+    "projectId"
+   ]
+  },
+  {
+   "id": "update_ffe_status",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "interior",
+   "declared_params": [
+    "itemId",
+    "projectId",
+    "status"
+   ]
+  },
+  {
+   "id": "update_floor_plan_status",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "floorPlanId",
+    "projectId",
+    "status"
+   ]
+  },
+  {
+   "id": "update_line_item_budget",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "budget",
+   "declared_params": [
+    "boqLineItemId",
+    "budgetPercentage",
+    "category",
+    "manpowerAmount",
+    "materialAmount",
+    "projectId",
+    "vendorAmount",
+    "vendorId"
+   ]
+  },
+  {
+   "id": "update_material",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "materials",
+   "declared_params": [
+    "isActive",
+    "materialId",
+    "name",
+    "projectId",
+    "reorderLevel",
+    "spec",
+    "unit",
+    "unitCost"
+   ]
+  },
+  {
+   "id": "update_meeting",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "durationMinutes",
+    "meetingId",
+    "projectId",
+    "scheduledAt",
+    "title"
+   ]
+  },
+  {
+   "id": "update_milestone",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "milestones",
+   "declared_params": [
+    "description",
+    "milestoneId",
+    "projectId",
+    "status",
+    "targetDate",
+    "title"
+   ]
+  },
+  {
+   "id": "update_mom_details",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "agenda",
+    "attendees",
+    "meetingId",
+    "meetingType",
+    "projectId",
+    "scheduledAt",
+    "title"
+   ]
+  },
+  {
+   "id": "update_mom_minutes",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "meetings",
+   "declared_params": [
+    "meetingId",
+    "minutes",
+    "projectId"
+   ]
+  },
+  {
+   "id": "update_mood_board",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "description",
+    "moodBoardId",
+    "projectId",
+    "roomOrArea",
+    "title"
+   ]
+  },
+  {
+   "id": "update_permit",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "permits",
+   "declared_params": [
+    "expiryDate",
+    "issueDate",
+    "name",
+    "notes",
+    "permitAuthority",
+    "permitId",
+    "permitNumber",
+    "projectId"
+   ]
+  },
+  {
+   "id": "update_placement",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "floorPlanId",
+    "placementId",
+    "projectId",
+    "roomId",
+    "rotationDeg",
+    "x",
+    "y"
+   ]
+  },
+  {
+   "id": "update_progress_category",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "work_progress",
+   "declared_params": [
+    "categoryId",
+    "name",
+    "parentCategoryId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "update_progress_entry",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": true,
+   "module": "work_progress",
+   "declared_params": [
+    "activityId",
+    "boqLineItemId",
+    "entryDate",
+    "entryId",
+    "percentComplete",
+    "projectId",
+    "quantityDone",
+    "remarks"
+   ]
+  },
+  {
+   "id": "update_project",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "projects",
+   "declared_params": [
+    "clientId",
+    "description",
+    "name",
+    "projectId",
+    "projectValue",
+    "retentionPercent",
+    "startDate",
+    "targetDate",
+    "vatRatePercent"
+   ]
+  },
+  {
+   "id": "update_room",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "interior",
+   "declared_params": [
+    "ceilingHeightCm",
+    "floorPlanId",
+    "name",
+    "polygon",
+    "projectId",
+    "roomId"
+   ]
+  },
+  {
+   "id": "update_roster_entry",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "manpower",
+   "declared_params": [
+    "dailyRate",
+    "isActive",
+    "name",
+    "projectId",
+    "rosterId",
+    "skillLevel",
+    "trade"
+   ]
+  },
+  {
+   "id": "update_sprint",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "endDate",
+    "goal",
+    "name",
+    "projectId",
+    "sprintId",
+    "startDate",
+    "status"
+   ]
+  },
+  {
+   "id": "update_task",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "schedule",
+   "declared_params": [
+    "assigneeIds",
+    "completionPercentage",
+    "description",
+    "dueDate",
+    "issueId",
+    "milestoneId",
+    "priority",
+    "projectId",
+    "startDate",
+    "statusId",
+    "title"
+   ]
+  },
+  {
+   "id": "update_time_entry",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": true,
+   "module": "timesheets",
+   "declared_params": [
+    "activityType",
+    "comments",
+    "entryId",
+    "hours",
+    "issueId",
+    "projectId",
+    "spentOn"
+   ]
+  },
+  {
+   "id": "update_vendor",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "organisation",
+   "declared_params": [
+    "creditLimit",
+    "defaultPaymentTermsDays",
+    "gst",
+    "isActive",
+    "pan",
+    "projectId",
+    "trade",
+    "vendorId",
+    "vendorName",
+    "vendorType"
+   ]
+  },
+  {
+   "id": "update_wiki_page",
+   "kind": "write",
+   "link_level": 1,
+   "money_sensitive": false,
+   "module": "wiki",
+   "declared_params": [
+    "content",
+    "pageId",
+    "projectId",
+    "title"
+   ]
+  },
+  {
+   "id": "verify_punch_item_closed",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": false,
+   "module": "punch_list",
+   "declared_params": [
+    "itemId",
+    "projectId"
+   ]
+  },
+  {
+   "id": "void_material_receipt",
+   "kind": "write",
+   "link_level": 2,
+   "money_sensitive": true,
+   "module": "materials",
+   "declared_params": [
+    "projectId",
+    "reason",
+    "receiptId"
+   ]
+  }
+ ]
+}
