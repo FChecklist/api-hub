@@ -1,0 +1,141 @@
+// RENDERING: everything the Hub publishes is plain static text built from the manifests: no script, no tracking, no stored data.
+import { esc, screenSvg } from "./screen.mjs";
+
+const CSS = "body{font:17px/1.55 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#14181f}main{max-width:52rem;margin:0 auto;padding:1.2rem 16px 4rem}h1{font-size:1.5rem;margin:.2rem 0 .6rem}h2{font-size:1.2rem;margin:1.6rem 0 .5rem}h3{font-size:1rem;margin:1rem 0 .3rem}a{color:#0b57d0}.card{background:#fff;border:1px solid #cfd5df;border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}.off{background:#fdeceb;border-color:#e39a95}.testing{background:#fff7e0;border-color:#e3c774}.badge{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:.1rem .6rem;border:1px solid #14181f}.Live{background:#e9f7ee;border-color:#2a8a4a}.Testing{background:#fff7e0;border-color:#a37a00}.Off{background:#fdeceb;border-color:#b3261e}.money{background:#fff0d6;border-color:#a35a00}pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f6;border-radius:8px;padding:.7rem;font-size:.9rem;overflow-x:auto}code{background:#f0f2f6;border-radius:4px;padding:0 .25rem}details{border-top:1px solid #cfd5df;padding:.5rem 0}summary{cursor:pointer;font-weight:600}small,.muted{color:#4a5360}img{max-width:100%}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfd5df;padding:.3rem .5rem;text-align:left;vertical-align:top;font-size:.92rem}@media (prefers-color-scheme:dark){body{background:#12151a;color:#e9ecf1}.card{background:#1b2028;border-color:#3a4252}.off{background:#2d1a19}.testing{background:#2c2614}pre,code{background:#262c37}a{color:#8ab4f8}.Live{background:#14281c}.Testing{background:#2c2614}.Off{background:#2d1a19}.money{background:#33260f}td,th,details{border-color:#3a4252}small,.muted{color:#a9b2c0}}";
+
+const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main>${body}</main></body></html>\n`;
+const badge = (s) => `<span class="badge ${esc(s)}">${esc(s)}</span>`;
+const counts = (m) => ({ read: m.actions.filter((a) => a.read_write === "read").length, write: m.actions.filter((a) => a.read_write === "write").length, money: m.actions.filter((a) => a.money !== "none").length });
+const li = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+const ol = (xs) => `<ol>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+export const toolName = (m, a) => `${m.code}_${a.id}`;
+
+export function hubPage(items, status, { title = "API Hub" } = {}) {
+  const hubNote = status.hub.mode === "on" ? "" : `<div class="card off"><strong>${esc(status.hub.message)}</strong></div>`;
+  const cards = items.map(({ m, st }) => {
+    const c = counts(m);
+    const cls = st.status === "Off" ? "card off" : st.status === "Testing" ? "card testing" : "card";
+    return `<section class="${cls}" id="${esc(m.code)}"><h2 style="margin-top:0">${esc(m.name)} ${badge(st.status)}</h2>
+<p>${esc(m.summary)}</p>
+${st.status === "Off" ? `<p><strong>Off.</strong> ${esc(st.reason ?? "")} An AI that tries gets a clear refusal and nothing happens.</p>` : st.status === "Testing" ? `<p class="muted">Testing: it is built and checked, but it is not open to the public yet.</p>` : ""}
+<p class="muted">${c.read} things it can look at, ${c.write} things it can change${c.money ? `, ${c.money} that involve money (a person always approves those)` : ""}.</p>
+<p><a href="products/${esc(m.code)}.html">See everything an AI can do with ${esc(m.name)}</a></p></section>`;
+  }).join("\n");
+  const body = `<h1>${esc(title)}</h1>
+<p>One place where each product shows what an AI assistant may do with it, in plain words. Every function has an instruction card, and every answer gives the AI a screen to show you with numbered choices.</p>
+${hubNote}
+<h2>Products</h2>
+${cards}
+<h2 id="connect">Connect your AI</h2>
+<div class="card"><ol>
+<li>Pick the product above and open its page. Read what its AI may and may not do.</li>
+<li>Give your AI assistant this address and ask it to read it first: <a href="llms.txt"><code>llms.txt</code></a>. Tools that read an OpenAPI file can use <a href="openapi.json"><code>openapi.json</code></a>; tools that connect through MCP can use <a href="mcp-tools.json"><code>mcp-tools.json</code></a>.</li>
+<li>Give the AI only the <strong>safer, limited key</strong> the product offers, never your own full key. The AI asks you before it changes anything, and a person approves anything that involves money.</li>
+<li>The AI shows you each screen as written and you reply with a number. You can switch an AI off at any time: this page shows the Hub's status in <a href="status.json"><code>status.json</code></a>.</li>
+</ol></div>
+<p class="muted">Nothing here stores your data. This page is built from small manifest files, one for each product.</p>`;
+  return page(title, body);
+}
+
+const stepHtml = (s) => `<li>${esc(s.step)}${s.example_call ? `<pre>${esc(`${s.example_call.method} ${s.example_call.path}\n${s.example_call.headers.join("\n")}${s.example_call.body ? "\n\n" + JSON.stringify(s.example_call.body, null, 2) : ""}`)}</pre>` : ""}${s.example_answer ? `<pre>${esc(JSON.stringify({ ...s.example_answer, screen_text: undefined }, null, 2))}</pre>` : ""}</li>`;
+
+export function actionHtml(m, a, off) {
+  const c = a.card;
+  const tags = `${a.read_write === "read" ? '<span class="badge">read only</span>' : '<span class="badge">changes something</span>'} ${a.money !== "none" ? `<span class="badge money">${a.money === "asks_for_payment" ? "payment: a person pays" : "money: a person approves"}</span>` : ""}`;
+  return `<details id="${esc(a.id)}"><summary>${esc(a.title)} <small>(${esc(a.id)})</small> ${tags}</summary>${off ? '<p><strong>Off.</strong> The AI is refused this step.</p>' : ""}
+<h3>What it does</h3><p>${esc(c.what)}</p>
+<h3>Why use it</h3><p>${esc(c.why)}</p>
+<h3>When to use it</h3><p>${esc(c.when)}</p>
+<h3>When NOT to use it</h3>${li(c.when_not)}
+<h3>Where</h3><p><code>${esc(a.where.api.method)} ${esc(a.where.api.path)}</code><br>Roles: ${esc(a.where.roles.join(", "))}.<br>Keys: ${a.where.key_levels.map((k) => `<code>${esc(k.prefix)}</code> ${k.may === "do" ? "may do it" : k.may === "ask_only" ? "may only ask (a person approves)" : "may not"}`).join("; ")}.</p>
+<h3>How, step by step</h3><ol>${c.how.map(stepHtml).join("")}</ol>
+<h3>What you can do</h3>${li(c.can)}
+<h3>What you must never do</h3>${li(c.must_never)}
+<h3>What to say</h3>${li(c.say)}
+<h3>What to show</h3><p>${esc(c.show)}</p>
+<pre>${esc(a.screen.text)}</pre><p><small>The same screen as a picture: <a href="../screens/${esc(m.code)}/${esc(a.id)}.svg">picture</a>. ${esc(a.screen.page.how)}</small></p>
+<h3>If something goes wrong</h3><table><tr><th>Answer</th><th>What to do</th></tr>${c.if_wrong.map((w) => `<tr><td><code>${esc(w.code)}</code></td><td>${esc(w.do)}</td></tr>`).join("")}</table>
+<h3>Next</h3><p>${c.next.length ? c.next.map((n) => `<a href="#${esc(n)}">${esc(n)}</a>`).join(", ") : "Nothing: this is a last step."}</p></details>`;
+}
+
+export function productPage(m, st) {
+  const off = st.status === "Off";
+  const body = `<p><a href="../index.html">&larr; All products</a></p>
+<h1>${esc(m.name)} ${badge(st.status)}</h1>
+<p>${esc(m.summary)}</p>
+${off ? `<div class="card off"><strong>Off.</strong> ${esc(st.reason ?? "")} Every function below refuses.</div>` : st.status === "Testing" ? `<div class="card testing">Testing: built and checked, not open to the public yet.</div>` : ""}
+<h2>Where its API lives</h2><p>${esc(m.api.where)}</p><p class="muted">${m.api.origin ? `Address: <code>${esc(m.api.origin)}${esc(m.api.base_path)}</code>` : `Not deployed yet. Paths start with <code>${esc(m.api.base_path)}</code>.`}</p>
+<h2>Keys</h2><table><tr><th>Key</th><th>Level</th><th>Who</th><th>How to get it</th></tr>${m.keys.map((k) => `<tr><td><code>${esc(k.prefix)}</code> ${esc(k.name)}</td><td>${esc(k.level)}</td><td>${esc(k.who)}</td><td>${esc(k.how_to_get)}</td></tr>`).join("")}</table>
+<h2>Limits</h2><p>${m.limits.per_key_per_minute} calls a minute for each key, ${m.limits.writes_per_key_per_minute} of them may change something${m.limits.per_address_per_minute ? `, ${m.limits.per_address_per_minute} a minute for each network address` : ""}. A request may be at most ${m.limits.max_body_bytes} characters.</p>
+<h2>Off-switch</h2><p>${esc(m.off_switch.how)}</p>
+${m.do_not?.length ? `<h2>Rules for every function</h2>${li(m.do_not)}` : ""}
+<h2>Every function (${m.actions.length})</h2><p class="muted">Open one to read its whole instruction card.</p>
+${m.actions.map((a) => actionHtml(m, a, off)).join("\n")}`;
+  return page(`${m.name} - API Hub`, body);
+}
+
+export function llmsTxt(items, status) {
+  const out = ["# API Hub", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "", `Hub status: ${status.hub.message}`, ""];
+  for (const { m, st } of items) {
+    out.push(`## ${m.name} [${st.status}]`, m.summary, "");
+    if (st.status === "Off") { out.push(`OFF: ${st.reason ?? ""} Every function refuses. Do not try.`, ""); continue; }
+    out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`, "Functions:");
+    for (const a of m.actions) out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`);
+    out.push("");
+  }
+  out.push("Files: openapi.json, mcp-tools.json, status.json");
+  return out.join("\n") + "\n";
+}
+
+const toSchema = (s) => {
+  if (Array.isArray(s)) return s.map(toSchema);
+  if (!s || typeof s !== "object") return s;
+  const o = {}; for (const [k, v] of Object.entries(s)) { if (k === "ask" || k === "free_text" || k === "no_links") continue; o[k] = toSchema(v); }
+  if (s.ask && !o.description) o.description = s.ask;
+  return o;
+};
+
+export function openapi(items, status) {
+  const paths = {};
+  for (const { m, st } of items) {
+    if (st.status === "Off") continue;
+    for (const a of m.actions) {
+      if (st.disabled_actions.includes(a.id)) continue;
+      const get = a.where.api.method === "GET";
+      const schema = toSchema(a.inputs);
+      const op = {
+        operationId: toolName(m, a), summary: a.title, description: `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`, tags: [m.code],
+        servers: [{ url: m.api.origin ?? "https://not-deployed.invalid" }],
+        security: [{ bearer: [] }],
+        "x-read-write": a.read_write, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
+        "x-instruction-card": a.card, "x-screen": { text: a.screen.text, choices: a.screen.choices },
+        ...(get ? { parameters: Object.entries(schema.properties ?? {}).map(([name, s]) => ({ name, in: "query", required: (schema.required ?? []).includes(name), schema: s })) } : { requestBody: { required: (schema.required ?? []).length > 0, content: { "application/json": { schema } } } }),
+        responses: { 200: { description: "The step worked. The answer carries screen, card, next_cards and allowed_next_actions." }, 409: { description: "A person must confirm or approve (confirmation_required / approval_required), or the game is in the wrong state." }, 503: { description: "The Hub or the product is switched off, or read-only." } },
+      };
+      (paths[a.where.api.path] ??= {})[a.where.api.method.toLowerCase()] = op;
+    }
+  }
+  return { openapi: "3.1.0", info: { title: "API Hub", version: "0.1.0", description: "Every product's AI functions in one file, built from the manifests. Products that are Off are not listed." },
+    components: { securitySchemes: { bearer: { type: "http", scheme: "bearer", description: "A key of the product: send it only in the Authorization header." } } },
+    paths, "x-hub-status": { mode: status.hub.mode, products: Object.fromEntries(Object.entries(status.products).map(([k, v]) => [k, v.status])) } };
+}
+
+export function mcpTools(items, status) {
+  const tools = [];
+  for (const { m, st } of items) {
+    if (st.status === "Off") continue;
+    for (const a of m.actions) {
+      if (st.disabled_actions.includes(a.id)) continue;
+      tools.push({
+        name: toolName(m, a), title: a.title,
+        description: `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`,
+        inputSchema: { ...toSchema(a.inputs), additionalProperties: false },
+        annotations: { readOnlyHint: a.read_write === "read", destructiveHint: a.money === "moves_money_or_credit", idempotentHint: a.read_write === "read", openWorldHint: false },
+        "x-hub": { product: m.code, action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status },
+      });
+    }
+  }
+  return { schema_version: 1, note: "An MCP-style tool list built from the manifests. Products that are Off are not listed. A tool call goes to the product's own API (x-hub.path); money steps only ask: a person approves.", hub_mode: status.hub.mode, tools };
+}
+
+export const exampleSvg = (a) => screenSvg(a.screen.text);
