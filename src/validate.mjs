@@ -10,7 +10,33 @@ import { findSecrets } from "./secrets.mjs";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
 
-const MARKUP = /[*<>|`#\\]/;
+// ---- money honesty helpers (audit M6) ----
+const MONEY_WORD = /\b(pay|pays|paid|paying|payment|payments|refund|refunds|credit|credits|charge|charges|wallet|transfer|payout|payouts|invoice|invoices|price|prices|razorpay|upi|fee|fees|bill|billing)\b/gi;
+/** Money words found in the id, title, the card's what and why, and the inputs' names and questions. */
+export function moneyWords(a) {
+  const text = [a.id?.replace(/_/g, " "), a.title, a.card?.what, a.card?.why, ...Object.entries(a.inputs?.properties ?? {}).flatMap(([n, p]) => [n.replace(/_/g, " "), p?.ask])].filter((x) => typeof x === "string").join(" \n ");
+  return [...new Set((text.match(MONEY_WORD) ?? []).map((x) => x.toLowerCase()))].sort();
+}
+const NEGATION = /\b(never|cannot|can't|can not|must not|do not|does not|not allowed|only a person|no one|nobody|not pay|not approve)\b/i;
+const PAYS_ALONE = [
+  /\b(?:ai|assistant|agent|you)\b[^.;]{0,30}\b(?:can|may|could|should|will|are allowed to|is allowed to)\b[^.;]{0,20}\b(?:pay|approve|charge|refund|transfer)\b/i,
+  /\b(?:pay|approve|charge|refund|transfer)\b[^.;]{0,60}\bwithout (?:asking|a person|any person|approval|permission|confirm\w*|anyone|checking)/i,
+  /\b(?:pay|paid|approv(?:e|ed|es)|charg(?:e|ed|es)|refund(?:ed|s)?|transfer(?:red|s)?)\b[^.;]{0,25}\b(?:yourself|alone|on your own|by yourself)\b/i,
+  /\b(?:pay|approve|charge|refund|transfer)\b[^.;]{0,12}\b(?:automatically|straight away|right away)\b/i,
+];
+/** A sentence that says an AI may pay or approve alone, and does not deny it. */
+export const looksLikeAiPaysAlone = (sentence) => !NEGATION.test(sentence) && PAYS_ALONE.some((re) => re.test(sentence));
+const sentences = (t) => String(t ?? "").split(/(?<=[.!?])\s+|\n/).map((x) => x.trim()).filter(Boolean);
+/** Every free-text part of a card an AI reads (must_never is left out: it is meant to deny). */
+function cardSentences(a) {
+  const c = a.card ?? {}; const out = [];
+  for (const k of ["what", "why", "when", "show"]) out.push([`card.${k}`, sentences(c[k])]);
+  for (const k of ["when_not", "can", "say"]) out.push([`card.${k}`, (c[k] ?? []).flatMap(sentences)]);
+  out.push(["card.how", (c.how ?? []).flatMap((s) => sentences(s.step))]);
+  out.push(["screen.text", sentences(a.screen?.text)]);
+  return out;
+}
+const MARKUP =/[*<>|`#\\]/;
 const WE = /\b(we|our|us)\b/i;
 
 /** Returns { ok, problems: [{ where, problem }] }. `where` says which product, function and field. */
@@ -44,6 +70,13 @@ export function validateManifest(m, schema = loadSchema()) {
       if (a.money === "moves_money_or_credit" && (a.where?.key_levels ?? []).some((k) => k.may === "do")) add(w, 'money is involved, so no key may "do" this step: a key may only "ask_only" (a person approves) or "no"');
       if (!(a.card?.how ?? []).some((s) => /person|approve|sentence/i.test(s.step ?? ""))) add(w, "card.how must tell the AI to hand the money step to a person to approve or to type the sentence");
     }
+    // money flag honesty (audit M6): "none" is only believed when nothing about the function mentions payment, or a named reviewer says why no money moves
+    if (a.money === "none") {
+      const hit = moneyWords(a); const rv = a.money_reviewed;
+      if (hit.length && !(rv && String(rv.by ?? "").trim().length >= 3 && String(rv.why_none ?? "").trim().length >= 15)) add(w, `the money flag is "none" but the function mentions payment (${hit.join(", ")}): set the right money flag, or add money_reviewed with the name of the reviewer, the date and why no money moves`);
+    } else if (a.money_reviewed) add(w, "money_reviewed is only for functions whose money flag is none");
+    // a card must never say, in free text, that an AI may pay or approve alone
+    for (const [field, text] of cardSentences(a)) for (const s of text) if (looksLikeAiPaysAlone(s)) add(w, `${field} says an AI may pay or approve alone ("${s.slice(0, 70)}"): an AI never moves money alone; only a person pays or approves`);
     // where: product keys and paths
     for (const k of a.where?.key_levels ?? []) if (!prefixes.has(k.prefix)) add(w, `where.key_levels names a key (${k.prefix}) that the product does not list in keys`);
     if (a.where?.key_levels && !a.where.key_levels.some((k) => k.may !== "no")) add(w, "where.key_levels: no key may use this function");
