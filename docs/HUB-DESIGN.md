@@ -78,6 +78,18 @@ Do these in order. The build and the tests tell you when one is missing.
 8. **Credential.** A product whose credential is a link (not a key header) sets `api.auth: "link_token"` and names its key kinds `level0`, `level1` ... The Hub then says the link is never to be shown or stored.
 9. **Card test.** Run the scripted card follower on the product's main functions (see "The card test"). The DPDP product does not have this yet.
 
+## PROJEXA: the third product, and what its levels really mean
+
+**Made by:** `tools/convert-projexa.mjs` (with `tools/projexa-extract.ts`, run by bun, which imports the product's own TypeScript: its MCP tool list, REST endpoints, limits, error meanings and the registry of 144 link functions with each one's kind, level, own money flag and parameters). The service is in the **compliance-tracker** repository (`supabase/functions/ai-work-link`); the PROJEXA app repository (FChecklist/projexa) holds only the screens that make a link. Both were only read. **Hand-written:** the words of the 16 cards and screens; `DIRECT_MODULES` (which areas hold ordinary working records), `PERSONAL_RE` and `MONEYISH_PARAM` (words that mark attendance, time, pay and money-like fields). The manifest says so in `source.notes`.
+
+**What the product does (read from its code, not assumed):** Level 0 links read, check and propose; Level 1 links apply a change at once when two switches are on (the SQL flag and the exec function). Since drizzle 0693 (owner decision 2026-10-04) a Level 1 link also applies **level 2** functions at once: deletes, approvals, billing and money figures, with no confirmation and, in the product's own words, no undo ("cannot be undone from here"). There is no undo call. A draft path exists (`POST /drafts`, a link the signed-in person confirms) and so does `propose` (nothing recorded, a confirm link). The OAuth connector issues an ordinary user-wide Level 1 link for 30 days.
+
+**What the Hub does about it:** 16 functions = the product's 16 tools. `make_change` carries a computed **direct list** (40 functions: level 1, not money-sensitive in the product, not delete-like, no money-like field, not attendance/time/pay, in a listed area) and says plainly that there is no undo and that the product would also run the other 79 at once; `propose_change` is the ask-only way for all of them. `check_change` and `propose_change` record nothing. `suggest_improvement` is the only other write and warns that its title can be shown to other customers' assistants once the PROJEXA team approves it. The Level 0 key may not use `make_change` (the product refuses it).
+
+**Not enforced:** this is an instruction to the AI. The product keeps no AI from a delete or a money change on a Level 1 link; only the person's choice of level and the product's own switch do. Money is the product's `money_sensitive` flag plus the Hub's field-name rule; a function the product forgot to mark and that has no money-like field name passes. A new level-1 function in an ordinary area enters the computed list on the next conversion, and the drift check reports the committed card as out of date until someone has read it.
+
+**Checks:** the validator (all of the above plus the money honesty, promise words and secret guard), the re-checked facts (`direct_changes_not_undone`, `role_checked_each_call`, cited from `reads.ts`, `risk.ts` and the product README), `checkAgainstProduct` (the card's list must equal the computed list; no delete, money, attendance or level 2 function on it; Level 0 may not make direct changes; no undo is said), and the card test with 11 broken twins. The converter refuses to run when the product gets a new tool or endpoint, a different rate or body limit, or loses a level.
+
 ## The card test: what was tested and what was not
 
 The owner's requirement: an AI given ONLY a card must be able to do the task. `harness/` and `test/cards.test.mjs` test this **without a model and without spending anything**:
@@ -165,3 +177,16 @@ The audit report is `C:\ct\marketing-ledger\api-hub\HUB-ROUND2-AUDIT-2026-11-15.
 | D4 DPDP functions were not in the card test | **Done for 6 of 12** | Four reads and both writes, with ten broken twins. The other six DPDP cards are not tested. |
 | S1 Missing secret shapes | **Fixed** | Added Anthropic (`sk-ant-`), Slack (`xox`), Stripe live (`sk_live_`), GitHub fine-grained (`github_pat_`), private key block, and `password = "..."`: sixteen shapes in all, each with a planted-string test, and placeholders like `password: <key>` are not flagged. A secret in any other shape still passes. |
 | Deploy of the new build, and merging the gateway branch | **Not mine** | I never deploy, push or touch Cloudflare. |
+
+## Third product: PROJEXA (15 Nov 2026)
+
+| Item | Status | What was done, or why not |
+|---|---|---|
+| Manifest `projexa.json`, 16 functions, Testing | **Done** | See "PROJEXA: the third product". Made through the same validator. |
+| Made by a converter from the product's own tool and API definition | **Done, with hand-written parts flagged** | Tools, paths, levels, money flags and parameters are machine-read; the cards, the screens and the direct-list rule's words and areas are by hand. |
+| Writes are drafts or undoable only if the product does that | **The product does neither for a Level 1 link** | No undo exists; level 2 is applied at once. The manifest says so; the Hub's cards make everything but a short computed list ask-only. This is not enforced by the product. |
+| Money flag from the product's own code | **Done, with a limit** | The product's own `money_sensitive` flag plus a field-name rule. `make_change` is `none` with a review marked not human; the card forbids money changes. |
+| New functions in the card test, claims check, secret guard, drift check | **Done** | `projexa-cards.test.mjs`, `projexa.test.mjs` (drift, claims, secrets). The six DPDP and 21 Tambola cards without a card test are still untested. |
+| Off-switch | **Not connected** | The service does not read the Hub's status file; the page says so. |
+| Service is live and the confirm page works | **Not verified** | The Hub never called it. The confirm host default in the code never resolves until the owner sets it. |
+| Real model run | **No** | No key, no spend. |

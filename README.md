@@ -24,6 +24,7 @@ Each product adds **one manifest file**. The build reads all manifests and write
 |---|---|---|---|
 | Corporate Tambola (`tambola`) | 30 | Testing | Made by machine from the games gateway's own generated actions (`npm run convert:tambola`). |
 | Veridian DPDP AI link (`dpdp`) | 12 | Testing | Paths, methods, levels, verbs, shapes, limits and error meanings are made by machine from the product's own `api-definition.ts` (`npm run convert:dpdp`). **The words of the instruction cards and the screens are hand-written** (flagged in the manifest's `source.notes`). |
+| PROJEXA AI work link (`projexa`) | 16 | Testing | The 16 functions are the product's own 16 MCP tools, read with bun from its TypeScript (`npm run convert:projexa`); every path, level, money flag and parameter name is made by machine, and the split into 40 direct and 79 ask-only changes is **computed** from them. **The words of the cards and screens, and the rule's choice of areas and field names, are written by hand** and the manifest says so. The service is in the compliance-tracker repository (not the PROJEXA app repository). Testing: the Hub did not call it. |
 
 ## Use it
 
@@ -35,9 +36,10 @@ npm run validate         # check every manifest in manifests/
 npm run build            # write dist/ (fails, and writes nothing, if a manifest is incomplete)
 npm run convert:tambola  # re-make manifests/tambola.json from the gateway's own actions
 npm run convert:dpdp     # re-make manifests/dpdp.json from the DPDP product's API definition
+npm run convert:projexa  # re-make manifests/projexa.json from the PROJEXA service's own tools (needs bun to read its TypeScript)
 ```
 
-The converters only **read** the product folders. Give another folder with `--gateway <folder>` / `GATEWAY_DIR` (Tambola) or `--source <folder>` / `CT_DPDP` (DPDP).
+The converters only **read** the product folders. Give another folder with `--gateway <folder>` / `GATEWAY_DIR` (Tambola) or `--source <folder>` / `CT_DPDP` (DPDP) or `--source <folder>` / `CT_COMPLIANCE_TRACKER` (PROJEXA).
 
 ## What the build refuses
 
@@ -85,6 +87,12 @@ A gateway asks `decideAction(status, { product, action, kind })` from `src/statu
 The same test now also covers the DPDP link (`test/dpdp-cards.test.mjs`): four reads (get_context, list_jobs, get_job, get_register) and both writes (edit_control, draft_change), with ten broken cards that must fail. Six of the 12 DPDP cards and 21 Tambola cards are not covered. No real model was run.
 
 The status of every second-audit finding (D1 to D4, F2 to F4, G1 to G4, M6a, C1, S1) is in the table at the end of [docs/HUB-DESIGN.md](docs/HUB-DESIGN.md).
+
+## PROJEXA: how its levels really work (read this before trusting the cards)
+
+PROJEXA's link has two levels: **Level 0** reads, checks and asks (the person confirms each change on their own page), **Level 1** also applies changes **at once**. The product marks every function as level 1 (ordinary) or level 2 (deletes, approvals, money). **In the product's code (drizzle 0693, owner decision 2026-10-04) a Level 1 link applies level 2 functions directly too, with no confirmation step and no undo.** So the product itself does not keep an AI away from a delete or a money change. The Hub's cards do: `make_change` lists only the **40 ordinary changes** an AI may make directly (level 1, not marked money-sensitive by the product, not deleting or cancelling, no amount, rate, cost or price field, not attendance, time or pay, and only in areas the Hub's author judged to hold ordinary working records), and `propose_change` (the person opens a confirm link themself) is the only way for the other 79. That is an instruction to the AI, **not something the product enforces**: the manifest, the pages and the cards say so in plain words, and the two facts behind it (no confirmation step; a delete cannot be undone from there) cite markers in the product's code that the build re-checks. An OAuth connector gets a Level 1 link by default. The product has its own switch for direct changes (`direct_open` in get_context); whether it is on in the live product is not known to the Hub.
+
+PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` runs all the reads that make sense against a scripted mock (get_context, list_records, get_record, search and fetch, list_projects), propose_change (the AI never opens the link) and make_change (a delete, a money change and attendance are sent to propose_change although the mock would apply them at once), with 11 broken cards that must fail. `test/projexa.test.mjs` re-converts the product and compares it with the committed manifest (drift), checks that no delete, money, attendance or Level 2 function can be on the direct list, and that a hand edit of the list is reported. It skips loudly when the product folder or bun is missing.
 
 ## Folder map
 
