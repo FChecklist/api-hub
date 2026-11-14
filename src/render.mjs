@@ -134,7 +134,7 @@ export function openapi(items, status) {
     }
   }
   return { openapi: "3.1.0", info: { title: "API Hub", version: "0.1.0", description: "Every product's AI functions in one file, built from the manifests. Products that are Off are not listed." },
-    components: { securitySchemes: { bearer: { type: "http", scheme: "bearer", description: "A key of the product: send it only in the Authorization header." } } },
+    components: { securitySchemes: { bearer: { type: "http", scheme: "bearer", description: "A key of a product that uses keys (Tambola): send it only in the Authorization header. The link products (DPDP, PROJEXA) use the person's own long link in the address instead and send nothing in a header." } } },
     paths, "x-hub-status": { mode: status.hub.mode, products: Object.fromEntries(Object.entries(status.products).map(([k, v]) => [k, v.status])) } };
 }
 

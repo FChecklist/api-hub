@@ -113,3 +113,33 @@ test("R2: a planted edit gets through when the check is taken away (so the test 
   // the old rules (schema + words) alone: nothing but the direct-list check complains
   const rest = problems(m).filter((x) => !/direct list|allowed|registry|projexa-direct|eligible/.test(x)); assert.deepEqual(rest, [], "only the direct-list check sees the plant");
 });
+
+// ---------------------------------------------------------------- R3, R4, R7: the owner-decision warning, the Level 0 wording, the link shape and the hide_personal note
+test("R3: the make_change card is the most prominent warning: it opens the card, the steps, the first never, the machine description and the page summary; the owner decision is on the key card and in do_not", () => {
+  const m = load("projexa"); const mc = m.actions.find((a) => a.id === "make_change");
+  assert.match(mc.card.what, /^WARNING: THIS CHANGES THE PERSON'S REAL RECORDS AT ONCE\. THE PRODUCT HAS NO CONFIRMATION STEP AND NO UNDO/);
+  assert.match(mc.card.how[0].step, /^WARNING: this step changes the person's real records at once/); assert.match(mc.card.how[1].step, /^Make sure you have the person's link/);
+  assert.match(mc.card.must_never[0], /^NEVER USE THIS STEP FOR ANYTHING BUT THE DIRECT LIST.*claims, change orders, budgets, timesheets and deletes at once, with no confirmation and no undo; this card forbids it/);
+  assert.match(mc.card.why, /Claims, change orders and budgets can be changed by this product at once; this card forbids it\./);
+  for (const a of m.actions) if (a.id !== "make_change") assert.doesNotMatch(a.card.what, /^WARNING/, `${a.id}: only make_change opens with a warning`);
+  const t = hubJson().mcp.tools.find((x) => x.name === "projexa_make_change"); assert.match(t.description.slice(0, 80), /^WARNING: THIS CHANGES THE PERSON'S REAL RECORDS AT ONCE/); assert.equal(t.annotations.destructiveHint, true);
+  assert.match(m.summary, /^WARNING: the product itself lets a Level 1 link change anything at once, with no undo; this Hub can only advise\./);
+  const l1 = m.keys.find((k) => k.prefix === "level1"); assert.match(l1.who, /WARNING FOR THE PERSON WHO MAKES THE LINK: PROJEXA itself lets a Level 1 link \(the kind a connector gets by default\) apply ANY change at once/);
+  assert.match(l1.who, /choose only the functions you want the AI to use/);
+  assert.ok(m.do_not.some((d) => /choose only the functions they want you to use: a link with every function lets an AI change claims, change orders, timesheets and deletes at once/.test(d)));
+  assert.ok(m.do_not.some((d) => /WARNING FOR THE PERSON WHO MAKES THE LINK/.test(d)));
+  assert.equal(mc.money, "none", "the product is not changed and the money flag stays as reviewed: the warning is in the words");
+});
+
+test("R4: make_change no longer says a Level 0 link is simply refused: the product records a draft and gives a confirm link, and the card says to hand it to the person and wait", () => {
+  const mc = load("projexa").actions.find((a) => a.id === "make_change");
+  const notTxt = mc.card.when_not[0]; assert.match(notTxt, /records a draft and gives a confirm link \(confirm_url\)/); assert.match(notTxt, /done only after they confirm/); assert.doesNotMatch(notTxt, /: it is refused\./);
+  const w403 = mc.card.if_wrong.find((w) => w.code === "403").do; assert.match(w403, /LEVEL_NOT_ALLOWED or WRITES_NOT_ENABLED/); assert.match(w403, /records a draft and gives a confirm link \(confirm_url\)/); assert.match(w403, /done only after they confirm/);
+});
+
+test("R7: the link is described as pxa_ plus 64 hexadecimal characters; the read cards name hide_personal and money_visible; the stale key description is fixed", () => {
+  const m = load("projexa");
+  for (const a of m.actions) { const link = a.card.how.find((h) => /the person's link/.test(h.step)); assert.ok(link, a.id); assert.match(link.step, /pxa_ followed by 64 hexadecimal characters \(the letters a to f and the digits 0 to 9\)/); assert.doesNotMatch(link.step, /64 letters and digits/); }
+  for (const id of ["get_context", "list_records", "get_record", "search", "fetch", "run_read_function"]) assert.ok(m.actions.find((a) => a.id === id).card.must_never.some((t) => /hide_personal/.test(t) && /money_visible/.test(t) && /other people's contact details/.test(t)), id);
+  assert.match(hubJson().api.components.securitySchemes.bearer.description, /link products \(DPDP, PROJEXA\) use the person's own long link in the address/);
+});
