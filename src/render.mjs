@@ -1,7 +1,7 @@
 // RENDERING: everything the Hub publishes is plain static text built from the manifests: no script, no tracking, no stored data.
 import { esc, screenSvg } from "./screen.mjs";
 
-const CSS = "body{font:17px/1.55 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#14181f}main{max-width:52rem;margin:0 auto;padding:1.2rem 16px 4rem}h1{font-size:1.5rem;margin:.2rem 0 .6rem}h2{font-size:1.2rem;margin:1.6rem 0 .5rem}h3{font-size:1rem;margin:1rem 0 .3rem}a{color:#0b57d0}.card{background:#fff;border:1px solid #cfd5df;border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}.off{background:#fdeceb;border-color:#e39a95}.testing{background:#fff7e0;border-color:#e3c774}.badge{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:.1rem .6rem;border:1px solid #14181f}.Live{background:#e9f7ee;border-color:#2a8a4a}.Testing{background:#fff7e0;border-color:#a37a00}.Off{background:#fdeceb;border-color:#b3261e}.money{background:#fff0d6;border-color:#a35a00}pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f6;border-radius:8px;padding:.7rem;font-size:.9rem;overflow-x:auto}code{background:#f0f2f6;border-radius:4px;padding:0 .25rem}details{border-top:1px solid #cfd5df;padding:.5rem 0}summary{cursor:pointer;font-weight:600}small,.muted{color:#4a5360}img{max-width:100%}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfd5df;padding:.3rem .5rem;text-align:left;vertical-align:top;font-size:.92rem}@media (prefers-color-scheme:dark){body{background:#12151a;color:#e9ecf1}.card{background:#1b2028;border-color:#3a4252}.off{background:#2d1a19}.testing{background:#2c2614}pre,code{background:#262c37}a{color:#8ab4f8}.Live{background:#14281c}.Testing{background:#2c2614}.Off{background:#2d1a19}.money{background:#33260f}td,th,details{border-color:#3a4252}small,.muted{color:#a9b2c0}}";
+const CSS = "body{font:17px/1.55 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#14181f}main{max-width:52rem;margin:0 auto;padding:1.2rem 16px 4rem}h1{font-size:1.5rem;margin:.2rem 0 .6rem}h2{font-size:1.2rem;margin:1.6rem 0 .5rem}h3{font-size:1rem;margin:1rem 0 .3rem}a{color:#0b57d0}.card{background:#fff;border:1px solid #cfd5df;border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}.off{background:#fdeceb;border-color:#e39a95}.testing{background:#fff7e0;border-color:#e3c774}.badge{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:.1rem .6rem;border:1px solid #14181f}.Live{background:#e9f7ee;border-color:#2a8a4a}.Testing{background:#fff7e0;border-color:#a37a00}.Off{background:#fdeceb;border-color:#b3261e}.money{background:#fff0d6;border-color:#a35a00}pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f6;border-radius:8px;padding:.7rem;font-size:.9rem;overflow-x:auto}code{background:#f0f2f6;border-radius:4px;padding:0 .25rem}code,td,th,summary,li,p{overflow-wrap:anywhere}table{display:block;overflow-x:auto;max-width:100%}details{border-top:1px solid #cfd5df;padding:.5rem 0}summary{cursor:pointer;font-weight:600}small,.muted{color:#4a5360}img{max-width:100%}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfd5df;padding:.3rem .5rem;text-align:left;vertical-align:top;font-size:.92rem}@media (prefers-color-scheme:dark){body{background:#12151a;color:#e9ecf1}.card{background:#1b2028;border-color:#3a4252}.off{background:#2d1a19}.testing{background:#2c2614}pre,code{background:#262c37}a{color:#8ab4f8}.Live{background:#14281c}.Testing{background:#2c2614}.Off{background:#2d1a19}.money{background:#33260f}td,th,details{border-color:#3a4252}small,.muted{color:#a9b2c0}}";
 
 const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main>${body}</main></body></html>\n`;
 const badge = (s) => `<span class="badge ${esc(s)}">${esc(s)}</span>`;
@@ -9,6 +9,9 @@ const counts = (m) => ({ read: m.actions.filter((a) => a.read_write === "read").
 const li = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const ol = (xs) => `<ol>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
 export const toolName = (m, a) => `${m.code}_${a.id}`;
+/** Said first, in every file an AI reads, for every step that involves money or credit. */
+export const MONEY_SENTENCE = "Moves money or credit: you only ask; a person approves on a page. Never do it alone.";
+const moneyFirst = (a, text) => (a.money === "none" ? text : `${MONEY_SENTENCE} ${text}`);
 
 export function hubPage(items, status, { title = "API Hub" } = {}) {
   const hubNote = status.hub.mode === "on" ? "" : `<div class="card off"><strong>${esc(status.hub.message)}</strong></div>`;
@@ -31,17 +34,17 @@ ${cards}
 <li>Pick the product above and open its page. Read what its AI may and may not do.</li>
 <li>Give your AI assistant this address and ask it to read it first: <a href="llms.txt"><code>llms.txt</code></a>. Tools that read an OpenAPI file can use <a href="openapi.json"><code>openapi.json</code></a>; tools that connect through MCP can use <a href="mcp-tools.json"><code>mcp-tools.json</code></a>.</li>
 <li>Give the AI only the <strong>safer, limited key</strong> the product offers, never your own full key. The AI asks you before it changes anything, and a person approves anything that involves money.</li>
-<li>The AI shows you each screen as written and you reply with a number. You can switch an AI off at any time: this page shows the Hub's status in <a href="status.json"><code>status.json</code></a>.</li>
+<li>The AI shows you each screen as written and you reply with a number. The Hub's own status is shown in <a href="status.json"><code>status.json</code></a>. Switching a product off in the Hub does not yet stop the product's own gateway: it is not connected yet. Use the product's own switch, which is the only one that works today.</li>
 </ol></div>
 <p class="muted">Nothing here stores your data. This page is built from small manifest files, one for each product.</p>`;
   return page(title, body);
 }
 
-const stepHtml = (s) => `<li>${esc(s.step)}${s.example_call ? `<pre>${esc(`${s.example_call.method} ${s.example_call.path}\n${s.example_call.headers.join("\n")}${s.example_call.body ? "\n\n" + JSON.stringify(s.example_call.body, null, 2) : ""}`)}</pre>` : ""}${s.example_answer ? `<pre>${esc(JSON.stringify({ ...s.example_answer, screen_text: undefined }, null, 2))}</pre>` : ""}</li>`;
+const stepHtml = (s) => `<li>${esc(s.step)}${s.example_call ? `<pre>${esc(`${s.example_call.method} ${s.example_call.path}\n${s.example_call.headers.join("\n")}${s.example_call.body ? "\n\n" + JSON.stringify(s.example_call.body, null, 2) : ""}`)}</pre>` : ""}${s.example_answer ? `<pre>${esc(JSON.stringify({ ...s.example_answer, screen_text: undefined }, null, 2))}</pre>${s.example_answer.shape_only ? '<p class="muted"><small>Shape only: this shows the form of the answer. The real values, and the screen, depend on the game.</small></p>' : ""}` : ""}</li>`;
 
 export function actionHtml(m, a, off) {
   const c = a.card;
-  const tags = `${a.read_write === "read" ? '<span class="badge">read only</span>' : '<span class="badge">changes something</span>'} ${a.money !== "none" ? `<span class="badge money">${a.money === "asks_for_payment" ? "payment: a person pays" : "money: a person approves"}</span>` : ""}`;
+  const tags = `${off ? '<span class="badge Off">Off</span> ' : ""}${a.read_write === "read" ? '<span class="badge">read only</span>' : '<span class="badge">changes something</span>'} ${a.money !== "none" ? `<span class="badge money">${a.money === "asks_for_payment" ? "payment: a person pays" : "money: a person approves"}</span>` : ""}`;
   return `<details id="${esc(a.id)}"><summary>${esc(a.title)} <small>(${esc(a.id)})</small> ${tags}</summary>${off ? '<p><strong>Off.</strong> The AI is refused this step.</p>' : ""}
 <h3>What it does</h3><p>${esc(c.what)}</p>
 <h3>Why use it</h3><p>${esc(c.why)}</p>
@@ -70,17 +73,18 @@ ${off ? `<div class="card off"><strong>Off.</strong> ${esc(st.reason ?? "")} Eve
 <h2>Off-switch</h2><p>${esc(m.off_switch.how)}</p>
 ${m.do_not?.length ? `<h2>Rules for every function</h2>${li(m.do_not)}` : ""}
 <h2>Every function (${m.actions.length})</h2><p class="muted">Open one to read its whole instruction card.</p>
-${m.actions.map((a) => actionHtml(m, a, off)).join("\n")}`;
+${m.actions.map((a) => actionHtml(m, a, off || st.disabled_actions.includes(a.id))).join("\n")}`;
   return page(`${m.name} - API Hub`, body);
 }
 
 export function llmsTxt(items, status) {
-  const out = ["# API Hub", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "", `Hub status: ${status.hub.message}`, ""];
+  const out = ["# API Hub", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "How to send a key: only in the header Authorization: Bearer <key>. Never put a key in an address or a message.", "", `Hub status: ${status.hub.message}`, ""];
   for (const { m, st } of items) {
     out.push(`## ${m.name} [${st.status}]`, m.summary, "");
     if (st.status === "Off") { out.push(`OFF: ${st.reason ?? ""} Every function refuses. Do not try.`, ""); continue; }
     out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`, "Functions:");
-    for (const a of m.actions) out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`);
+    for (const a of m.actions) { if (st.disabled_actions.includes(a.id)) continue; out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`); }
+    if (st.disabled_actions.length) out.push(`Switched off in the Hub (do not try): ${st.disabled_actions.join(", ")}`);
     out.push("");
   }
   out.push("Files: openapi.json, mcp-tools.json, status.json");
@@ -104,7 +108,7 @@ export function openapi(items, status) {
       const get = a.where.api.method === "GET";
       const schema = toSchema(a.inputs);
       const op = {
-        operationId: toolName(m, a), summary: a.title, description: `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`, tags: [m.code],
+        operationId: toolName(m, a), summary: moneyFirst(a, a.title), description: moneyFirst(a, `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`), tags: [m.code],
         servers: [{ url: m.api.origin ?? "https://not-deployed.invalid" }],
         security: [{ bearer: [] }],
         "x-read-write": a.read_write, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
@@ -128,7 +132,7 @@ export function mcpTools(items, status) {
       if (st.disabled_actions.includes(a.id)) continue;
       tools.push({
         name: toolName(m, a), title: a.title,
-        description: `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`,
+        description: moneyFirst(a, `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`),
         inputSchema: { ...toSchema(a.inputs), additionalProperties: false },
         annotations: { readOnlyHint: a.read_write === "read", destructiveHint: a.money === "moves_money_or_credit", idempotentHint: a.read_write === "read", openWorldHint: false },
         "x-hub": { product: m.code, action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status },
