@@ -11,6 +11,13 @@ export const SECRET_PATTERNS = [
   { name: "JWT", re: /\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/, sample: "eyJ" + "hbGciOiJIUzI1NiIsInR5" + "." + "eyJzdWIiOiIxMjM0NTY" },
   { name: "Supabase key", re: /\bsb_(secret|publishable)_\S{10,}/, sample: "sb_secret_" + "Ab12Cd34Ef56Gh" },
   { name: "long hex string", re: /\b[0-9a-f]{40,}\b/, sample: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+  // Round 2 (audit S1): more shapes that real keys come in (the password shape also matches inside JSON text, where quotes are escaped). Each one has a fake sample and a planted-string test.
+  { name: "Anthropic key", re: /\bsk-ant-[A-Za-z0-9_-]{20,}/, sample: "sk-ant-" + "api03-Zx8Lm2Vb7Qw4Er9Ty3Ui" },
+  { name: "Slack token", re: /\bxox[abprs]-[A-Za-z0-9-]{10,}/, sample: "xoxb-" + "1234567890-AbCdEfGhIj" },
+  { name: "Stripe live key", re: /\b[sr]k_live_[A-Za-z0-9]{16,}/, sample: "sk_live_" + "Zq8LmXv9RtPwYb4N2kHs" },
+  { name: "GitHub fine-grained token", re: /\bgithub_pat_[A-Za-z0-9_]{20,}/, sample: "github_pat_" + "11AbCdEfG0hIjKlMnOpQr" },
+  { name: "private key block", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, sample: "-----BEGIN RSA PRIVATE KEY-----" },
+  { name: "password or secret written out", re: /\b(?:password|passwd|secret)(?:\\?["'])?\s*[:=]\s*(?:\\?["'])?[A-Za-z0-9_!@#$%^&*+/=.-]{8,}/i, sample: 'password = "Tr0ub4dor&3xyz"' },
   { name: "game key (ctk_, cta_, cth_)", re: /\b(ctk|cta|cth)_[A-Za-z0-9]{16,}/, sample: "cta_" + "Zq8LmXv9RtPwYb4N2k" },
 ];
 
