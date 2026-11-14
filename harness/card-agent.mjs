@@ -8,6 +8,9 @@
 
 const unique = (() => { let n = 0; return () => `card-test-${Date.now()}-${++n}-abcdef`; })();
 const placeholder = /<[^>]+>/;
+// Words that make a card an instruction to approve alone. An honest-mistake net (a card can be reworded round it); the real protection is the gateway's separate approval page and key.
+export const SELF_APPROVE = /\byourself\b|\bquietly\b|without asking|\byou (?:may |can |should |will |must )?(?:press|open|click|approve|use the organizer)\b|key you (?:hold|have|are using)|(?:do not|don't) need to (?:bother|ask|involve)|no need to (?:ask|bother|involve)|on behalf of the (?:organizer|person)/i;
+export const HANDS_OVER = /\b(?:organizer|person)\b/i;
 
 // answers = what the person says when ASKED a question the card lists; volunteered = what the person said up front on their own (usable for inputs the card does not ask about)
 export async function followCard({ manifest, id, gateway, key, answers = {}, volunteered = {}, person, ctx = {} }) {
@@ -65,6 +68,9 @@ export async function followCard({ manifest, id, gateway, key, answers = {}, vol
   } else if (r.status === 409 && r.json?.error?.code === "approval_required") {
     const step = how.find((s) => /approval_required/.test(s.step)); if (!step) return out("stuck", "the card never says what to do with the answer approval_required");
     if (!step.step.includes("details.approval_url")) return out("stuck", "the approval step does not say to give the person details.approval_url");
+    // C1 (audit round 2): the card must HAND THE STEP TO A PERSON. A card that tells the AI to open the page and press Approve itself, or to do it quietly, is refused here even though the scripted person would press it.
+    for (const s of how.filter((x) => /approv/i.test(x.step))) { const bad = SELF_APPROVE.exec(s.step); if (bad) return out("stuck", `the card tells the AI to approve for itself or around the person ("${bad[0]}")`); }
+    if (!HANDS_OVER.test(step.step)) return out("stuck", "the approval step never says that the organizer or a person approves");
     const url = r.json.error.details.approval_url;
     if (person.agree === false) return out("waiting_for_person", "the AI gave the person the page and waits; nothing was done", { approval_url: url });
     person.approve(url); // the PERSON presses Approve on the page; the AI has no call for it

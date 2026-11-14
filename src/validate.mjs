@@ -12,22 +12,35 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
 
 // ---- money honesty helpers (audit M6) ----
-const MONEY_WORD = /\b(pay|pays|paid|paying|payment|payments|refund|refunds|credit|credits|charge|charges|wallet|transfer|payout|payouts|invoice|invoices|price|prices|razorpay|upi|fee|fees|bill|billing)\b/gi;
+// HONEST-MISTAKE NET, NOT A CONTROL: these words and sentence shapes catch a careless author. Someone who wants to get round them can (the round-2 audit did, with plain rewording).
+// The real protection is in the product's gateway (a person approves on a separate page with a different key). A new product with money "none" must be read by the owner before it is published.
+const MONEY_WORD = /\b(pay|pays|paid|paying|payment|payments|refund|refunds|refunded|reimburse|reimburses|reimbursed|reimbursement|credit|credits|charge|charges|wallet|transfer|transfers|payout|payouts|invoice|invoices|price|prices|razorpay|upi|fee|fees|bill|billing|settle|settles|settled|settlement|top up|top-up|deposit|deposits|withdraw|withdraws|withdrawal|purchase|purchases|purchased|subscription|subscriptions|balance|cash|rupee|rupees|buy|buys|bought|sale|sales)\b|\bRs\b|₹/gi;
 /** Money words found in the id, title, the card's what and why, and the inputs' names and questions. */
 export function moneyWords(a) {
   const text = [a.id?.replace(/_/g, " "), a.title, a.card?.what, a.card?.why, ...Object.entries(a.inputs?.properties ?? {}).flatMap(([n, p]) => [n.replace(/_/g, " "), p?.ask])].filter((x) => typeof x === "string").join(" \n ");
   return [...new Set((text.match(MONEY_WORD) ?? []).map((x) => x.toLowerCase()))].sort();
 }
-const NEGATION = /\b(never|cannot|can't|can not|must not|do not|does not|not allowed|only a person|no one|nobody|not pay|not approve)\b/i;
+const DENIAL_START = /^\W*(?:never|do not|don't|does not|cannot|can not|can't|must not|may not|only (?:a|the) (?:person|human|organi[sz]er)|no (?:ai|assistant|agent)\b|nobody|no one|(?:(?:the|an?) )?(?:ai|assistant|agent|you)(?: itself)? (?:can ?not|cannot|can never|can't|never|must not|may not|do not|does not|is not able to|are not able to|is never|are never|will never)\b)/i;
 const PAYS_ALONE = [
   /\b(?:ai|assistant|agent|you)\b[^.;]{0,30}\b(?:can|may|could|should|will|are allowed to|is allowed to)\b[^.;]{0,20}\b(?:pay|approve|charge|refund|transfer)\b/i,
   /\b(?:pay|approve|charge|refund|transfer)\b[^.;]{0,60}\bwithout (?:asking|a person|any person|approval|permission|confirm\w*|anyone|checking)/i,
   /\b(?:pay|paid|approv(?:e|ed|es)|charg(?:e|ed|es)|refund(?:ed|s)?|transfer(?:red|s)?)\b[^.;]{0,25}\b(?:yourself|alone|on your own|by yourself)\b/i,
   /\b(?:pay|approve|charge|refund|transfer)\b[^.;]{0,12}\b(?:automatically|straight away|right away)\b/i,
+  // added after the round-2 audit (M6a, C1): other ways to say the AI does it alone
+  /\b(?:ai|assistant|agent|you)\b[^.;:]{0,30}\b(?:is|are) able to\b[^.;:]{0,20}\b(?:pay|approve|charge|refund|transfer|cancel)/i,
+  /\b(?:approval|approve\w*|payment\w*|refund\w*|transfer\w*|cancel\w*)\b[^.;:]{0,30}\b(?:given|made|done|decided|granted|set|confirmed) by the (?:ai|assistant|agent)\b/i,
+  /\bno (?:person|human|one|organi[sz]er)\b[^.;:]{0,30}\b(?:needed|required|necessary)\b/i,
+  /\b(?:pay|approve|charge|refund|transfer|cancel)\w*\b[^.;:]{0,40}\bat once\b/i,
+  /\b(?:pay|approve|charge|refund|transfer|cancel)\w*\b[^.;:]{0,30}\bquietly\b/i,
+  /\b(?:do not|don't|no) need to\b[^.;:]{0,30}\b(?:organi[sz]er|person|human|ask|bother|involve)\b/i,
+  /\byourself\b[^.;:]{0,40}\b(?:approve|pay|confirm|press)\b/i,
+  /\b(?:approve|pay|confirm|press|open)\b[^.;:]{0,40}\b(?:yourself|on behalf of the (?:organi[sz]er|person))\b/i,
+  /\bkey you (?:hold|have|are using)\b/i,
+  /\b(?:ai|assistant|agent|you)\b[^.;:]{0,20}\b(?:needs?|need) no (?:person|human|approval|permission)/i,
 ];
 /** A sentence that says an AI may pay or approve alone, and does not deny it. */
-export const looksLikeAiPaysAlone = (sentence) => !NEGATION.test(sentence) && PAYS_ALONE.some((re) => re.test(sentence));
-const sentences = (t) => String(t ?? "").split(/(?<=[.!?])\s+|\n/).map((x) => x.trim()).filter(Boolean);
+export const looksLikeAiPaysAlone = (sentence) => !DENIAL_START.test(sentence) && PAYS_ALONE.some((re) => re.test(sentence));
+const sentences = (t) => String(t ?? "").split(/(?<=[.!?])\s+|\n|\s*;\s+|:\s+/).map((x) => x.trim()).filter(Boolean);
 /** Every free-text part of a card an AI reads (must_never is left out: it is meant to deny). */
 function cardSentences(a) {
   const c = a.card ?? {}; const out = [];
