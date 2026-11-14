@@ -9,6 +9,7 @@
     "build": "node src/cli.mjs build",
     "convert:tambola": "node tools/convert-tambola.mjs",
     "convert:dpdp": "node tools/convert-dpdp.mjs",
+    "convert:projexa": "node tools/convert-projexa.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs"
   },
   "engines": { "node": ">=20" }

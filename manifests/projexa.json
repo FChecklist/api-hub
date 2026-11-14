@@ -1471,6 +1471,14 @@
           },
           {
             "n": 4,
+            "step": "Ask the person: What should I look for?"
+          },
+          {
+            "n": 5,
+            "step": "If the link is a link for all your projects, every call inside one project puts /projects/ and the project's id right after the link: for example .../{token}/projects/<project id>/records/tasks. A link for one project needs no project."
+          },
+          {
+            "n": 6,
             "step": "Call the step. Put the link's long text in place of {token}, and send the JSON-RPC body below with a Content-Type header. Send nothing else in a header.",
             "example_call": {
               "method": "POST",
@@ -1492,7 +1500,7 @@
             }
           },
           {
-            "n": 5,
+            "n": 7,
             "step": "Read the results. Show the person the hits and let them pick one. Then show the screen.",
             "example_answer": {
               "shape_only": true,
@@ -1677,6 +1685,14 @@
           },
           {
             "n": 4,
+            "step": "Take the id from a search result, exactly as printed. If more than one result could be meant, show the person the choices and let them pick."
+          },
+          {
+            "n": 5,
+            "step": "If the link is a link for all your projects, every call inside one project puts /projects/ and the project's id right after the link: for example .../{token}/projects/<project id>/records/tasks. A link for one project needs no project."
+          },
+          {
+            "n": 6,
             "step": "Call the step. Put the link's long text in place of {token}, and send the JSON-RPC body below with a Content-Type header. Send nothing else in a header.",
             "example_call": {
               "method": "POST",
@@ -1698,7 +1714,7 @@
             }
           },
           {
-            "n": 5,
+            "n": 7,
             "step": "Read the record. Tell the person what it says in plain words. Then show the screen.",
             "example_answer": {
               "shape_only": true,

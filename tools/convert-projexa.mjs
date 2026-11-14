@@ -223,6 +223,7 @@ export function convert(x, { source = null, commit = null, repoDir = null } = {}
       can: ["Search once, show the hits, and let the person pick one.", "Then read the record with fetch or get_record."],
       never: [NEVER_LINK, NEVER_DATA, "Never say nothing exists because search found nothing: it reads only part of the project. Say what it covers."],
       say: ["Tell the person what you found and that the search reads only the first 50 rows of each main kind."],
+      steps: [["Ask", "query"], ["Tell", projectBound]],
       answer: "Read the results. Show the person the hits and let them pick one. Then show the screen.",
       screenSay: "The search is done. Show the hits and let the person pick one.", links: ["fetch", "list_records", "get_record"],
       wrong: [400, 403, 404, 410, 429], returns: "{ results: [{ id, title, kind, url }], note }", review: "It only searches records.",
@@ -237,6 +238,7 @@ export function convert(x, { source = null, commit = null, repoDir = null } = {}
       can: ["Read the record and explain it in plain words."],
       never: [NEVER_LINK, NEVER_DATA, NEVER_SUMS],
       say: ["Tell the person in plain words what the record says."],
+      steps: [["Tell", "Take the id from a search result, exactly as printed. If more than one result could be meant, show the person the choices and let them pick."], ["Tell", projectBound]],
       answer: "Read the record. Tell the person what it says in plain words. Then show the screen.",
       screenSay: "The record is fetched. Tell the person what it says.", links: ["search", "get_record", "list_records"],
       wrong: [400, 403, 404, 410, 429], returns: "{ id, title, text, url, metadata }", review: "It only reads one record.",
@@ -497,3 +499,25 @@ async function main() {
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
 void readFileSync;
+
+/** DRIFT AND HONESTY CHECK of a finished manifest against the product's own function list (x = the extract). Returns plain-words problems; an empty list means the manifest still matches the product.
+ *  It checks that make_change's card lists exactly the functions the rule computes (so a delete, a money change or an attendance change can never be on it by a hand edit or by the product changing), that the
+ *  function input offers only those, that propose_change is there for the rest, and that the 16 functions are the product's 16 tools. */
+export function checkAgainstProduct(manifest, x) {
+  const problems = []; const { direct } = directSplit(x); const want = direct.map((d) => d.id);
+  const ids = manifest.actions.map((a) => a.id);
+  if ([...ids].sort().join(",") !== x.tools.map((t) => t.name).sort().join(",")) problems.push(`the manifest's functions (${ids.join(", ")}) are not the product's tools (${x.tools.map((t) => t.name).join(", ")})`);
+  const mc = manifest.actions.find((a) => a.id === "make_change");
+  if (mc) {
+    const text = mc.card.how.map((s) => s.step).join("\n"); const m = /THE DIRECT LIST \([^)]*\): ([a-z_, ]+)\./.exec(text);
+    const listed = m ? m[1].split(",").map((s) => s.trim()) : null;
+    if (!listed) problems.push("make_change's card has no direct list");
+    else { for (const id of listed) if (!want.includes(id)) problems.push(`make_change's card lists ${id}, which the rule does not allow to be direct (it deletes, touches money, attendance, time or pay, is level 2, or is in an area that is not on the direct list)`); for (const id of want) if (!listed.includes(id)) problems.push(`the rule allows ${id} directly but make_change's card does not list it`); }
+    const en = mc.inputs?.properties?.function?.enum ?? []; if (en.join(",") !== want.join(",")) problems.push("make_change's function input does not offer exactly the direct list");
+    if (!/no undo/i.test(JSON.stringify(mc.card))) problems.push("make_change's card does not say the product has no undo");
+    if (mc.where.key_levels.find((k) => k.prefix === "level0")?.may === "do") problems.push("a Level 0 link may not make a direct change, but the manifest says it may");
+  }
+  const pc = manifest.actions.find((a) => a.id === "propose_change");
+  if (!pc || !/ASK-ONLY/.test(pc.card.what)) problems.push("propose_change must be described as the ask-only way");
+  return problems;
+}
