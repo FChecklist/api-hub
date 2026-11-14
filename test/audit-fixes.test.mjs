@@ -7,18 +7,22 @@ import { buildHub, BuildError } from "../src/build.mjs";
 import { MONEY_SENTENCE } from "../src/render.mjs";
 import { computeStatus, decideAction } from "../src/status.mjs";
 import { tambola, action, workspace } from "./helpers.mjs";
+import { findGateway } from "../tools/convert-tambola.mjs";
 
 const read = (ws, rel) => readFileSync(resolve(ws.outDir, rel), "utf8");
 const json = (ws, rel) => JSON.parse(read(ws, rel));
 const build = (ws) => buildHub({ manifestsDir: ws.manifestsDir, controlsPath: ws.controlsPath, outDir: ws.outDir });
 const ON = { hub_mode: "on" };
 
-test("H1: no page or file claims the gateway reads the Hub status file; the Hub says it is not connected yet", () => {
+test("H1 (now true): the manifest says the gateway reads the Hub status file only because the gateway code really does, and it still says the gateway is not deployed", () => {
   const m = tambola();
-  assert.doesNotMatch(m.off_switch.how, /also reads the Hub/i); assert.match(m.off_switch.how, /not connected yet/i); assert.match(m.off_switch.how, /gateway's own switch is the only one that works/i);
+  assert.match(m.off_switch.how, /reads the Hub's status file/i); assert.match(m.off_switch.how, /not deployed yet/i); assert.match(m.off_switch.how, /refused/i);
   const ws = workspace({ tambola: m }, ON); build(ws);
-  for (const f of ["index.html", "products/tambola.html", "llms.txt"]) assert.doesNotMatch(read(ws, f), /also reads the Hub/i, f);
-  assert.match(read(ws, "index.html"), /does not yet stop the product's own gateway/); assert.match(read(ws, "products/tambola.html"), /not connected yet/);
+  assert.match(read(ws, "products/tambola.html"), /reads the Hub(?:'|&#39;)s status file/); assert.match(read(ws, "index.html"), /Each product page says which/);
+  assert.doesNotMatch(read(ws, "index.html"), /does not yet stop the product's own gateway/);
+  const gw = findGateway(null);
+  if (!gw) return; // the loud SKIPPED line lives in convert.test.mjs
+  for (const [file, re] of [["src/hub.mjs", "export function decideAction"], ["src/worker.mjs", "hub: hubFromEnv("], ["src/engine.mjs", "hubDecide(await hub.get()"]]) assert.ok(readFileSync(resolve(gw, file), "utf8").includes(re), "the manifest claims the gateway reads the Hub status file, but " + file + " does not show it");
 });
 
 test("M1: long paths wrap and wide tables scroll inside themselves (measured at 390 px in a real browser: page 390 wide with all 30 panels open)", () => {

@@ -42,7 +42,7 @@
     "max_body_bytes": 16384
   },
   "off_switch": {
-    "how": "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. The Hub's status file is meant to be read by this gateway too, but that is not connected yet. Switching the product off in the Hub does not stop the gateway today: the gateway's own switch is the only one that works.",
+    "how": "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. Before every step this gateway also reads the Hub's status file (https://veridian-api-hub.pages.dev/status.json, kept for 30 seconds): a product, a step or the whole Hub marked Off, or the Hub read-only, stops the step. If the file cannot be read, every step that changes something is refused. This is built and tested, but the gateway itself is not deployed yet, so nothing is stopped in real life until it is.",
     "gateway_setting": "GATEWAY_MODE",
     "status_path": "/api/ai/v1/status"
   },
@@ -952,6 +952,12 @@
       "read_write": "write",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It makes a free draft only. 'Paid' and 'price' appear because the text says nothing is paid and the size sets the later price; the price is paid later by a person on the payment page.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "POST",
@@ -1261,6 +1267,12 @@
       "read_write": "read",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It only reads the saved game, including its price and whether it is paid. It changes nothing.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "GET",
@@ -1497,6 +1509,12 @@
       "read_write": "write",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It changes game settings before the game starts. The size sets the price, but nothing is charged here: payment is a separate step a person does on the payment page. The game's own AI function list (apps/edge/src/ai-functions.ts, size-speed) says that after payment the limit cannot go above the paid size; this was read in the game's code, not tested by running it.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "POST",
@@ -2438,6 +2456,12 @@
       "read_write": "read",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It only writes a message for the organizer to copy. It sends nothing and pays nothing.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "GET",
@@ -2687,6 +2711,12 @@
       "read_write": "read",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It only reads whether the game is paid. It cannot pay or mark anything as paid.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "GET",
@@ -2928,6 +2958,12 @@
       "read_write": "read",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It only shows what cancelling would do (a paid game becomes credit, no refund). It cancels nothing.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "GET",
@@ -6000,6 +6036,12 @@
       "read_write": "write",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It makes a new free draft; the payment is never copied.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "POST",
@@ -7758,6 +7800,12 @@
       "read_write": "write",
       "money": "none",
       "money_needs_person": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "on": "2026-11-14",
+        "why_none": "It asks the game to e-mail a new AI key. The text only says the limited key cannot pay.",
+        "human_confirmed": false
+      },
       "where": {
         "api": {
           "method": "POST",
@@ -8020,6 +8068,6 @@
   "source": {
     "repo": "games-ai-gateway",
     "branch": "claude/amazing-elgamal-172543",
-    "commit": "039a30a30001"
+    "commit": "fac3ef8508d7"
   }
 }

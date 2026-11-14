@@ -34,7 +34,7 @@ ${cards}
 <li>Pick the product above and open its page. Read what its AI may and may not do.</li>
 <li>Give your AI assistant this address and ask it to read it first: <a href="llms.txt"><code>llms.txt</code></a>. Tools that read an OpenAPI file can use <a href="openapi.json"><code>openapi.json</code></a>; tools that connect through MCP can use <a href="mcp-tools.json"><code>mcp-tools.json</code></a>.</li>
 <li>Give the AI only the <strong>safer, limited key</strong> the product offers, never your own full key. The AI asks you before it changes anything, and a person approves anything that involves money.</li>
-<li>The AI shows you each screen as written and you reply with a number. The Hub's own status is shown in <a href="status.json"><code>status.json</code></a>. Switching a product off in the Hub does not yet stop the product's own gateway: it is not connected yet. Use the product's own switch, which is the only one that works today.</li>
+<li>The AI shows you each screen as written and you reply with a number. The Hub's own status is shown in <a href="status.json"><code>status.json</code></a>. A product's gateway that reads this file stops within about half a minute of the owner publishing a change; a product whose gateway does not read it yet must be switched off with its own switch. Each product page says which.</li>
 </ol></div>
 <p class="muted">Nothing here stores your data. This page is built from small manifest files, one for each product.</p>`;
   return page(title, body);

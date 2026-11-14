@@ -13,6 +13,22 @@ export const findGateway = (given) => [given, ...GATEWAY_CANDIDATES].filter(Bool
 
 const placeholder = (v) => (typeof v === "string" ? v.replace(/\{\{game_id\}\}/g, "<game id>").replace(/\{\{start_at\}\}/g, "<date and time the organizer gave>").replace(/\{\{([a-z_]+)\}\}/g, "<$1>") : Array.isArray(v) ? v.map(placeholder) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, placeholder(x)])) : v);
 const clone = (x) => JSON.parse(JSON.stringify(x));
+/**
+ * Functions whose money flag is "none" although their text mentions payment (the validator's money-honesty rule). Each reason was read against the gateway's own action (no human_approval,
+ * no payment is made or changed by it). `by` is the builder session, NOT a human: human_confirmed stays false until a person signs it off.
+ */
+const NO_MONEY_REASONS = {
+  create_game: "It makes a free draft only. 'Paid' and 'price' appear because the text says nothing is paid and the size sets the later price; the price is paid later by a person on the payment page.",
+  game_status: "It only reads the saved game, including its price and whether it is paid. It changes nothing.",
+  change_settings: "It changes game settings before the game starts. The size sets the price, but nothing is charged here: payment is a separate step a person does on the payment page. The game's own AI function list (apps/edge/src/ai-functions.ts, size-speed) says that after payment the limit cannot go above the paid size; this was read in the game's code, not tested by running it.",
+  share_payment_link: "It only writes a message for the organizer to copy. It sends nothing and pays nothing.",
+  payment_status: "It only reads whether the game is paid. It cannot pay or mark anything as paid.",
+  cancel_game_preview: "It only shows what cancelling would do (a paid game becomes credit, no refund). It cancels nothing.",
+  clone_game: "It makes a new free draft; the payment is never copied.",
+  request_fresh_ai_key: "It asks the game to e-mail a new AI key. The text only says the limited key cannot pay.",
+};
+const REVIEWED = (id) => ({ by: "Claude builder session (read the gateway's own action; a person has not signed this off yet)", on: "2026-11-14", why_none: NO_MONEY_REASONS[id], human_confirmed: false });
+
 /** create_game works from any state (a new draft each time), so the generated "do not use it while the game is ..." would be wrong. */
 const WHEN_NOT = {
   create_game: ["Do not use it when the organizer only wants to change or look at a game they already have: use change_settings or game_status for that.", "Do not use it when the organizer already has 10 drafts: tell them to finish or cancel one first."],
@@ -92,6 +108,7 @@ export function convert(bundle, { code = "tambola" } = {}) {
 
     return {
       id: a.id, title: a.title, read_write: a.kind === "read" ? "read" : "write", money, money_needs_person: money !== "none",
+      ...(money === "none" && NO_MONEY_REASONS[a.id] ? { money_reviewed: REVIEWED(a.id) } : {}),
       where: {
         api: { method: c.how.method, path: c.how.endpoint },
         roles: a.roles,
@@ -128,7 +145,7 @@ export function convert(bundle, { code = "tambola" } = {}) {
     api: { where: "The Corporate Games AI gateway, a separate small web service in front of the Corporate Tambola game. It is built and tested but not deployed yet, so it has no public address.", origin: null, base_path: apiBase, deployed: false, openapi_path: "/openapi.json", docs_path: "/ai" },
     keys,
     limits: { per_key_per_minute: limits.per_key_minute.max, writes_per_key_per_minute: limits.write_minute.max, per_address_per_minute: limits.per_ip_minute.max, max_body_bytes: limits.max_body_bytes },
-    off_switch: { how: "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. The Hub's status file is meant to be read by this gateway too, but that is not connected yet. Switching the product off in the Hub does not stop the gateway today: the gateway's own switch is the only one that works.", gateway_setting: "GATEWAY_MODE", status_path: `${reg.api_base}/status` },
+    off_switch: { how: "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. Before every step this gateway also reads the Hub's status file (https://veridian-api-hub.pages.dev/status.json, kept for 30 seconds): a product, a step or the whole Hub marked Off, or the Hub read-only, stops the step. If the file cannot be read, every step that changes something is refused. This is built and tested, but the gateway itself is not deployed yet, so nothing is stopped in real life until it is.", gateway_setting: "GATEWAY_MODE", status_path: `${reg.api_base}/status` },
     do_not: g.do_not.filter((t) => typeof t === "string" && t.length >= 8),
     actions,
   };
