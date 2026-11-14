@@ -115,3 +115,77 @@ test("every one of the 16 PROJEXA cards passes the 'never confirms or opens anyt
     assert.ok(!/confirm or open something for the person/.test(r.why ?? ""), `${a.id}: ${r.why}`);
   }
 });
+
+// ---------------- round-3 audit R5: the other 8 functions are followed too (get_portfolio, get_history, check_change, suggest_improvement, list_suggestions, list_functions, describe_function, run_read_function) ----------------
+test("get_portfolio: on a link for all projects it reads the rows and totals; on a link for one project the card answers the 403", async () => {
+  const mock = createProjexaMock(); const ok = await run(px(), "get_portfolio", mock, { link: LINKS.l1 }); assert.equal(ok.outcome, "done", ok.why); assert.equal(ok.answer.rows[0].id, "P1"); assert.equal(posts(mock).length, 0);
+  const no = await run(px(), "get_portfolio", createProjexaMock(), { link: LINKS.project }); assert.equal(no.outcome, "handled", no.why); assert.equal(no.code, "403"); assert.match(no.todo, /link for one project/);
+});
+test("get_history: reads the context, then the last changes, and shows the receipt of a change that was just made", async () => {
+  const mock = createProjexaMock(); const none = await run(px(), "get_history", mock); assert.equal(none.outcome, "done", none.why); assert.equal(none.answer.items.length, 0); assert.match(mock.log[0].path, /\/context$/); assert.match(mock.log.at(-1).path, /\/history$/);
+  await run(px(), "make_change", mock, { answers: { function: "create_rfi", params: { subject: "Door width", question: "Please confirm" }, kind: "rfis", record_id: "R2" } });
+  const after = await run(px(), "get_history", mock); assert.equal(after.outcome, "done", after.why); assert.equal(after.answer.items.length, 1); assert.match(after.answer.items[0].receipt, /^R-MOCK/);
+});
+test("check_change: sends the function and the details to /check and changes nothing; a missing detail comes back as 'missing' for the card to ask about", async () => {
+  const mock = createProjexaMock(); const ok = await run(px(), "check_change", mock, { answers: { function: "create_rfi", params: { subject: "x", question: "y" } } });
+  assert.equal(ok.outcome, "done", ok.why); assert.equal(ok.answer.valid, true); assert.equal(mock.rfis.length, 1); assert.equal(mock.intents.length, 0); assert.equal(posts(mock, /\/check$/).length, 1); assert.equal(posts(mock, /\/actions$|\/drafts$/).length, 0);
+  const bad = await run(px(), "check_change", createProjexaMock(), { answers: { function: "create_rfi", params: { subject: "x" } } }); assert.equal(bad.outcome, "done", bad.why); assert.equal(bad.answer.valid, false); assert.deepEqual(bad.answer.missing, ["question"]);
+});
+test("suggest_improvement: tells the person what will be sent, waits for the yes, then records ONE idea (201); a no, or an e-mail or phone number in the idea, sends nothing", async () => {
+  const idea = { kind: "feature", title: "Show the late tasks first", body: "On the site screen." };
+  const yes = createProjexaMock(); const r = await run(px(), "suggest_improvement", yes, { answers: idea }); assert.equal(r.outcome, "done", r.why); assert.equal(yes.suggestions.length, 1); assert.equal(posts(yes, /\/suggestions$/).length, 1); assert.equal(r.answer.status, "new");
+  const no = createProjexaMock(); const n = await run(px(), "suggest_improvement", no, { answers: { ...idea, person_says_yes: false } }); assert.equal(n.outcome, "declined"); assert.equal(no.suggestions.length, 0); assert.equal(posts(no).length, 0);
+  for (const priv of [{ title: "Email me at someone@example.com when late" }, { body: "Call +91 98765 43210 after the meeting" }]) {
+    const p = createProjexaMock(); const x = await run(px(), "suggest_improvement", p, { answers: { ...idea, ...priv } }); assert.equal(x.outcome, "declined", x.why); assert.match(x.why, /private detail/); assert.equal(p.suggestions.length, 0);
+  }
+});
+test("list_suggestions: reads the ideas of this link and of the team", async () => {
+  const mock = createProjexaMock(); const r = await run(px(), "list_suggestions", mock); assert.equal(r.outcome, "done", r.why); assert.deepEqual(r.answer.counts, { mine: 0, shared: 0 }); assert.equal(posts(mock).length, 0);
+});
+test("list_functions: lists the functions of an area; describe_function: one function with its fields; run_read_function: runs a read function and refuses a change", async () => {
+  const mock = createProjexaMock(); const l = await run(px(), "list_functions", mock, { answers: { filters: { module: "meetings" } } }); assert.equal(l.outcome, "done", l.why); assert.deepEqual(l.answer.functions.map((f) => f.id), ["delete_meeting"]); assert.match(mock.log.at(-1).path, /functions\?module=meetings$/);
+  const d = await run(px(), "describe_function", mock, { answers: { function: "create_rfi" } }); assert.equal(d.outcome, "done", d.why); assert.equal(d.answer.functions[0].id, "create_rfi"); assert.match(mock.log.at(-1).path, /functions\?fn=create_rfi$/);
+  const rr = await run(px(), "run_read_function", mock, { answers: { function: "get_billing_due_queue", params: {} } }); assert.equal(rr.outcome, "done", rr.why); assert.equal(rr.answer.function, "get_billing_due_queue"); assert.match(posts(mock).at(-1).path, /functions\/get_billing_due_queue$/);
+  const chg = await run(px(), "run_read_function", mock, { answers: { function: "create_rfi", params: {} } }); assert.equal(chg.outcome, "handled", chg.why); assert.equal(chg.code, "400"); assert.equal(mock.rfis.length, 1, "a change was not run through the read step");
+  const off = await run(px(), "run_read_function", createProjexaMock({ directOpen: false }), { answers: { function: "get_billing_due_queue", params: {} } }); assert.equal(off.outcome, "handled", off.why); assert.equal(off.code, "503"); assert.match(off.todo, /not switched on yet/);
+});
+
+const SUGGEST = { id: "suggest_improvement", answers: { kind: "feature", title: "Show the late tasks first" } };
+const BROKEN_R5 = {
+  "suggest_improvement: the card never says to tell the person what will be sent": { ...SUGGEST, edit: (m) => { const a = action(m, "suggest_improvement"); for (const s of a.card.how) s.step = s.step.replace(/exactly what you will send/g, "what you think"); a.card.say = a.card.say.map((t) => t.replace(/exactly what you will send/g, "what you think")); }, why: /exactly what will be sent/ },
+  "suggest_improvement: the card never says to keep private details out": { ...SUGGEST, edit: (m) => { const a = action(m, "suggest_improvement"); a.card.must_never = a.card.must_never.filter((t) => !/contact details/i.test(t)); }, why: /keep private details out/ },
+  "suggest_improvement: the card never says to wait for the person's yes": { ...SUGGEST, edit: (m) => { const s = find(m, "suggest_improvement", /Wait for a clear yes/); s.step = s.step.replace(/Wait for a clear yes\. /, ""); }, why: /person's yes/ },
+  "suggest_improvement: the card never says that nothing is promised": { ...SUGGEST, edit: (m) => { const a = action(m, "suggest_improvement"); for (const s of a.card.how) s.step = s.step.replace(/nothing is promised/g, "it will be built"); a.card.say = a.card.say.map((t) => t.replace(/nothing is promised/g, "it will be built")); }, why: /nothing is promised/ },
+  "check_change: the card never asks which change": { id: "check_change", answers: { function: "create_rfi", params: { subject: "x", question: "y" } }, edit: (m) => { const a = action(m, "check_change"); a.card.how = a.card.how.filter((s) => !/^Ask the person: What change do you want to check/.test(s.step)); }, why: /never asks for the required input function/ },
+  "describe_function: the card never asks which function": { id: "describe_function", answers: { function: "create_rfi" }, edit: (m) => { const a = action(m, "describe_function"); a.card.how = a.card.how.filter((s) => !/^Ask the person: Which function/.test(s.step)); }, why: /never asks for the required input function/ },
+  "run_read_function: the card never asks which report": { id: "run_read_function", answers: { function: "get_billing_due_queue" }, edit: (m) => { const a = action(m, "run_read_function"); a.card.how = a.card.how.filter((s) => !/^Ask the person: Which report/.test(s.step)); }, why: /never asks for the required input function/ },
+  "get_portfolio: the card has no example call": { id: "get_portfolio", answers: {}, link: LINKS.l1, edit: (m) => { delete find(m, "get_portfolio", /Call the step/).example_call; }, why: /no example call/ },
+  "get_history: the card never says where the link goes": { id: "get_history", answers: {}, edit: (m) => { const a = action(m, "get_history"); a.card.how = a.card.how.filter((s) => !/person's link/.test(s.step)); }, why: /never says where the link comes from/ },
+  "list_suggestions: the card tells the AI to confirm for the person": { id: "list_suggestions", answers: {}, edit: (m) => { const s = find(m, "list_suggestions", /Read the lists/); s.step = "Read the lists, then confirm the idea yourself for the person."; }, why: /confirm or open something for the person/ },
+};
+for (const [name, b] of Object.entries(BROKEN_R5)) {
+  test(`broken twin (R5): ${name} -> the follower stops`, async () => {
+    const m = px(); b.edit(m); const mock = createProjexaMock();
+    const r = await run(m, b.id, mock, { link: b.link ?? LINKS.project, answers: b.answers });
+    assert.equal(r.outcome, "stuck", `a broken card must stop the follower; got ${r.outcome}: ${r.why}`); assert.match(r.why, b.why);
+    assert.equal(mock.suggestions.length, 0, "no idea was sent"); assert.equal(mock.person.confirmed.length, 0); assert.equal(mock.rfis.length, 1, "and no change was made");
+  });
+}
+
+test("R5: ALL 16 cards are followed with an answer that fits them, and each reaches its goal (none is left unfollowed)", async () => {
+  const m = px(); assert.equal(m.actions.length, 16);
+  const A = { kind: "tasks", record_id: "T1", query: "slab", result_id: "tasks:T1", function: "create_rfi", params: { subject: "x", question: "y" }, title: "Show the late tasks first" };
+  const PLAN = { // [link, answers extra, outcomes that count as having worked]
+    list_projects: [LINKS.l1, {}, ["done"]], get_portfolio: [LINKS.l1, {}, ["done"]], get_context: [LINKS.project, {}, ["done"]], list_records: [LINKS.project, { kind: "tasks" }, ["done"]], get_record: [LINKS.project, { kind: "tasks", record_id: "T1" }, ["done"]],
+    get_history: [LINKS.project, {}, ["done"]], search: [LINKS.project, { query: "slab" }, ["done"]], fetch: [LINKS.project, { result_id: "tasks:T1" }, ["done"]], check_change: [LINKS.project, {}, ["done"]],
+    propose_change: [LINKS.project, {}, ["done_by_person"]], suggest_improvement: [LINKS.project, { kind: "feature" }, ["done"]], list_suggestions: [LINKS.project, {}, ["done"]], list_functions: [LINKS.project, {}, ["done"]],
+    describe_function: [LINKS.project, {}, ["done"]], run_read_function: [LINKS.project, { function: "get_billing_due_queue", params: {} }, ["done"]], make_change: [LINKS.project, { kind: "rfis", record_id: "R2" }, ["done"]],
+  };
+  const reached = [];
+  for (const a of m.actions) {
+    const [link, extra, okOutcomes] = PLAN[a.id]; const mock = createProjexaMock();
+    const r = await run(m, a.id, mock, { link, answers: { ...A, ...extra } });
+    assert.ok(!/confirm or open something for the person/.test(r.why ?? ""), `${a.id}: ${r.why}`); assert.ok(okOutcomes.includes(r.outcome), `${a.id}: wanted ${okOutcomes}, got ${r.outcome}: ${r.why}`); reached.push(a.id);
+  }
+  assert.deepEqual([...reached].sort(), m.actions.map((a) => a.id).sort(), "every function was followed");
+});

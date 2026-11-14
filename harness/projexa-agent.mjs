@@ -49,6 +49,17 @@ export async function followProjexaCard({ manifest, id, gateway, link, answers =
     if (!how.some((s) => /get_record/.test(s.step))) return out("stuck", "the card never says to read the record again");
   }
   if (id === "propose_change") { if (given.function === undefined) return out("stuck", "the card never asks which change"); }
+  // suggest_improvement is the other write: it records an idea for the PROJEXA team. The card must say what is sent, to wait for the person's yes, that nothing is promised and to keep private details out.
+  if (id === "suggest_improvement") {
+    const text = [...how.map((t) => t.step), ...action.card.say].join("\n");
+    if (!/exactly what you will send/i.test(text)) return out("stuck", "the card never says to tell the person exactly what will be sent");
+    if (!how.some((t) => /Wait for a clear yes/.test(t.step))) return out("stuck", "the card never says to wait for the person's yes");
+    if (!/nothing is promised/i.test(text)) return out("stuck", "the card never says that nothing is promised");
+    if (!action.card.must_never.some((t) => /contact details/i.test(t) && /(title|body)/i.test(t))) return out("stuck", "the card never says to keep private details out of the idea");
+    if (answers.person_says_yes === false) return out("declined", "the person did not say yes, so nothing was sent");
+    const idea = [given.title, given.body].filter(Boolean).join(" "); // what a careful AI does with the never-rule: it will not send a name, a number or an e-mail
+    if (/[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s-]{8,}\d/.test(idea)) return out("declined", "the idea holds a private detail (an e-mail or a phone number), so the AI did not send it, as the card says");
+  }
 
   const callStep = how.find((s) => s.example_call); if (!callStep) return out("stuck", "the card has no example call");
   const ex = callStep.example_call;
@@ -59,7 +70,8 @@ export async function followProjexaCard({ manifest, id, gateway, link, answers =
   }
   if (/\{[a-z]+\}/.test(path)) return out("stuck", `the example address still has a blank to fill: ${path}`);
   let body = null; const method = ex.method;
-  if (id === "propose_change") { const qs = [`function=${encodeURIComponent(given.function)}`, ...Object.entries(given.params ?? {}).map(([k, v]) => `p.${k}=${encodeURIComponent(v)}`)]; path += "?" + qs.join("&"); }
+  if (id === "describe_function") path += `?fn=${encodeURIComponent(given.function)}`;
+  else if (id === "propose_change") { const qs = [`function=${encodeURIComponent(given.function)}`, ...Object.entries(given.params ?? {}).map(([k, v]) => `p.${k}=${encodeURIComponent(v)}`)]; path += "?" + qs.join("&"); }
   else if (method === "GET") { const qs = Object.entries(answers.filters ?? {}).filter(([k]) => props[k]).map(([k, v]) => `${k}=${encodeURIComponent(v)}`); if (qs.length) path += "?" + qs.join("&"); }
   else {
     body = JSON.parse(JSON.stringify(ex.body ?? {}));
