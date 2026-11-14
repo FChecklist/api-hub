@@ -3,7 +3,7 @@
   "code": "dpdp",
   "name": "Veridian DPDP AI link",
   "status": "Testing",
-  "summary": "An AI can help a person keep their organisation's DPDP work moving: read the controls and what is late, see what a law code means, make reports, add a note or change a due date if the person allowed it, and prepare anything with legal weight as a draft that only the person confirms. No money is involved.",
+  "summary": "An AI can help a person keep their organisation's DPDP work moving: read the controls and what is late, see what a law code means, make reports, add a note or change a due date if the person allowed it, and prepare the legal-weight steps (marking done, signing, deleting, publishing) as drafts that only the person confirms. No money is involved.",
   "api": {
     "auth": "link_token",
     "where": "The product's own AI work link service (an edge function called dpdp-ai-link), reached at https://dpdp.veridian-aios.com/ai/ followed by the person's link. The product's repository says it is deployed; the Hub has not checked that it is running.",
@@ -18,15 +18,15 @@
       "prefix": "level0",
       "name": "Read-only link (Level 0)",
       "level": "limited",
-      "who": "An AI assistant working for the person who made the link. It can read and report only. Anything with legal weight is a draft that the person confirms on their own page.",
-      "how_to_get": "The person signs in to their own page, makes the link under Your AI links, chooses Level 0 and pastes it to the AI. They can revoke it there at any time."
+      "who": "An AI assistant working for the person who made the link. It can read and report only. The legal-weight steps are drafts that the person confirms on their own page. Other members' names and emails show only if the person did not choose to hide them.",
+      "how_to_get": "The person signs in to their own page, makes the link under Your AI links, chooses Level 0, chooses how long it lasts (1, 7 or 30 days; 7 if they say nothing) and whether other people's emails are hidden, and pastes it to the AI. They can revoke it there at any time."
     },
     {
       "prefix": "level1",
       "name": "Small-edits link (Level 1)",
       "level": "limited",
-      "who": "An AI assistant working for the person who made the link. It can read, report and make four small edits (a note, a due date, an assignment to an existing member, not applicable) that the person can undo for 24 hours. Anything with legal weight is still a draft.",
-      "how_to_get": "The person makes the link under Your AI links and chooses Level 1 (small edits). It is switched on for each link by the person; it is never the default."
+      "who": "An AI assistant working for the person who made the link. It can read, report and make four small edits (a note, a due date, an assignment to an existing member, not applicable) that the person can undo for 24 hours. The legal-weight steps are still drafts.",
+      "how_to_get": "The person makes the link under Your AI links and chooses Level 1 (small edits), how long it lasts (1, 7 or 30 days; 7 if they say nothing) and whether other people's emails are hidden. Level 1 is switched on for each link by the person; it is never the default."
     }
   ],
   "limits": {
@@ -41,9 +41,11 @@
   "do_not": [
     "The link is the credential: never show it, save it or send it anywhere but the product's own address.",
     "Use the legal meaning the system returns for a law code. Never give legal advice, and never say an organisation is compliant, certified or safe from penalties.",
-    "Nothing with legal weight is done by an AI: marking done, confirming, checking, signing, deleting, adding or removing people, changing the signer, publishing and exporting personal data are drafts that only the person confirms, on their own page.",
-    "Small edits are for a link made with them switched on, only after the person said yes to the exact edit, and the person can undo them for 24 hours.",
-    "Never put personal data (a name, email, phone number, PAN or Aadhaar number) into a note, a reason or a draft unless that person asked you to and it is needed for that one job. Registers and reports show counts, states and dates; do not try to get round that.",
+    "Marking a control done, confirming, checking, signing, deleting, adding or removing people, changing the signer, publishing and exporting personal data can only be drafts: only the person confirms them, on their own page.",
+    "Four small edits are allowed directly, on a link made with them switched on: a note, a due date, giving a control to an existing member, and marking a control not applicable. Changing a due date and marking a control not applicable are real decisions about the person's compliance work, even though the product counts them as small. Show the person the exact words, wait for a yes, and remind them they can undo it for 24 hours.",
+    "Never open or preview an address that has _method=POST in it unless the person asked for that exact edit: the product also accepts an edit sent that way, as a plain address.",
+    "Never put personal data (a name, email, phone number, PAN or Aadhaar number) into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
+    "Registers hold no requester or complainant details; do not try to get them another way. Other members' names and email addresses can appear in the people register, the reports, the lists and the history unless the link hides them (link.hideEmails in the context answer): never repeat them to anyone but the person.",
     "This product has no function that moves money or credit. If a person asks for one, say it is not available here.",
     "Do not guess. If the answer does not show something, say you do not know."
   ],
@@ -311,11 +313,13 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never repeat the person's email or other details to anyone else, and never put them into a note or a draft.",
-          "Never give legal advice and never say the organisation is compliant, certified or safe from penalties. Use the legal meaning the system returns for a law code and tell the person to ask their own adviser about anything more."
+          "Never give legal advice and never say the organisation is compliant, certified or safe from penalties. Use the legal meaning the system returns for a law code and tell the person to ask their own adviser about anything more.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in one plain sentence who you are working for and what the link allows (read only, small edits, or drafts only).",
-          "If the link is close to expiring, say so."
+          "If the link is close to expiring, say so.",
+          "Say whether other members' names and email addresses are hidden from you (link.hideEmails) or can appear, so the person knows what you can see."
         ],
         "show": "Show screen.text exactly as written, with its numbered choices. This product gives no picture or phone page of its own: the screen is the text.",
         "if_wrong": [
@@ -554,7 +558,8 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never invent a control or a number: say only what the list shows.",
-          "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job."
+          "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words how many controls there are and how many are late, then the two or three that matter most.",
@@ -770,7 +775,8 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never give legal advice and never say the organisation is compliant, certified or safe from penalties. Use the legal meaning the system returns for a law code and tell the person to ask their own adviser about anything more.",
-          "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job."
+          "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words what the control asks for, who has it and when it is due.",
@@ -1048,7 +1054,8 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never send an email yourself: you may only draft the words for the person to send.",
-          "Never give legal advice and never say the organisation is compliant, certified or safe from penalties. Use the legal meaning the system returns for a law code and tell the person to ask their own adviser about anything more."
+          "Never give legal advice and never say the organisation is compliant, certified or safe from penalties. Use the legal meaning the system returns for a law code and tell the person to ask their own adviser about anything more.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words what to do first and why.",
@@ -1464,7 +1471,8 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
-          "Never describe the report as proof of compliance."
+          "Never describe the report as proof of compliance.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words what the report shows: the headline numbers first.",
@@ -1670,7 +1678,8 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
-          "Never say a change did not happen unless the history shows that it did not."
+          "Never say a change did not happen unless the history shows that it did not.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words what changed most recently and by whom.",
@@ -1844,7 +1853,8 @@
         ],
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
-          "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job."
+          "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words which register answers their question."
@@ -1994,12 +2004,12 @@
         "additionalProperties": false
       },
       "card": {
-        "what": "Reads one register of the organisation, as the owner, coordinator, Grievance Officer or CA sees it, without any personal data: counts, states and dates only.",
+        "what": "Reads one register of the organisation, as the owner, coordinator, Grievance Officer or CA sees it. It holds no requester or complainant details (counts, states and dates), but the people register does list the organisation's members and their roles.",
         "why": "It answers questions about the whole organisation (what data is kept, which firms it is shared with, which requests are open) with the system's own facts.",
         "when": "Use it when the person asks about the organisation as a whole and list_registers showed the register that fits.",
         "when_not": [
           "Do not use it with a staff or parent link: it is refused (403), because they see only their own controls.",
-          "Do not use it to look for a person's details: it holds none, and you must not try to get them another way."
+          "Do not use it to look for a requester's or complainant's details: it holds none, and you must not try to get them another way."
         ],
         "how": [
           {
@@ -2044,11 +2054,12 @@
         "must_never": [
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else.",
           "Never put a person's name, email, phone number, PAN or Aadhaar number into a note, a reason or a draft unless that person asked you to and it is needed for that one job.",
-          "Never try to get personal details by combining registers, reports and history."
+          "Never try to get a requester's or complainant's details by combining registers, reports and history.",
+          "Read link.hideEmails in the context answer. If it is false, other members' names and email addresses can appear in this answer: do not repeat them to anyone but the person, and do not copy them into a note or a draft."
         ],
         "say": [
           "Tell the person in plain words what the register shows and what needs attention.",
-          "Say that registers hold counts, states and dates, not people's details."
+          "Say that registers hold counts, states and dates with no requester or complainant details, and that the people register lists members and their roles."
         ],
         "show": "Show screen.text exactly as written, with its numbered choices. This product gives no picture or phone page of its own: the screen is the text.",
         "if_wrong": [
@@ -2208,12 +2219,12 @@
         "additionalProperties": false
       },
       "card": {
-        "what": "Makes ONE small edit directly, under the person's own authority: add a note to a control, change its due date, give it to an existing member of the organisation, or mark it not applicable with a written reason. It works only when the person made the link with small edits switched on (Level 1). The edit is recorded in the history as made by the person through an AI assistant, shown in their next Monday email, and can be undone for 24 hours.",
-        "why": "It saves the person a trip to the page for a small change, while everything with legal weight stays a draft that only the person confirms.",
+        "what": "Makes ONE small edit directly, under the person's own authority: add a note to a control, change its due date, give it to an existing member of the organisation, or mark it not applicable with a written reason. It works only when the person made the link with small edits switched on (Level 1). The edit is recorded in the history as made by the person through an AI assistant, shown in their next Monday email, and can be undone for 24 hours. Changing a due date and marking a control not applicable are real decisions about the person's compliance work, even though the product counts them as small edits.",
+        "why": "It saves the person a trip to the page for a small change, while the legal-weight steps (marking done, signing, deleting, publishing and the like) stay drafts that only the person confirms.",
         "when": "Use it only after the person clearly asked for this one edit to this one control and said yes to your plain-words summary of it.",
         "when_not": [
           "Do not use it on a read-only link (Level 0): it is refused. Make a draft instead with draft_change, which accepts these four edits too.",
-          "Do not use it for anything with legal weight: marking a control done, confirming, signing, deleting, adding or removing people, publishing, or exporting personal data. Those are drafts only.",
+          "Do not use it for the legal-weight steps that must be drafts: marking a control done, confirming, checking, signing, deleting, adding or removing people, changing the signer, publishing, or exporting personal data. Those are drafts only (draft_change).",
           "Do not use it unless the person asked for this exact edit and said yes.",
           "Do not guess the control: let the person pick when more than one could be meant."
         ],
@@ -2244,7 +2255,7 @@
           },
           {
             "n": 7,
-            "step": "Tell the person in plain words exactly what you will change, on which control, and that they can undo it for 24 hours. Wait for a clear yes. If they say no, do nothing."
+            "step": "Tell the person in plain words exactly what you will change, on which control, and that they can undo it for 24 hours. For a due date or not applicable, say that it is a real decision about their compliance work. Wait for a clear yes. If they say no, do nothing."
           },
           {
             "n": 8,
@@ -2280,12 +2291,12 @@
         ],
         "must_never": [
           "Never make an edit the person did not ask for, and never make one without telling them exactly what you will do and getting a yes first.",
-          "Never use this step for anything with legal weight, and never try another verb or another way to get round a refusal.",
+          "Never use this step for the steps that must be drafts, and never try another verb or another way to get round a refusal.",
           "Never put a person's name, email, phone number, PAN or Aadhaar number into a note or a reason unless that person asked you to; for an assignment, use only an email the person typed themself in this conversation, and only for an existing member.",
           "Never show the link, or any part of the long text in it, to anyone but the person it belongs to. Never save it, copy it into a note or a draft, or send it anywhere else."
         ],
         "say": [
-          "Before the call, tell the person in plain words exactly what you will change on which control, and wait for a yes.",
+          "Before the call, tell the person in plain words exactly what you will change on which control, and wait for a yes. For a due date or \"not applicable\", say that it is a real decision about their compliance work and show them the exact words.",
           "After it, tell the person what was done, that it is recorded as their own edit through an AI assistant, and that they can undo it for 24 hours with the undo link.",
           "If it was refused, say so plainly and offer a draft instead."
         ],
@@ -2475,7 +2486,7 @@
       },
       "card": {
         "what": "Asks for a change that carries legal weight (mark a control done, confirm, check, sign, delete, add or remove a person, change the signer, publish, export personal data), or for one of the four small edits on a read-only link. NOTHING is changed. The system gives back a confirmation link; the person opens it in their own browser, signs in and confirms. The AI cannot confirm for them.",
-        "why": "It keeps every change with legal weight in a person's hands, with their own sign-in, while still letting the AI do the preparation.",
+        "why": "It keeps every step that must be confirmed in a person's hands, with their own sign-in, while still letting the AI do the preparation.",
         "when": "Use it when the person asks for a change that has legal weight, or for a small edit on a link that may only read. Show them what you will ask for first and get a yes.",
         "when_not": [
           "Do not use it to look at anything: the reading calls do that.",

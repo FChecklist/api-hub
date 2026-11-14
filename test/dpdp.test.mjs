@@ -39,13 +39,16 @@ test("small edits are exactly the four undoable ones; every legal-weight verb is
     assert.ok(draft.inputs.properties.verb.enum.includes(v), `${v} must be a draft`);
   }
   assert.match(edit.card.what, /undone for 24 hours/); assert.match(edit.card.what, /Level 1/);
-  assert.ok(edit.card.when_not.some((t) => /legal weight/.test(t) && /drafts only/.test(t)));
+  assert.ok(edit.card.when_not.some((t) => /legal-weight steps/.test(t) && /drafts only/.test(t)));
   assert.match(draft.card.what, /NOTHING is changed/); assert.match(draft.card.what, /cannot confirm for them/);
   assert.ok(draft.card.must_never.some((t) => /Never open the confirmation link/.test(t) && /never confirm for them/.test(t)));
   assert.equal(edit.where.key_levels.find((k) => k.prefix === "level0").may, "no", "a read-only link cannot make a direct edit");
   assert.equal(draft.where.key_levels.find((k) => k.prefix === "level0").may, "do", "a read-only link may still ask for a draft");
   for (const a of m.actions.filter((x) => x.id !== "edit_control" && x.id !== "draft_change")) assert.equal(a.read_write, "read", `${a.id} must only read`);
-  assert.ok(m.do_not.some((t) => /Nothing with legal weight is done by an AI/.test(t)));
+  assert.ok(m.do_not.some((t) => /can only be drafts: only the person confirms them/.test(t)));
+  assert.ok(m.do_not.some((t) => /Four small edits are allowed directly/.test(t) && /not applicable/.test(t) && /real decisions/.test(t)), "the headline must say plainly that two of the four small edits can matter legally");
+  assert.match(edit.card.what, /real decisions about the person's compliance work/);
+  assert.ok(!JSON.stringify(m).includes("Anything with legal weight") && !JSON.stringify(m).includes("everything with legal weight"), "no overstated headline");
 });
 
 test("personal data: the link is never shown, no personal details go into free text, and the shared idea pool is not offered", () => {
@@ -59,6 +62,21 @@ test("personal data: the link is never shown, no personal details go into free t
   assert.ok(!m.actions.some((a) => /suggest/.test(a.id) || /suggestions/.test(a.where.api.path)), "the shared pool is deliberately not offered");
   assert.ok(!m.actions.some((a) => /snapshot/.test(a.where.api.path)));
   assert.ok(m.do_not.some((t) => /legal advice/.test(t)), "no legal advice");
+});
+
+test("D1: no card says registers or reports hold no people's details; every reading card that can show people says link.hideEmails", () => {
+  const m = dpdp(); const all = JSON.stringify(m);
+  assert.doesNotMatch(all, /without any personal data|not people's details|show counts, states and dates; do not/);
+  assert.match(fn(m, "get_register").card.what, /people register does list the organisation's members and their roles/);
+  for (const id of ["get_context", "list_jobs", "get_job", "get_playbook", "get_report", "get_history", "list_registers", "get_register"]) assert.ok(fn(m, id).card.must_never.some((t) => /link.hideEmails/.test(t) && /do not repeat them to anyone but the person/.test(t)), id);
+  assert.ok(m.do_not.some((t) => /people register/.test(t) && /link.hideEmails/.test(t)));
+  assert.ok(fn(m, "get_context").card.say.some((t) => /link.hideEmails/.test(t)));
+});
+
+test("D3: the expiry choice and the _method=POST warning are on the page", () => {
+  const m = dpdp();
+  assert.ok(m.keys.every((k) => /1, 7 or 30 days/.test(k.how_to_get)));
+  assert.ok(m.do_not.some((t) => /_method=POST/.test(t) && /Never open or preview/.test(t)));
 });
 
 test("the manifest equals a fresh conversion of the product's own API definition (and the legal verbs are what the product says)", { skip }, async () => {
