@@ -55,19 +55,19 @@
   "facts": [
     {
       "id": "direct_changes_not_undone",
-      "line": "On a link made at Level 1, the product applies a delete or a change to money figures at once, with no confirmation step, and its own screens say a delete cannot be undone from there.",
-      "limits": "The comments in the code are the evidence. They do not prove that direct changes are switched on in the live product today: get_context reports that (direct_open).",
+      "line": "On a link made at Level 1, the product applies a delete or a change to money figures at once, with no confirmation step, and the page where a person confirms a change warns that a delete cannot be undone.",
+      "limits": "The comments in the code are the evidence. The first marker proves the direct path has no confirmation gate; the second is the warning on the person's confirm page, not on the direct path. That the product has no undo comes from a search of the code for undo, revert and rollback that found none for these changes: a search is not a proof. Whether direct changes are switched on in the live product is not proven: get_context reports that (direct_open).",
       "evidence": [
         {
           "repo": "compliance-tracker",
           "file": "supabase/functions/ai-work-link/reads.ts",
-          "commit": "9f08a381449e",
+          "commit": "9d40babc41f1",
           "marker": "there is NO confirmation gate on top of the person's role, so a delete executes at once"
         },
         {
           "repo": "compliance-tracker",
           "file": "supabase/functions/ai-work-link/risk.ts",
-          "commit": "9f08a381449e",
+          "commit": "9d40babc41f1",
           "marker": "cannot be undone from here"
         }
       ]
@@ -80,7 +80,7 @@
         {
           "repo": "compliance-tracker",
           "file": "supabase/functions/ai-work-link/README.md",
-          "commit": "9f08a381449e",
+          "commit": "9d40babc41f1",
           "marker": "so a demotion or revocation takes effect on the next call"
         }
       ]
@@ -90,7 +90,7 @@
     "repo": "compliance-tracker",
     "branch": "fix/r47-percent-entries-cap",
     "commit": "9f08a381449e",
-    "notes": "HAND-WRITTEN CARDS. Made by machine, with bun, from the product's own TypeScript in supabase/functions/ai-work-link/api-definition.ts and its MCP tool list (API version 2026-09-26): the 16 tools and their input shapes, every REST path and method, the record kinds, the limits, the error meanings and, for the product's 144 link functions, each one's kind, level, own money flag and parameter names. HAND-WRITTEN: the words of the Instruction Cards and screens; the choice of which areas count as ordinary working records (DIRECT_MODULES in tools/convert-projexa.mjs); the words that mark attendance, time, pay and money-like fields (PERSONAL_RE, MONEYISH_PARAM). From these the converter computes the 40 functions an AI may change directly and the 79 that are ask-only. The service lives in the compliance-tracker repository, not in the PROJEXA app repository; this Hub did not call the service."
+    "notes": "HAND-WRITTEN CARDS. Made by machine, with bun, from the product's own TypeScript in supabase/functions/ai-work-link/api-definition.ts and its MCP tool list (API version 2026-09-26): the 16 tools and their input shapes, every REST path and method, the record kinds, the limits, the error meanings and, for the product's 144 link functions, each one's kind, level, own money flag and parameter names. HAND-WRITTEN: the words of the Instruction Cards and screens; the choice of which areas count as ordinary working records (DIRECT_MODULES in tools/convert-projexa.mjs); the words that mark attendance, time, pay and money-like fields (PERSONAL_RE, MONEYISH_PARAM). From these the converter computes the 40 functions an AI may change directly and the 79 that are ask-only. WHICH COMMIT: the Hub read the product folder on branch fix/r47-percent-entries-cap at 9f08a381449e, which is NOT on main (that branch is not merged). On main (9d40babc41f1, as last fetched on this computer) the service folders differ in: supabase/functions/_shared/ai-link/prompt.ts; the machine-read definition (tools, paths, levels, parameters) is identical. The facts cite the main commit 9d40babc41f1, because the files that carry their proof are identical there. Run npm run convert:projexa again after the branch is merged. The service lives in the compliance-tracker repository, not in the PROJEXA app repository; this Hub did not call the service."
   },
   "actions": [
     {

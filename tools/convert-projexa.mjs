@@ -37,6 +37,8 @@ const ROLE_WORDS = [[1, "viewer"], [2, "member"], [3, "manager"], [4, "branch ma
 const rolesFrom = (rank) => ROLE_WORDS.filter(([r]) => r >= rank).map(([, w]) => w);
 
 // ---- DIRECT_RULE (HAND-WRITTEN POLICY): moved to src/projexa-direct.mjs so the BUILD can enforce it without bun and without the product folder (round-3 audit R2). Re-exported here for the tests. ----
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { DIRECT_MODULES, PERSONAL_RE, MONEYISH_PARAM, directSplit, snapshotOf, loadDirectFiles, checkDirectList, SNAPSHOT_FILE, ALLOWED_FILE } from "../src/projexa-direct.mjs";
 export { DIRECT_MODULES, PERSONAL_RE, MONEYISH_PARAM, directSplit };
 
@@ -72,8 +74,8 @@ export function checkSource(x) {
 
 /** The two facts, each cited from the product's own code. */
 export const FACT_SPECS = [
-  { id: "direct_changes_not_undone", line: "On a link made at Level 1, the product applies a delete or a change to money figures at once, with no confirmation step, and its own screens say a delete cannot be undone from there.",
-    limits: "The comments in the code are the evidence. They do not prove that direct changes are switched on in the live product today: get_context reports that (direct_open).",
+  { id: "direct_changes_not_undone", line: "On a link made at Level 1, the product applies a delete or a change to money figures at once, with no confirmation step, and the page where a person confirms a change warns that a delete cannot be undone.",
+    limits: "The comments in the code are the evidence. The first marker proves the direct path has no confirmation gate; the second is the warning on the person's confirm page, not on the direct path. That the product has no undo comes from a search of the code for undo, revert and rollback that found none for these changes: a search is not a proof. Whether direct changes are switched on in the live product is not proven: get_context reports that (direct_open).",
     evidence: [{ file: "supabase/functions/ai-work-link/reads.ts", marker: "there is NO confirmation gate on top of the person's role, so a delete executes at once" }, { file: "supabase/functions/ai-work-link/risk.ts", marker: "cannot be undone from here" }] },
   { id: "role_checked_each_call", line: "The product reads the person's current role again on every call, so a link of someone whose role was lowered or whose link was revoked stops doing more than their role allows on the next call.",
     limits: "This is what the product's own README says. The Hub did not call the service to test it.",
@@ -478,7 +480,19 @@ async function main() {
   const commit = git("rev-parse", "HEAD");
   const dirty = git("status", "--porcelain", "--", "supabase/functions/ai-work-link", "supabase/functions/_shared/ai-link");
   const { direct, ask } = directSplit(x);
-  const source0 = commit ? { repo: "compliance-tracker", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12), notes: `HAND-WRITTEN CARDS. Made by machine, with bun, from the product's own TypeScript in ${DEF_FILE} and its MCP tool list (API version ${x.api_version}): the 16 tools and their input shapes, every REST path and method, the record kinds, the limits, the error meanings and, for the product's ${x.functions.length} link functions, each one's kind, level, own money flag and parameter names. HAND-WRITTEN: the words of the Instruction Cards and screens; the choice of which areas count as ordinary working records (DIRECT_MODULES in tools/convert-projexa.mjs); the words that mark attendance, time, pay and money-like fields (PERSONAL_RE, MONEYISH_PARAM). From these the converter computes the ${direct.length} functions an AI may change directly and the ${ask.length} that are ask-only. The service lives in the compliance-tracker repository, not in the PROJEXA app repository; this Hub did not call the service${dirty ? ", and the product's working folder had uncommitted changes in the service when this was made" : ""}.` } : null;
+  // R6: is the commit on main? The facts cite a main commit when the files that carry their proof are identical there; otherwise the exact branch commit, and the notes say so.
+  const branch = git("rev-parse", "--abbrev-ref", "HEAD"); const mainRef = git("rev-parse", "--verify", "origin/main");
+  const svc = ["supabase/functions/ai-work-link", "supabase/functions/_shared/ai-link", "supabase/functions/projexa-oauth"];
+  const factFiles = [...new Set(FACT_SPECS.flatMap((sp) => sp.evidence.map((e) => e.file)))];
+  const sameBlob = (file) => { const a = git("rev-parse", "HEAD:" + file); const b = mainRef ? git("rev-parse", mainRef + ":" + file) : null; return Boolean(a) && a === b; };
+  const factsOnMain = Boolean(mainRef) && factFiles.every(sameBlob);
+  const factCommit = commit ? (factsOnMain ? mainRef.slice(0, 12) : commit.slice(0, 12)) : null;
+  const headOnMain = Boolean(mainRef) && git("merge-base", "--is-ancestor", "HEAD", mainRef) === "";
+  const differing = mainRef ? (git("diff", "--name-only", "HEAD", mainRef, "--", ...svc) ?? "").split("\n").filter(Boolean) : null;
+  let sameDefinition = null; // the machine-read definition on main, compared with the one read here (needs git archive, tar and bun; "not checked" when they are missing)
+  if (mainRef) { try { const tmp = mkdtempSync(resolve(tmpdir(), "projexa-main-")); const tar = resolve(tmp, "main.tar"); execFileSync("git", ["-C", dir, "archive", "-o", tar, mainRef, "supabase"]); execFileSync("tar", ["-xf", "main.tar"], { cwd: tmp }); sameDefinition = JSON.stringify(extract(tmp)) === JSON.stringify(x); } catch { sameDefinition = null; } }
+  const whichCommit = commit ? `WHICH COMMIT: the Hub read the product folder on branch ${branch} at ${commit.slice(0, 12)}, which is ${headOnMain ? "on main" : "NOT on main (that branch is not merged)"}. ${mainRef ? `On main (${mainRef.slice(0, 12)}, as last fetched on this computer) the service folders ${differing.length ? "differ in: " + differing.join(", ") : "are the same"}; the machine-read definition (tools, paths, levels, parameters) is ${sameDefinition === true ? "identical" : sameDefinition === false ? "NOT identical" : "not compared"}.` : "Main was not found on this computer."} The facts cite ${factsOnMain ? "the main commit " + factCommit + ", because the files that carry their proof are identical there" : "the branch commit " + factCommit + ", because the files that carry their proof differ on main or main was not found"}. Run npm run convert:projexa again after the branch is merged.` : "";
+  const source0 = commit ? { repo: "compliance-tracker", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12), notes: `HAND-WRITTEN CARDS. Made by machine, with bun, from the product's own TypeScript in ${DEF_FILE} and its MCP tool list (API version ${x.api_version}): the 16 tools and their input shapes, every REST path and method, the record kinds, the limits, the error meanings and, for the product's ${x.functions.length} link functions, each one's kind, level, own money flag and parameter names. HAND-WRITTEN: the words of the Instruction Cards and screens; the choice of which areas count as ordinary working records (DIRECT_MODULES in tools/convert-projexa.mjs); the words that mark attendance, time, pay and money-like fields (PERSONAL_RE, MONEYISH_PARAM). From these the converter computes the ${direct.length} functions an AI may change directly and the ${ask.length} that are ask-only. ${whichCommit} The service lives in the compliance-tracker repository, not in the PROJEXA app repository; this Hub did not call the service${dirty ? ", and the product's working folder had uncommitted changes in the service when this was made" : ""}.` } : null;
   // R2: refresh the committed copy of the product's registry, then refuse to go on if the computed direct list is not the one a person has read and committed
   const snapSource = commit ? { repo: "compliance-tracker", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12) } : null;
   writeFileSync(resolve(ROOT, SNAPSHOT_FILE), JSON.stringify(snapshotOf(x, snapSource), null, 1) + "\n");
@@ -486,7 +500,7 @@ async function main() {
   const want = direct.map((d) => d.id).sort().join(","); const have = (allowedFile?.allowed ?? []).slice().sort().join(",");
   if (want !== have) { console.error(`REFUSED: the product's rule makes ${direct.length} changes eligible for direct use, but ${ALLOWED_FILE} (the list a person has read) holds ${(allowedFile?.allowed ?? []).length}.\nNew: ${direct.map((d) => d.id).filter((id) => !(allowedFile?.allowed ?? []).includes(id)).join(", ") || "none"}\nNo longer eligible: ${(allowedFile?.allowed ?? []).filter((id) => !direct.some((d) => d.id === id)).join(", ") || "none"}\nRead each one, then edit ${ALLOWED_FILE} and run this again. The registry copy ${SNAPSHOT_FILE} was refreshed; the manifest was not.`); process.exit(3); }
   const source = source0;
-  const m = convert(x, { source, commit: commit ? commit.slice(0, 12) : null, repoDir: dir });
+  const m = convert(x, { source, commit: factCommit, repoDir: dir });
   const out = resolve(ROOT, arg("--out") ?? "manifests/projexa.json");
   writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
   console.log(`Wrote ${out}: ${m.actions.length} functions, ${direct.length} direct, ${ask.length} ask-only, ${(m.facts ?? []).length} facts, read from ${dir}`);

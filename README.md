@@ -92,7 +92,9 @@ The status of every second-audit finding (D1 to D4, F2 to F4, G1 to G4, M6a, C1,
 
 PROJEXA's link has two levels: **Level 0** reads, checks and asks (the person confirms each change on their own page), **Level 1** also applies changes **at once**. The product marks every function as level 1 (ordinary) or level 2 (deletes, approvals, money). **In the product's code (drizzle 0693, owner decision 2026-10-04) a Level 1 link applies level 2 functions directly too, with no confirmation step and no undo.** So the product itself does not keep an AI away from a delete or a money change. The Hub's cards do: `make_change` lists only the **40 ordinary changes** an AI may make directly (level 1, not marked money-sensitive by the product, not deleting or cancelling, no amount, rate, cost or price field, not attendance, time or pay, and only in areas the Hub's author judged to hold ordinary working records), and `propose_change` (the person opens a confirm link themself) is the only way for the other 79. That is an instruction to the AI, **not something the product enforces**: the manifest, the pages and the cards say so in plain words, and the two facts behind it (no confirmation step; a delete cannot be undone from there) cite markers in the product's code that the build re-checks. An OAuth connector gets a Level 1 link by default. The product has its own switch for direct changes (`direct_open` in get_context); whether it is on in the live product is not known to the Hub.
 
-PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` runs all the reads that make sense against a scripted mock (get_context, list_records, get_record, search and fetch, list_projects), propose_change (the AI never opens the link) and make_change (a delete, a money change and attendance are sent to propose_change although the mock would apply them at once), with 11 broken cards that must fail. `test/projexa.test.mjs` re-converts the product and compares it with the committed manifest (drift), checks that no delete, money, attendance or Level 2 function can be on the direct list, and that a hand edit of the list is reported. It skips loudly when the product folder or bun is missing.
+**OWNER DECISION, OPEN:** the product lets a Level 1 link (the kind a connector gets by default) apply any change at once, claims and change orders included; the Hub only advises an AI not to, and the `make_change` card is the most prominent warning on the page. When a link is made, the person should choose only the functions the AI needs. See `docs/HUB-DESIGN.md` ("OWNER DECISION"). The short direct list is checked on every build against a committed list and a committed copy of the product's registry (`src/projexa-direct.mjs`, `tools/projexa-direct-allowed.json`, `tools/projexa-registry.snapshot.json`), with no bun needed.
+
+PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` follows all 16 functions against a scripted mock (the reads, check_change, suggest_improvement, propose_change, where the AI never opens the link, and make_change, where a delete, a money change and attendance are sent to propose_change although the mock would apply them at once), with 21 broken cards that must fail. `test/projexa.test.mjs` re-converts the product and compares it with the committed manifest (drift), checks that no delete, money, attendance or Level 2 function can be on the direct list, and that a hand edit of the list is reported. It skips loudly when the product folder or bun is missing.
 
 ## Folder map
 
@@ -100,8 +102,8 @@ PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` runs all the reads th
 |---|---|
 | `manifests/` | one `<code>.json` per product (Corporate Tambola, Veridian DPDP link) |
 | `schema/` | the manifest schema |
-| `src/` | validator, status rules, page and file writers, build, command line |
-| `tools/` | converters that make a manifest from a product's own definition |
+| `src/` | validator, status rules, page and file writers, build, command line, the PROJEXA direct-list check |
+| `tools/` | converters that make a manifest from a product's own definition; the PROJEXA registry copy and the committed list of allowed direct changes |
 | `harness/` | the scripted mock gateway and card follower used by the card test |
 | `controls/` | the owner's off-switch settings |
 | `test/` | the tests |

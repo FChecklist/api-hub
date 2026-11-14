@@ -143,3 +143,28 @@ test("R7: the link is described as pxa_ plus 64 hexadecimal characters; the read
   for (const id of ["get_context", "list_records", "get_record", "search", "fetch", "run_read_function"]) assert.ok(m.actions.find((a) => a.id === id).card.must_never.some((t) => /hide_personal/.test(t) && /money_visible/.test(t) && /other people's contact details/.test(t)), id);
   assert.match(hubJson().api.components.securitySchemes.bearer.description, /link products \(DPDP, PROJEXA\) use the person's own long link in the address/);
 });
+
+// ---------------------------------------------------------------- R6: the cited commit
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { checkFactEvidence } from "../src/facts.mjs";
+test("R6: the fact line no longer says the direct path warns about deletes; its limits say the no-undo claim is a search, not a proof", () => {
+  const m = load("projexa"); const f = m.facts.find((x) => x.id === "direct_changes_not_undone");
+  assert.doesNotMatch(f.line, /its own screens say a delete cannot be undone from there/); assert.match(f.line, /the page where a person confirms a change warns that a delete cannot be undone\.$/);
+  assert.match(f.limits, /second is the warning on the person's confirm page, not on the direct path/); assert.match(f.limits, /search of the code for undo, revert and rollback that found none/); assert.match(f.limits, /a search is not a proof/);
+});
+test("R6: the manifest says exactly which branch and commit it was read from, whether that is on main, and which commit the facts cite and why", () => {
+  const m = load("projexa"); const n = m.source.notes;
+  assert.match(m.source.branch, /\S/); assert.match(m.source.commit, /^[0-9a-f]{12}$/);
+  assert.match(n, /WHICH COMMIT: the Hub read the product folder on branch \S+ at [0-9a-f]{12}, which is (on main|NOT on main \(that branch is not merged\))\./);
+  assert.match(n, /The facts cite (the main commit [0-9a-f]{12}, because the files that carry their proof are identical there|the branch commit [0-9a-f]{12}, because the files that carry their proof differ on main or main was not found)\./);
+  const cited = new Set(m.facts.flatMap((f) => f.evidence.map((e) => e.commit))); assert.equal(cited.size, 1, "one commit is cited");
+  const [c] = [...cited]; assert.ok(n.includes(c), "the notes name the commit the facts cite");
+  if (/main commit/.test(n)) assert.match(n, /On main \([0-9a-f]{12}, as last fetched on this computer\)/);
+});
+test("R6: a commit cited as 'on main' really is an ancestor of origin/main in the product repository (skipped loudly when the product folder is not on this computer)", { skip: existsSync("C:/ct/ct/.git") ? false : "SKIPPED, NOT PROVEN: the compliance-tracker folder is not on this computer" }, () => {
+  const m = load("projexa"); const [c] = new Set(m.facts.flatMap((f) => f.evidence.map((e) => e.commit)));
+  if (!/the main commit/.test(m.source.notes)) return; // the notes say the branch commit is cited: nothing to prove here
+  execFileSync("git", ["-C", "C:/ct/ct", "merge-base", "--is-ancestor", c, "origin/main"]); // throws when the commit is not on main
+  for (const f of m.facts) assert.deepEqual(checkFactEvidence(f), [], f.id);
+});
