@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veridian-api-hub.pages.dev/schema/manifest.schema.json",
+  "title": "API Hub product manifest",
+  "description": "One file per product. The Hub is built only from these files. A function (action) cannot be added unless EVERY field of its Instruction Card, its screen, its read/write flag and its money flag is filled: the build fails otherwise (src/validate.mjs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "code", "name", "status", "summary", "api", "keys", "limits", "off_switch", "actions"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "code": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$", "description": "The product's code from the registry. Used in addresses and tool names." },
+    "name": { "type": "string", "minLength": 3, "maxLength": 60 },
+    "status": { "enum": ["Live", "Testing", "Off"], "description": "Live: AIs may use it. Testing: shown, marked Testing. Off: the card shows Off and every action refuses." },
+    "summary": { "type": "string", "minLength": 30, "maxLength": 400, "description": "What an AI can do here, in plain words, for the Hub card." },
+    "api": {
+      "type": "object", "additionalProperties": false, "required": ["where", "deployed", "base_path"],
+      "properties": {
+        "where": { "type": "string", "minLength": 10, "description": "Plain words: where this product's API lives and who runs it." },
+        "origin": { "type": ["string", "null"], "pattern": "^https://[^/\\s]+$", "description": "https origin of the product's API once it is live; null while nothing is deployed." },
+        "base_path": { "type": "string", "pattern": "^/" },
+        "deployed": { "type": "boolean" },
+        "openapi_path": { "type": ["string", "null"] },
+        "docs_path": { "type": ["string", "null"] }
+      }
+    },
+    "keys": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["prefix", "name", "level", "who", "how_to_get"],
+        "properties": {
+          "prefix": { "type": "string", "pattern": "^[a-z]{2,6}_$" },
+          "name": { "type": "string", "minLength": 3 },
+          "level": { "enum": ["full", "limited", "role"], "description": "full: the owner's own key. limited: a safer key with fewer rights. role: a key for one job (for example a Host)." },
+          "who": { "type": "string", "minLength": 5 },
+          "how_to_get": { "type": "string", "minLength": 10 }
+        }
+      }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false, "required": ["per_key_per_minute", "writes_per_key_per_minute", "max_body_bytes"],
+      "properties": {
+        "per_key_per_minute": { "type": "integer", "minimum": 1 },
+        "writes_per_key_per_minute": { "type": "integer", "minimum": 1 },
+        "per_address_per_minute": { "type": "integer", "minimum": 1 },
+        "max_body_bytes": { "type": "integer", "minimum": 100 }
+      }
+    },
+    "off_switch": {
+      "type": "object", "additionalProperties": false, "required": ["how"],
+      "properties": {
+        "how": { "type": "string", "minLength": 20, "description": "Plain words: how this product's own gateway is switched off, and that it also reads the Hub's status file." },
+        "gateway_setting": { "type": ["string", "null"] },
+        "status_path": { "type": ["string", "null"] }
+      }
+    },
+    "do_not": { "type": "array", "items": { "type": "string", "minLength": 8 }, "description": "Rules that hold for every action of this product." },
+    "actions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/action" } }
+  },
+  "$defs": {
+    "action": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "read_write", "money", "money_needs_person", "where", "inputs", "card", "screen"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "read_write": { "enum": ["read", "write"], "description": "read: changes nothing. write: changes something." },
+        "money": { "enum": ["none", "asks_for_payment", "moves_money_or_credit"], "description": "none: no money. asks_for_payment: the step makes a payment request that a person pays; the AI never pays. moves_money_or_credit: the step moves money or credit. For both, money_needs_person MUST be true: an AI never moves money alone." },
+        "money_needs_person": { "type": "boolean" },
+        "where": {
+          "type": "object", "additionalProperties": false, "required": ["api", "roles", "key_levels"],
+          "properties": {
+            "api": { "type": "object", "additionalProperties": false, "required": ["method", "path"], "properties": { "method": { "enum": ["GET", "POST"] }, "path": { "type": "string", "pattern": "^/" } } },
+            "roles": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 } },
+            "key_levels": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["prefix", "may"], "properties": { "prefix": { "type": "string", "pattern": "^[a-z]{2,6}_$" }, "may": { "enum": ["do", "ask_only", "no"] } } } },
+            "product_screen": { "type": ["string", "null"] }
+          }
+        },
+        "inputs": { "type": "object", "description": "JSON schema of the inputs; each required input has an 'ask' question." },
+        "card": {
+          "type": "object", "additionalProperties": false,
+          "required": ["what", "why", "when", "when_not", "how", "can", "must_never", "say", "show", "if_wrong", "next"],
+          "properties": {
+            "what": { "type": "string", "minLength": 20 },
+            "why": { "type": "string", "minLength": 20 },
+            "when": { "type": "string", "minLength": 20 },
+            "when_not": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 8 } },
+            "how": {
+              "type": "array", "minItems": 3,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["n", "step"],
+                "properties": {
+                  "n": { "type": "integer", "minimum": 1 },
+                  "step": { "type": "string", "minLength": 8 },
+                  "example_call": { "type": "object", "additionalProperties": false, "required": ["method", "path", "headers"], "properties": { "method": { "enum": ["GET", "POST"] }, "path": { "type": "string" }, "headers": { "type": "array", "items": { "type": "string" } }, "body": { "type": ["object", "null"] } } },
+                  "example_answer": { "type": "object", "description": "What the answer looks like (shape and a plain example)." }
+                }
+              }
+            },
+            "can": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 8 } },
+            "must_never": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 8 } },
+            "say": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 8 }, "description": "What to say to the person, in plain words." },
+            "show": { "type": "string", "minLength": 8, "description": "What to show the person." },
+            "if_wrong": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["code", "do"], "properties": { "code": { "type": "string", "minLength": 3 }, "do": { "type": "string", "minLength": 8 } } } },
+            "next": { "type": "array", "items": { "type": "string" }, "description": "The functions to call next (ids in this manifest). May be empty only for a last step." }
+          }
+        },
+        "screen": {
+          "type": "object", "additionalProperties": false, "required": ["text", "choices", "image", "page", "widget"],
+          "description": "The four-part screen the AI shows after this function: 1 text with numbered choices, 2 picture link, 3 phone page link, 4 widget.",
+          "properties": {
+            "text": { "type": "string", "minLength": 30, "maxLength": 1000 },
+            "choices": { "type": "array", "minItems": 1, "maxItems": 7, "items": { "type": "object", "additionalProperties": false, "required": ["n", "label", "action"], "properties": { "n": { "type": "integer", "minimum": 0, "maximum": 6 }, "label": { "type": "string", "minLength": 3 }, "action": { "type": ["string", "null"] } } } },
+            "image": { "type": "object", "additionalProperties": false, "required": ["kind", "how"], "properties": { "kind": { "enum": ["svg", "png"] }, "how": { "type": "string", "minLength": 10 } } },
+            "page": { "type": "object", "additionalProperties": false, "required": ["how"], "properties": { "how": { "type": "string", "minLength": 10 } } },
+            "widget": { "type": "object", "additionalProperties": false, "required": ["type", "title", "buttons"], "properties": { "type": { "const": "card" }, "title": { "type": "string", "minLength": 3 }, "body": { "type": "array", "items": { "type": "string" } }, "footer": { "type": "string" }, "buttons": { "type": "array", "minItems": 1, "items": { "type": "object" } } } }
+          }
+        }
+      }
+    }
+  }
+}

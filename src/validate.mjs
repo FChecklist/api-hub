@@ -1,0 +1,104 @@
+// THE VALIDATOR. The build fails when a manifest is incomplete. It has two layers:
+//   1. the manifest schema (schema/manifest.schema.json): every field of every Instruction Card, the screen, the read/write flag and the money flag must exist and be filled;
+//   2. the rules a schema cannot say: numbered steps, an example call and an example answer, money steps that need a person, screens whose numbers match their choices, links between functions, no secrets, plain words.
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { resolve, dirname, basename } from "node:path";
+import { checkSchema } from "./jsonschema.mjs";
+
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
+
+const SECRETISH = /\b[a-z]{2,6}_[0-9a-f]{32,}\b|Bearer\s+[A-Za-z0-9._~+/-]{24,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{12,}/;
+const MARKUP = /[*<>|`#\\]/;
+const WE = /\b(we|our|us)\b/i;
+
+/** Returns { ok, problems: [{ where, problem }] }. `where` says which product, function and field. */
+export function validateManifest(m, schema = loadSchema()) {
+  const problems = [];
+  const add = (where, problem) => problems.push({ where, problem });
+  for (const p of checkSchema(schema, m)) {
+    // name the function in the message: actions[3].card.why -> "function create_game: card.why"
+    const am = p.path.match(/^actions\[(\d+)\](?:\.(.*))?$/);
+    const id = am ? m?.actions?.[Number(am[1])]?.id : null;
+    add(am ? `function ${id ?? "#" + am[1]}` : p.path, am ? `${am[2] ?? "(whole function)"} ${p.problem}` : p.problem);
+  }
+  if (!m || typeof m !== "object" || !Array.isArray(m.actions)) return { ok: false, problems };
+
+  const ids = new Set(); const dup = new Set();
+  for (const a of m.actions) { if (ids.has(a?.id)) dup.add(a.id); ids.add(a?.id); }
+  for (const d of dup) add(`function ${d}`, "the id is used twice");
+  const prefixes = new Set((m.keys ?? []).map((k) => k.prefix));
+
+  if (m.status === "Live" && !(m.api?.deployed === true && m.api?.origin)) add("status", "a product can be Live only when its API is deployed and its https origin is known (use Testing until then)");
+  if (m.status === "Off" && m.actions.length === 0) add("actions", "is empty");
+
+  for (const a of m.actions) {
+    if (!a || typeof a !== "object") continue;
+    const w = `function ${a.id}`;
+    // money: an AI never moves money or credit alone
+    if (a.money && a.money !== "none") {
+      if (a.money_needs_person !== true) add(w, "money is involved, so money_needs_person must be true: an AI never moves money or credit alone");
+      if (a.read_write !== "write") add(w, "a step that moves money must be a write step");
+      if (!(a.card?.must_never ?? []).some((t) => /never pays|never moves|alone|only a person/i.test(t))) add(w, "card.must_never must say that the AI never moves money alone and only a person approves");
+      if (a.money === "moves_money_or_credit" && (a.where?.key_levels ?? []).some((k) => k.may === "do")) add(w, 'money is involved, so no key may "do" this step: a key may only "ask_only" (a person approves) or "no"');
+      if (!(a.card?.how ?? []).some((s) => /person|approve|sentence/i.test(s.step ?? ""))) add(w, "card.how must tell the AI to hand the money step to a person to approve or to type the sentence");
+    }
+    // where: product keys and paths
+    for (const k of a.where?.key_levels ?? []) if (!prefixes.has(k.prefix)) add(w, `where.key_levels names a key (${k.prefix}) that the product does not list in keys`);
+    if (a.where?.key_levels && !a.where.key_levels.some((k) => k.may !== "no")) add(w, "where.key_levels: no key may use this function");
+    if (a.where?.api?.path && m.api?.base_path && !a.where.api.path.startsWith(m.api.base_path)) add(w, `where.api.path must start with the product's base_path ${m.api.base_path}`);
+    // inputs: every required input must be askable
+    const props = a.inputs?.properties ?? {};
+    for (const n of a.inputs?.required ?? []) if (!Object.hasOwn(props, n)) add(w, `inputs.required names ${n}, which has no definition`);
+    else if (!String(props[n].ask ?? "").trim()) add(w, `inputs.${n} is required but has no 'ask' question for the person`);
+    // card.how: numbered 1..n, an example call, an example answer
+    const how = a.card?.how ?? [];
+    how.forEach((s, i) => { if (s.n !== i + 1) add(w, `card.how steps must be numbered 1, 2, 3 ... (step ${i + 1} is numbered ${s.n})`); });
+    if (how.length && !how.some((s) => s.example_call)) add(w, "card.how needs a step with an example_call");
+    if (how.length && !how.some((s) => s.example_answer)) add(w, "card.how needs a step with an example_answer");
+    for (const s of how) if (s.example_call) {
+      if (s.example_call.path.split("?")[0] !== a.where?.api?.path) add(w, `card.how step ${s.n}: the example call path must be the function's own path ${a.where?.api?.path}`);
+      if (s.example_call.method !== a.where?.api?.method) add(w, `card.how step ${s.n}: the example call method must be ${a.where?.api?.method}`);
+    }
+    // links between functions
+    for (const n of a.card?.next ?? []) if (!ids.has(n)) add(w, `card.next names '${n}', which is not a function of this product`);
+    if (a.card && Array.isArray(a.card.next) && a.card.next.length === 0 && !m.actions.every((x) => x.id === a.id)) { /* a last step may have no next */ }
+    // screen: numbers match the text, choices point at real functions
+    const sc = a.screen;
+    if (sc?.choices) {
+      const ns = sc.choices.map((c) => c.n);
+      if (new Set(ns).size !== ns.length) add(w, "screen.choices: a number is used twice");
+      const zero = sc.choices.find((c) => c.n === 0);
+      if (!zero || zero.action !== null) add(w, "screen.choices must end with 0 = Stop here (action null)");
+      for (const c of sc.choices) {
+        if (c.n !== 0 && !ids.has(c.action)) add(w, `screen.choices ${c.n} points at '${c.action}', which is not a function of this product`);
+        if (typeof sc.text === "string" && !sc.text.split("\n").some((l) => l.startsWith(`${c.n}. `))) add(w, `screen.text has no line starting "${c.n}. " for choice ${c.n}`);
+      }
+      if (sc.widget?.buttons && sc.widget.buttons.length !== sc.choices.length) add(w, "screen.widget must have one button for each choice");
+    }
+    if (typeof sc?.text === "string" && MARKUP.test(sc.text)) add(w, "screen.text must be plain words: no markdown or markup characters");
+    // plain words everywhere in the card and the screen
+    const spoken = JSON.stringify({ card: a.card, screen: a.screen?.text });
+    if (WE.test(spoken.replace(/"example_[a-z]+":\{[^}]*\}/g, ""))) add(w, 'the card says "we", "our" or "us": write "the system"');
+    if (/[$₹]|\bINR\b/.test(spoken)) add(w, 'money must be written "Rs" (for example Rs 500)');
+  }
+  // no secret anywhere in the manifest
+  if (SECRETISH.test(JSON.stringify(m))) add("(manifest)", "looks like it contains a key or secret: a manifest must never hold one");
+  return { ok: problems.length === 0, problems };
+}
+
+/** Reads every manifests/*.json. Also checks the file name matches the code and that codes are unique. */
+export function validateAll(dir = resolve(ROOT, "manifests")) {
+  const schema = loadSchema(); const results = []; const codes = new Map();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
+    let m; try { m = JSON.parse(readFileSync(resolve(dir, f), "utf8")); } catch (e) { results.push({ file: f, manifest: null, ok: false, problems: [{ where: f, problem: "is not valid JSON" }] }); continue; }
+    const r = validateManifest(m, schema);
+    if (m?.code && f !== `${m.code}.json`) r.problems.push({ where: "code", problem: `the file must be named ${m.code}.json` });
+    if (m?.code) { if (codes.has(m.code)) r.problems.push({ where: "code", problem: `the code ${m.code} is also used by ${codes.get(m.code)}` }); codes.set(m.code, f); }
+    results.push({ file: f, manifest: m, ok: r.problems.length === 0, problems: r.problems });
+  }
+  if (!results.length) results.push({ file: "(none)", manifest: null, ok: false, problems: [{ where: dir, problem: "no manifest found" }] });
+  return results;
+}
+void basename;
