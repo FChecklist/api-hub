@@ -125,7 +125,10 @@ export function openapi(items, status) {
         ...(get ? { parameters: [...pathParams, ...Object.entries(rest).map(([name, s]) => ({ name, in: "query", required: (restSchema.required ?? []).includes(name), schema: s }))] } : { ...(pathParams.length ? { parameters: pathParams } : {}), requestBody: { required: (restSchema.required ?? []).length > 0, content: { "application/json": { schema: restSchema } } } }),
         responses: link ? { 200: { description: "The step worked. The answer is the product's own JSON (or the format asked for). Show the person the screen written in the instruction card." }, 201: { description: "The edit or the draft was recorded (see the instruction card)." }, 403: { description: "This link may not do that." }, 410: { description: "The link has expired or was revoked: ask the person for a new one." }, 429: { description: "Too many calls: wait a minute." } } : { 200: { description: "The step worked. The answer carries screen, card, next_cards and allowed_next_actions." }, 409: { description: "A person must confirm or approve (confirmation_required / approval_required), or the game is in the wrong state." }, 503: { description: "The Hub or the product is switched off, or read-only." } },
       };
-      (paths[a.where.api.path] ??= {})[a.where.api.method.toLowerCase()] = op;
+      // Two functions can share one address and method (the product's MCP-only tools, or a list and a describe call on one path). OpenAPI allows one operation there, so the first keeps the slot and the others are listed
+      // WHOLE under it as x-also-on-this-path: no function is dropped quietly.
+      const slot = (paths[a.where.api.path] ??= {}); const verb = a.where.api.method.toLowerCase();
+      if (slot[verb]) (slot[verb]["x-also-on-this-path"] ??= []).push(op); else slot[verb] = op;
     }
   }
   return { openapi: "3.1.0", info: { title: "API Hub", version: "0.1.0", description: "Every product's AI functions in one file, built from the manifests. Products that are Off are not listed." },
