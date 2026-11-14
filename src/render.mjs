@@ -8,6 +8,7 @@ const badge = (s) => `<span class="badge ${esc(s)}">${esc(s)}</span>`;
 const counts = (m) => ({ read: m.actions.filter((a) => a.read_write === "read").length, write: m.actions.filter((a) => a.read_write === "write").length, money: m.actions.filter((a) => a.money !== "none").length });
 const li = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const ol = (xs) => `<ol>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+export const isLink = (m) => m.api?.auth === "link_token";
 export const toolName = (m, a) => `${m.code}_${a.id}`;
 /** Said first, in every file an AI reads, for every step that involves money or credit. */
 export const MONEY_SENTENCE = "Moves money or credit: you only ask; a person approves on a page. Never do it alone.";
@@ -68,8 +69,8 @@ export function productPage(m, st) {
 <p>${esc(m.summary)}</p>
 ${off ? `<div class="card off"><strong>Off.</strong> ${esc(st.reason ?? "")} Every function below refuses.</div>` : st.status === "Testing" ? `<div class="card testing">Testing: built and checked, not open to the public yet.</div>` : ""}
 <h2>Where its API lives</h2><p>${esc(m.api.where)}</p><p class="muted">${m.api.origin ? `Address: <code>${esc(m.api.origin)}${esc(m.api.base_path)}</code>` : `Not deployed yet. Paths start with <code>${esc(m.api.base_path)}</code>.`}</p>
-<h2>Keys</h2><table><tr><th>Key</th><th>Level</th><th>Who</th><th>How to get it</th></tr>${m.keys.map((k) => `<tr><td><code>${esc(k.prefix)}</code> ${esc(k.name)}</td><td>${esc(k.level)}</td><td>${esc(k.who)}</td><td>${esc(k.how_to_get)}</td></tr>`).join("")}</table>
-<h2>Limits</h2><p>${m.limits.per_key_per_minute} calls a minute for each key, ${m.limits.writes_per_key_per_minute} of them may change something${m.limits.per_address_per_minute ? `, ${m.limits.per_address_per_minute} a minute for each network address` : ""}. A request may be at most ${m.limits.max_body_bytes} characters.</p>
+<h2>${isLink(m) ? "Links (the credential is the link itself)" : "Keys"}</h2>${isLink(m) ? `<p class="muted">The person makes the link on their own page and pastes it to the AI. The long text at the end of the link is the credential: it goes in the address exactly as pasted, and nowhere else. Never show it, save it or send it anywhere.</p>` : ""}<table><tr><th>${isLink(m) ? "Link" : "Key"}</th><th>Level</th><th>Who</th><th>How to get it</th></tr>${m.keys.map((k) => `<tr><td><code>${esc(k.prefix)}</code> ${esc(k.name)}</td><td>${esc(k.level)}</td><td>${esc(k.who)}</td><td>${esc(k.how_to_get)}</td></tr>`).join("")}</table>
+<h2>Limits</h2><p>${m.limits.per_key_per_minute} calls a minute for each ${isLink(m) ? "link" : "key"}${m.limits.writes_per_key_per_minute ? `, ${m.limits.writes_per_key_per_minute} of them may change something` : ""}${m.limits.per_address_per_minute ? `, ${m.limits.per_address_per_minute} a minute for each network address` : ""}. A request may be at most ${m.limits.max_body_bytes} characters.</p>
 <h2>Off-switch</h2><p>${esc(m.off_switch.how)}</p>
 ${m.do_not?.length ? `<h2>Rules for every function</h2>${li(m.do_not)}` : ""}
 ${m.facts?.length ? `<h2>What the product's own code proves</h2>${m.facts.map((f) => `<div class="card"><p><strong>${esc(f.line)}</strong></p><p class="muted"><small>${esc(f.limits)}</small></p><p class="muted"><small>Read in: ${f.evidence.map((e) => `<code>${esc(e.repo)}/${esc(e.file)}</code>`).filter((x, i, a) => a.indexOf(x) === i).join(", ")} (commit ${esc(f.evidence[0].commit)}).</small></p></div>`).join("")}` : ""}
@@ -79,12 +80,13 @@ ${m.actions.map((a) => actionHtml(m, a, off || st.disabled_actions.includes(a.id
 }
 
 export function llmsTxt(items, status) {
-  const out = ["# API Hub", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "How to send a key: only in the header Authorization: Bearer <key>. Never put a key in an address or a message.", "", `Hub status: ${status.hub.message}`, ""];
+  const out = ["# API Hub", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "How to send a key: only in the header Authorization: Bearer <key>. Never put a key in an address or a message. A product marked 'link' uses no key: the link the person pasted is the credential, and it goes in the address exactly as pasted, never anywhere else.", "", `Hub status: ${status.hub.message}`, ""];
   for (const { m, st } of items) {
     out.push(`## ${m.name} [${st.status}]`, m.summary, "");
     if (st.status === "Off") { out.push(`OFF: ${st.reason ?? ""} Every function refuses. Do not try.`, ""); continue; }
     for (const f of m.facts ?? []) out.push(`You may say (proven in the product's own code, see its page): ${f.line}`, "");
     out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`, "Functions:");
+    if (isLink(m)) out.push("Credential: the person's own link (the text after /ai/ in it). Put it in the address as pasted. Never show it, save it or send it anywhere else.");
     for (const a of m.actions) { if (st.disabled_actions.includes(a.id)) continue; out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`); }
     if (st.disabled_actions.length) out.push(`Switched off in the Hub (do not try): ${st.disabled_actions.join(", ")}`);
     out.push("");
@@ -109,14 +111,18 @@ export function openapi(items, status) {
       if (st.disabled_actions.includes(a.id)) continue;
       const get = a.where.api.method === "GET";
       const schema = toSchema(a.inputs);
+      const link = isLink(m); const pathNames = [...a.where.api.path.matchAll(/\{(\w+)\}/g)].map((x) => x[1]);
+      const pathParams = pathNames.map((n) => ({ name: n, in: "path", required: true, schema: n === "token" ? { type: "string" } : (schema.properties?.[n] ?? { type: "string" }), ...(n === "token" ? { description: "The long text at the end of the link the person pasted (after /ai/). It is the credential: never show it, save it or send it anywhere else." } : {}) }));
+      const rest = Object.fromEntries(Object.entries(schema.properties ?? {}).filter(([n]) => !pathNames.includes(n)));
+      const restSchema = { ...schema, properties: rest, ...(schema.required ? { required: schema.required.filter((n) => !pathNames.includes(n)) } : {}) };
       const op = {
         operationId: toolName(m, a), summary: moneyFirst(a, a.title), description: moneyFirst(a, `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`), tags: [m.code],
         servers: [{ url: m.api.origin ?? "https://not-deployed.invalid" }],
-        security: [{ bearer: [] }],
+        security: link ? [] : [{ bearer: [] }],
         "x-read-write": a.read_write, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
         "x-instruction-card": a.card, "x-screen": { text: a.screen.text, choices: a.screen.choices },
-        ...(get ? { parameters: Object.entries(schema.properties ?? {}).map(([name, s]) => ({ name, in: "query", required: (schema.required ?? []).includes(name), schema: s })) } : { requestBody: { required: (schema.required ?? []).length > 0, content: { "application/json": { schema } } } }),
-        responses: { 200: { description: "The step worked. The answer carries screen, card, next_cards and allowed_next_actions." }, 409: { description: "A person must confirm or approve (confirmation_required / approval_required), or the game is in the wrong state." }, 503: { description: "The Hub or the product is switched off, or read-only." } },
+        ...(get ? { parameters: [...pathParams, ...Object.entries(rest).map(([name, s]) => ({ name, in: "query", required: (restSchema.required ?? []).includes(name), schema: s }))] } : { ...(pathParams.length ? { parameters: pathParams } : {}), requestBody: { required: (restSchema.required ?? []).length > 0, content: { "application/json": { schema: restSchema } } } }),
+        responses: link ? { 200: { description: "The step worked. The answer is the product's own JSON (or the format asked for). Show the person the screen written in the instruction card." }, 201: { description: "The edit or the draft was recorded (see the instruction card)." }, 403: { description: "This link may not do that." }, 410: { description: "The link has expired or was revoked: ask the person for a new one." }, 429: { description: "Too many calls: wait a minute." } } : { 200: { description: "The step worked. The answer carries screen, card, next_cards and allowed_next_actions." }, 409: { description: "A person must confirm or approve (confirmation_required / approval_required), or the game is in the wrong state." }, 503: { description: "The Hub or the product is switched off, or read-only." } },
       };
       (paths[a.where.api.path] ??= {})[a.where.api.method.toLowerCase()] = op;
     }
@@ -137,7 +143,7 @@ export function mcpTools(items, status) {
         description: moneyFirst(a, `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`),
         inputSchema: { ...toSchema(a.inputs), additionalProperties: false },
         annotations: { readOnlyHint: a.read_write === "read", destructiveHint: a.money === "moves_money_or_credit", idempotentHint: a.read_write === "read", openWorldHint: false },
-        "x-hub": { product: m.code, action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status },
+        "x-hub": { product: m.code, auth: isLink(m) ? "link_token" : "bearer_key", action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status },
       });
     }
   }
