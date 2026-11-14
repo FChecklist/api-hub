@@ -5,11 +5,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname, basename } from "node:path";
 import { checkSchema } from "./jsonschema.mjs";
+import { findSecrets } from "./secrets.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
 
-const SECRETISH = /\b[a-z]{2,6}_[0-9a-f]{32,}\b|Bearer\s+[A-Za-z0-9._~+/-]{24,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{12,}/;
 const MARKUP = /[*<>|`#\\]/;
 const WE = /\b(we|our|us)\b/i;
 
@@ -84,7 +84,7 @@ export function validateManifest(m, schema = loadSchema()) {
     if (/[$₹]|\bINR\b/.test(spoken)) add(w, 'money must be written "Rs" (for example Rs 500)');
   }
   // no secret anywhere in the manifest
-  if (SECRETISH.test(JSON.stringify(m))) add("(manifest)", "looks like it contains a key or secret: a manifest must never hold one");
+  for (const name of findSecrets(JSON.stringify(m))) add("(manifest)", `looks like it contains a key or secret (${name}): a manifest must never hold one`);
   return { ok: problems.length === 0, problems };
 }
 

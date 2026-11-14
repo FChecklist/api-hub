@@ -1,25 +1,40 @@
 // THE BUILD: reads every manifest in manifests/, FAILS if any is incomplete, and writes the static Hub into dist/ (nothing else, nothing sent anywhere):
 //   index.html (Hub page), products/<code>.html (one page per product), screens/<code>/<function>.svg, llms.txt, openapi.json, mcp-tools.json, status.json, manifests/<code>.json
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, renameSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { validateAll, ROOT } from "./validate.mjs";
+import { findSecrets } from "./secrets.mjs";
 import { computeStatus } from "./status.mjs";
 import { hubPage, productPage, llmsTxt, openapi, mcpTools, exampleSvg } from "./render.mjs";
 
 export class BuildError extends Error { constructor(problems) { super(`The Hub was not built: ${problems.length} problem(s)\n` + problems.map((p) => `  - ${p.file}: ${p.where}: ${p.problem}`).join("\n")); this.problems = problems; } }
 
+/** Every file under a folder is read; each secret-looking text is reported as a problem. */
+export function scanDir(dir, base = dir) {
+  const leaks = [];
+  for (const n of readdirSync(dir)) {
+    const p = resolve(dir, n);
+    if (statSync(p).isDirectory()) leaks.push(...scanDir(p, base));
+    else for (const name of findSecrets(readFileSync(p, "utf8"))) leaks.push({ file: "dist/" + p.slice(base.length + 1).replaceAll("\\", "/"), where: "(output)", problem: `looks like it contains a key or secret (${name})` });
+  }
+  return leaks;
+}
+
 export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
   const results = validateAll(manifestsDir);
   const problems = results.flatMap((r) => r.problems.map((p) => ({ file: r.file, ...p })));
   if (problems.length) throw new BuildError(problems);
-  let controls = {};
-  if (existsSync(controlsPath)) { try { controls = JSON.parse(readFileSync(controlsPath, "utf8")); } catch { controls = { hub_mode: "unreadable" }; } } // an unreadable control file switches the Hub OFF (fail safe)
+  // The owner's control file must exist: a missing one is a build error (it would silently mean "on"). An unreadable one switches the Hub OFF (fail safe).
+  if (!existsSync(controlsPath)) throw new BuildError([{ file: "controls/hub-controls.json", where: "(file)", problem: "is missing. Copy it back from git: the off-switch cannot be built without it" }]);
+  let controls; try { controls = JSON.parse(readFileSync(controlsPath, "utf8")); } catch { controls = { hub_mode: "unreadable" }; }
   const manifests = results.map((r) => r.manifest);
   const status = computeStatus(manifests, controls);
   const items = manifests.map((m) => ({ m, st: status.products[m.code] }));
 
-  rmSync(outDir, { recursive: true, force: true });
-  const w = (rel, text) => { const f = resolve(outDir, rel); mkdirSync(resolve(f, ".."), { recursive: true }); writeFileSync(f, typeof text === "string" ? text : JSON.stringify(text, null, 2) + "\n"); };
+  // Write into a temporary folder, check it, and only then swap it in: a failed or crashed build never leaves a half-written site (and never touches the old one).
+  const tmpDir = outDir + ".tmp";
+  rmSync(tmpDir, { recursive: true, force: true });
+  const w = (rel, text) => { const f = resolve(tmpDir, rel); mkdirSync(resolve(f, ".."), { recursive: true }); writeFileSync(f, typeof text === "string" ? text : JSON.stringify(text, null, 2) + "\n"); };
   w("index.html", hubPage(items, status));
   for (const { m, st } of items) {
     w(`products/${m.code}.html`, productPage(m, st));
@@ -30,5 +45,12 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), controlsPa
   w("openapi.json", openapi(items, status));
   w("mcp-tools.json", mcpTools(items, status));
   w("status.json", status);
+  // For Cloudflare Pages: the off-switch file must never be held in a cache.
+  w("_headers", "/status.json\n  Cache-Control: no-cache\n/*\n  X-Content-Type-Options: nosniff\n");
+  // Safety net: nothing the build wrote may look like a key or secret, whatever a renderer added.
+  const leaks = scanDir(tmpDir);
+  if (leaks.length) { rmSync(tmpDir, { recursive: true, force: true }); throw new BuildError(leaks); }
+  rmSync(outDir, { recursive: true, force: true });
+  renameSync(tmpDir, outDir);
   return { products: manifests.map((m) => m.code), functions: manifests.reduce((n, m) => n + m.actions.length, 0), status, outDir };
 }
