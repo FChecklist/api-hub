@@ -1707,6 +1707,10 @@
           },
           {
             "n": 2,
+            "step": "Ask the organizer in plain words what they want to change. They can change any of: name, start at, max players, calling speed seconds, tickets, rounds, tie rule, prizes. Send only the inputs they asked to change; leave every other input out. Use each input's question (in the input list) to ask for it."
+          },
+          {
+            "n": 3,
             "step": "Call the step. Send the inputs as a JSON body.",
             "example_call": {
               "method": "POST",
@@ -1732,7 +1736,7 @@
             }
           },
           {
-            "n": 3,
+            "n": 4,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -6845,6 +6849,10 @@
           },
           {
             "n": 2,
+            "step": "Ask the organizer in plain words what they want to change. They can change any of: who can join, cohost limit, breaks, opening, closing, brand name, brand color, remove brand, call mode. Send only the inputs they asked to change; leave every other input out. Use each input's question (in the input list) to ask for it."
+          },
+          {
+            "n": 3,
             "step": "Call the step. Send the inputs as a JSON body.",
             "example_call": {
               "method": "POST",
@@ -6861,7 +6869,7 @@
             }
           },
           {
-            "n": 3,
+            "n": 4,
             "step": "The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
             "example_answer": {
               "ok": false,
@@ -6877,11 +6885,11 @@
             }
           },
           {
-            "n": 4,
+            "n": 5,
             "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows (only in some cases; the answer says). Never type it for them."
           },
           {
-            "n": 5,
+            "n": 6,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,

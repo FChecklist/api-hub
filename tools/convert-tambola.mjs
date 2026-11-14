@@ -98,6 +98,9 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
     const add = (step, extra = {}) => how.push({ n: how.length + 1, step, ...extra });
     add(a.id === "check_key" ? "Ask the organizer for their key: the organizer key (ctk_), the AI work key (cta_) or a Host key (cth_). Ask for nothing else. Send it only in the header Authorization: Bearer <key>." : "Make sure you have checked the key in this conversation (check_key). If not, do that first.");
     for (const q of c.how.ask_first) add(`Ask the organizer: ${q.question}`);
+    // A step with only optional inputs besides the game (for example change_settings) would otherwise never tell the AI to ask what the person wants changed (found by the card test).
+    const optional = Object.keys(props).filter((n) => n !== "game_id" && !required.includes(n));
+    if (a.kind === "write" && required.every((n) => n === "game_id") && optional.length >= 2) add(`Ask the organizer in plain words what they want to change. They can change any of: ${optional.map((n) => n.replace(/_/g, " ")).join(", ")}. Send only the inputs they asked to change; leave every other input out. Use each input's question (in the input list) to ask for it.`);
     if (a.idempotency === "required") add("Make up a new unique text of 8 to 64 characters for the Idempotency-Key header. Use the same text if you must retry this same step.");
     add(`Call the step. ${c.how.method === "GET" ? "Put the inputs in the address." : "Send the inputs as a JSON body."}`, { example_call: { method: c.how.method, path: examplePath.startsWith(c.how.endpoint) ? c.how.endpoint + (query ? query : "") : examplePath, headers: c.how.headers, body: exBody } });
     // The first answer of a step that needs a person is NOT the success answer: say so in the how-steps (audit M5b).
