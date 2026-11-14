@@ -1,7 +1,7 @@
 // CONVERTER: the Corporate Tambola manifest is MADE from the gateway's own generated registry (its 30 actions, cards, roles, states and error catalog). Nothing is copied by hand.
 //   node tools/convert-tambola.mjs [--gateway <folder of games-ai-gateway>] [--out manifests/tambola.json]
 // The gateway folder is only READ. If it is not given, these are tried: the GATEWAY_DIR variable, the audit-fix worktree, then C:/ct/games-ai-gateway.
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -34,7 +34,39 @@ const WHEN_NOT = {
   create_game: ["Do not use it when the organizer only wants to change or look at a game they already have: use change_settings or game_status for that.", "Do not use it when the organizer already has 10 drafts: tell them to finish or cancel one first."],
 };
 
-export function convert(bundle, { code = "tambola" } = {}) {
+/**
+ * FACTS the Hub may print about the game. Each one is added ONLY if the game's own code is found and really contains the marker text (the proof). Nothing is written from memory.
+ * The game checkout is read only: CT_GAME_TAMBOLA, then C:/ct/tambola-live-check, then C:/ct/tambola.
+ */
+export const GAME_CANDIDATES = [process.env.CT_GAME_TAMBOLA, "C:/ct/tambola-live-check", "C:/ct/tambola"].filter(Boolean);
+export const findGame = (given) => [given, ...GAME_CANDIDATES].filter(Boolean).find((d) => existsSync(resolve(d, "packages/beacon/src/index.ts"))) ?? null;
+export const FACT_DEFS = [
+  {
+    id: "no_one_knows_next_number",
+    line: "No one knows the next number. Not the organizer, a Host, a Co-host, the AI assistant, or the system itself: each number comes from a public random value (the drand beacon) that does not exist until the moment the number is called, and it is signed, so anyone can check it afterwards.",
+    limits: "This holds because the game takes each number from the public drand beacon and every phone checks its signature; it relies on that beacon being unpredictable, which is the beacon's own promise and was not tested here. It was read in the game's code, not shown by running a live game.",
+    evidence: [
+      { file: "packages/beacon/src/index.ts", marker: "Nothing about call k can be known before that round is published" },
+      { file: "packages/beacon/src/index.ts", marker: "export function verifyRound" },
+      { file: "packages/beacon/src/control.ts", marker: "unknown to everybody (the Host included)" },
+      { file: "packages/beacon/src/control.ts", marker: "Nobody can choose a number." },
+    ],
+  },
+];
+/** Returns the facts whose evidence is really in the game's code, each with the commit that was read. A fact whose evidence is missing is NOT returned. */
+export function verifiedFacts(gameDir) {
+  if (!gameDir) return [];
+  let commit = null; try { commit = execFileSync("git", ["-C", gameDir, "rev-parse", "HEAD"], { encoding: "utf8" }).trim().slice(0, 12); } catch { /* not a git folder */ }
+  if (!commit) return [];
+  const out = [];
+  for (const f of FACT_DEFS) {
+    const ok = f.evidence.every((e) => { try { return readFileSync(resolve(gameDir, e.file), "utf8").includes(e.marker); } catch { return false; } });
+    if (ok) out.push({ id: f.id, line: f.line, limits: f.limits, evidence: f.evidence.map((e) => ({ repo: "tambola", file: e.file, commit, marker: e.marker })) });
+  }
+  return out;
+}
+
+export function convert(bundle, { code = "tambola", gameDir = findGame(null) } = {}) {
   const reg = bundle.registry; const g = reg.games[code];
   const byId = Object.fromEntries(g.actions.map((a) => [a.id, a]));
   const catalog = Object.fromEntries(reg.error_catalog.map((e) => [e.code, e]));
@@ -147,6 +179,7 @@ export function convert(bundle, { code = "tambola" } = {}) {
     limits: { per_key_per_minute: limits.per_key_minute.max, writes_per_key_per_minute: limits.write_minute.max, per_address_per_minute: limits.per_ip_minute.max, max_body_bytes: limits.max_body_bytes },
     off_switch: { how: "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. Before every step this gateway also reads the Hub's status file (https://veridian-api-hub.pages.dev/status.json, kept for 30 seconds): a product, a step or the whole Hub marked Off, or the Hub read-only, stops the step. If the file cannot be read, every step that changes something is refused. This is built and tested, but the gateway itself is not deployed yet, so nothing is stopped in real life until it is.", gateway_setting: "GATEWAY_MODE", status_path: `${reg.api_base}/status` },
     do_not: g.do_not.filter((t) => typeof t === "string" && t.length >= 8),
+    ...(verifiedFacts(gameDir).length ? { facts: verifiedFacts(gameDir) } : {}),
     actions,
   };
 }

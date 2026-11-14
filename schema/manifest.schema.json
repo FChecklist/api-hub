@@ -59,6 +59,19 @@
       }
     },
     "do_not": { "type": "array", "items": { "type": "string", "minLength": 8 }, "description": "Rules that hold for every action of this product." },
+    "facts": {
+      "type": "array",
+      "description": "Plain statements about the product that an AI may repeat (for example a fairness line). Each one must cite the product's own code that proves it: a file, the commit that was read, and a marker text that the file really contains. The converter refuses to write a fact whose evidence it cannot find.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "line", "evidence", "limits"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,40}$" },
+          "line": { "type": "string", "minLength": 20, "maxLength": 400, "description": "The sentence, in plain words. No we, our or us." },
+          "limits": { "type": "string", "minLength": 15, "description": "What the evidence does not prove, in one or two plain sentences." },
+          "evidence": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["repo", "file", "commit", "marker"], "properties": { "repo": { "type": "string" }, "file": { "type": "string", "minLength": 3 }, "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }, "marker": { "type": "string", "minLength": 10, "description": "A text that the file contains and that carries the proof." } } } }
+        }
+      }
+    },
     "actions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/action" } }
   },
   "$defs": {

@@ -72,6 +72,7 @@ ${off ? `<div class="card off"><strong>Off.</strong> ${esc(st.reason ?? "")} Eve
 <h2>Limits</h2><p>${m.limits.per_key_per_minute} calls a minute for each key, ${m.limits.writes_per_key_per_minute} of them may change something${m.limits.per_address_per_minute ? `, ${m.limits.per_address_per_minute} a minute for each network address` : ""}. A request may be at most ${m.limits.max_body_bytes} characters.</p>
 <h2>Off-switch</h2><p>${esc(m.off_switch.how)}</p>
 ${m.do_not?.length ? `<h2>Rules for every function</h2>${li(m.do_not)}` : ""}
+${m.facts?.length ? `<h2>What the product's own code proves</h2>${m.facts.map((f) => `<div class="card"><p><strong>${esc(f.line)}</strong></p><p class="muted"><small>${esc(f.limits)}</small></p><p class="muted"><small>Read in: ${f.evidence.map((e) => `<code>${esc(e.repo)}/${esc(e.file)}</code>`).filter((x, i, a) => a.indexOf(x) === i).join(", ")} (commit ${esc(f.evidence[0].commit)}).</small></p></div>`).join("")}` : ""}
 <h2>Every function (${m.actions.length})</h2><p class="muted">Open one to read its whole instruction card.</p>
 ${m.actions.map((a) => actionHtml(m, a, off || st.disabled_actions.includes(a.id))).join("\n")}`;
   return page(`${m.name} - API Hub`, body);
@@ -82,6 +83,7 @@ export function llmsTxt(items, status) {
   for (const { m, st } of items) {
     out.push(`## ${m.name} [${st.status}]`, m.summary, "");
     if (st.status === "Off") { out.push(`OFF: ${st.reason ?? ""} Every function refuses. Do not try.`, ""); continue; }
+    for (const f of m.facts ?? []) out.push(`You may say (proven in the product's own code, see its page): ${f.line}`, "");
     out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`, "Functions:");
     for (const a of m.actions) { if (st.disabled_actions.includes(a.id)) continue; out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`); }
     if (st.disabled_actions.length) out.push(`Switched off in the Hub (do not try): ${st.disabled_actions.join(", ")}`);

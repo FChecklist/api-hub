@@ -116,6 +116,13 @@ export function validateManifest(m, schema = loadSchema()) {
     if (WE.test(spoken.replace(/"example_[a-z]+":\{[^}]*\}/g, ""))) add(w, 'the card says "we", "our" or "us": write "the system"');
     if (/[$₹]|\bINR\b/.test(spoken)) add(w, 'money must be written "Rs" (for example Rs 500)');
   }
+  // facts an AI may repeat: plain words, and never a promise of safety nobody can keep
+  for (const f of m.facts ?? []) {
+    const w = `fact ${f.id}`;
+    if (WE.test(f.line ?? "")) add(w, 'the line says "we", "our" or "us": write "the system"');
+    if (/(100 ?%|certified|guarantee[sd]?|cheat-?proof|unhackable|tamper-?proof)/i.test(`${f.line} ${f.limits}`)) add(w, "the line makes a promise nobody can keep (certified, guaranteed, 100%, cheat-proof)");
+    const seen = new Set(); for (const e of f.evidence ?? []) { const k = e.file + "|" + e.marker; if (seen.has(k)) add(w, `the evidence ${e.file} is listed twice`); seen.add(k); }
+  }
   // no secret anywhere in the manifest
   for (const name of findSecrets(JSON.stringify(m))) add("(manifest)", `looks like it contains a key or secret (${name}): a manifest must never hold one`);
   return { ok: problems.length === 0, problems };
