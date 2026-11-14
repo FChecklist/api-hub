@@ -83,6 +83,7 @@
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$" },
         "title": { "type": "string", "minLength": 3, "maxLength": 100 },
         "read_write": { "enum": ["read", "write"], "description": "read: changes nothing. write: changes something." },
+        "irreversible": { "type": "boolean", "description": "REQUIRED on every write (the validator refuses a write without it, and a read with it). true: once done, the product has no undo for this step (or it moves money or credit). The MCP destructiveHint is true when this is true OR the money flag is moves_money_or_credit. A card that says no undo / cannot be undone / permanent MUST have this true." },
         "money": { "enum": ["none", "asks_for_payment", "moves_money_or_credit"], "description": "none: no money. asks_for_payment: the step makes a payment request that a person pays; the AI never pays. moves_money_or_credit: the step moves money or credit. For both, money_needs_person MUST be true: an AI never moves money alone." },
         "money_needs_person": { "type": "boolean" },
         "money_reviewed": {

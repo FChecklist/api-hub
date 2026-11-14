@@ -2307,6 +2307,7 @@
       "id": "suggest_improvement",
       "title": "Suggest an improvement to the PROJEXA team",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -3386,6 +3387,7 @@
       "id": "make_change",
       "title": "Make one change directly (limited list)",
       "read_write": "write",
+      "irreversible": true,
       "money": "none",
       "money_needs_person": false,
       "where": {

@@ -304,7 +304,7 @@ export function convert(def, { source = null } = {}) {
     const widget = buildWidget(screen0, DPDP_REMINDER);
     const level = ep.level;
     return {
-      id, title: f.title, read_write: f.rw, money: "none", money_needs_person: false,
+      id, title: f.title, read_write: f.rw, ...(f.rw === "write" ? { irreversible: false } : {}), money: "none", money_needs_person: false,
       where: {
         api: { method: ep.method, path },
         roles: f.roles,

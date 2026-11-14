@@ -418,7 +418,7 @@ export function convert(x, { source = null, commit = null, repoDir = null } = {}
     const isWrite = f.rw === "write";
     const keyLevels = id === "make_change" ? [{ prefix: "level0", may: "no" }, { prefix: "level1", may: "do" }] : [{ prefix: "level0", may: "do" }, { prefix: "level1", may: "do" }];
     const a = {
-      id, title: f.title, read_write: f.rw, money: "none", money_needs_person: false,
+      id, title: f.title, read_write: f.rw, ...(f.rw === "write" ? { irreversible: id === "make_change" } : {}), money: "none", money_needs_person: false,
       where: { api: { method, path }, roles: f.roles, key_levels: keyLevels, product_screen: null },
       inputs: stripEmptyAsk(f.inputs),
       card: {

@@ -983,6 +983,7 @@
       "id": "create_game",
       "title": "Create a game (free draft)",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "money_reviewed": {
@@ -1540,6 +1541,7 @@
       "id": "change_settings",
       "title": "Change the game settings and prizes",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "money_reviewed": {
@@ -1919,6 +1921,7 @@
       "id": "set_guest_invites",
       "title": "Allow guests to invite others",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -2203,6 +2206,7 @@
       "id": "create_payment_link",
       "title": "Create the payment link",
       "read_write": "write",
+      "irreversible": true,
       "money": "asks_for_payment",
       "money_needs_person": true,
       "where": {
@@ -3242,6 +3246,7 @@
       "id": "cancel_game",
       "title": "Cancel the game",
       "read_write": "write",
+      "irreversible": true,
       "money": "moves_money_or_credit",
       "money_needs_person": true,
       "where": {
@@ -4253,6 +4258,7 @@
       "id": "mark_prize_given",
       "title": "Tick a prize as handed over",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -4566,6 +4572,7 @@
       "id": "announce",
       "title": "Send a message to every guest's phone",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -5787,6 +5794,7 @@
       "id": "erase_guest_data",
       "title": "Erase all guest data now",
       "read_write": "write",
+      "irreversible": true,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -6071,6 +6079,7 @@
       "id": "clone_game",
       "title": "Make a new draft like this game (run it again)",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "money_reviewed": {
@@ -6334,6 +6343,7 @@
       "id": "retire_team_member",
       "title": "Retire a Host or Co-host",
       "read_write": "write",
+      "irreversible": true,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -6612,6 +6622,7 @@
       "id": "change_extra_settings",
       "title": "Set who can join, brand moments, brand strip, host-calling and Co-host limit",
       "read_write": "write",
+      "irreversible": true,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -7079,6 +7090,7 @@
       "id": "reopen_game",
       "title": "Move a cancelled paid game to a new date (reopen)",
       "read_write": "write",
+      "irreversible": true,
       "money": "moves_money_or_credit",
       "money_needs_person": true,
       "where": {
@@ -7214,7 +7226,8 @@
           "A Host key cannot do this.",
           "The AI never pays and never presses a live game button.",
           "Never reopen unless the organizer asked for it.",
-          "If the game was never paid, reopening is not possible: use clone_game for a new draft."
+          "If the game was never paid, reopening is not possible: use clone_game for a new draft.",
+          "Treat reopening as not reversible: guests who had joined must join again, and a person has to approve it."
         ],
         "say": [
           "Tell the organizer in one plain sentence what happened (say_to_organizer, in your own words).",
@@ -7839,6 +7852,7 @@
       "id": "request_fresh_ai_key",
       "title": "Ask the game to e-mail the organizer a fresh 24-hour AI key",
       "read_write": "write",
+      "irreversible": true,
       "money": "none",
       "money_needs_person": false,
       "money_reviewed": {

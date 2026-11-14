@@ -142,7 +142,7 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
     say.push("Then show the screen exactly as written.");
 
     return {
-      id: a.id, title: a.title, read_write: a.kind === "read" ? "read" : "write", money, money_needs_person: money !== "none",
+      id: a.id, title: a.title, read_write: a.kind === "read" ? "read" : "write", ...(a.kind === "read" ? {} : { irreversible: Boolean(a.confirm || ha) }), money, money_needs_person: money !== "none",
       ...(money === "none" && NO_MONEY_REASONS[a.id] ? { money_reviewed: REVIEWED(a.id) } : {}),
       where: {
         api: { method: c.how.method, path: c.how.endpoint },
@@ -157,7 +157,7 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
       inputs,
       card: {
         what: c.what, why: c.why, when: c.when.note, when_not,
-        how, can: c.can, must_never: c.cannot, say,
+        how, can: c.can, must_never: a.id === "reopen_game" ? [...c.cannot, "Treat reopening as not reversible: guests who had joined must join again, and a person has to approve it."] : c.cannot, say,
         show: "Show screen.text exactly as written, with its numbered choices. If the chat can show pictures or open links, also offer screen.image_url (the picture) or screen.page_url (the phone page).",
         if_wrong: wrong,
         next: screen0.choices.filter((x) => x.n > 0).map((x) => x.action),

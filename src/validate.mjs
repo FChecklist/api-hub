@@ -20,6 +20,13 @@ export function moneyWords(a) {
   const text = [a.id?.replace(/_/g, " "), a.title, a.card?.what, a.card?.why, ...Object.entries(a.inputs?.properties ?? {}).flatMap(([n, p]) => [n.replace(/_/g, " "), p?.ask])].filter((x) => typeof x === "string").join(" \n ");
   return [...new Set((text.match(MONEY_WORD) ?? []).map((x) => x.toLowerCase()))].sort();
 }
+/** The words a card uses to say a step cannot be taken back. Returns the first sentence that says it (also used by the tests), or "". */
+export const NO_UNDO = /\bno undo\b|\bcannot be undone\b|\bcan(?:'|\u2019)?t be undone\b|\bnot be undone\b|\bnot reversible\b|\birreversible\b|\bpermanent(?:ly)?\b|\bnever works again\b/i;
+export function noUndoText(a) {
+  const parts = [a.card?.what, a.card?.why, ...(a.card?.when_not ?? []), ...(a.card?.must_never ?? []), ...(a.card?.say ?? []), ...(a.card?.how ?? []).map((h) => h.step)].filter((x) => typeof x === "string");
+  for (const p of parts) for (const sent of p.split(/(?<=[.!?])\s+/)) if (NO_UNDO.test(sent)) return sent.trim().slice(0, 90);
+  return "";
+}
 const DENIAL_START = /^\W*(?:never|do not|don't|does not|cannot|can not|can't|must not|may not|only (?:a|the) (?:person|human|organi[sz]er)|no (?:ai|assistant|agent)\b|nobody|no one|(?:(?:the|an?) )?(?:ai|assistant|agent|you)(?: itself)? (?:can ?not|cannot|can never|can't|never|must not|may not|do not|does not|is not able to|are not able to|is never|are never|will never)\b)/i;
 const PAYS_ALONE = [
   /\b(?:ai|assistant|agent|you)\b[^.;]{0,30}\b(?:can|may|could|should|will|are allowed to|is allowed to)\b[^.;]{0,20}\b(?:pay|approve|charge|refund|transfer)\b/i,
@@ -78,6 +85,11 @@ export function validateManifest(m, schema = loadSchema()) {
   for (const a of m.actions) {
     if (!a || typeof a !== "object") continue;
     const w = `function ${a.id}`;
+    // irreversible (audit round 3, R1): every write says whether it can be undone, and a card that says "no undo" must be marked so (the MCP destructiveHint follows it)
+    if (a.read_write === "write" && typeof a.irreversible !== "boolean") add(w, "irreversible must be true or false on every write step (true when the product has no undo for it)");
+    if (a.read_write === "read" && a.irreversible !== undefined) add(w, "irreversible belongs to write steps only");
+    if (a.read_write === "write" && a.irreversible !== true) { const t = noUndoText(a); if (t) add(w, `the card says the step has no undo ("${t}") but irreversible is not true: set irreversible to true, so the MCP destructiveHint is true`); }
+    if (a.irreversible === true && !noUndoText(a)) add(w, "irreversible is true, so the card must say so in plain words (for example: cannot be undone, no undo, not reversible)");
     // money: an AI never moves money or credit alone
     if (a.money && a.money !== "none") {
       if (a.money_needs_person !== true) add(w, "money is involved, so money_needs_person must be true: an AI never moves money or credit alone");

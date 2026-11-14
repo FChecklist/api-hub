@@ -2157,6 +2157,7 @@
       "id": "edit_control",
       "title": "Make one small edit",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "where": {
@@ -2415,6 +2416,7 @@
       "id": "draft_change",
       "title": "Ask for a change the person confirms",
       "read_write": "write",
+      "irreversible": false,
       "money": "none",
       "money_needs_person": false,
       "where": {

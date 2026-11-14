@@ -5,6 +5,8 @@ const CSS = "body{font:17px/1.55 system-ui,sans-serif;margin:0;background:#f6f7f
 
 const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main>${body}</main></body></html>\n`;
 const badge = (s) => `<span class="badge ${esc(s)}">${esc(s)}</span>`;
+/** The MCP destructiveHint: true when the step moves money or credit OR the product has no undo for it (audit round 3, R1). */
+export const isDestructive = (a) => a.money === "moves_money_or_credit" || a.irreversible === true;
 const counts = (m) => ({ read: m.actions.filter((a) => a.read_write === "read").length, write: m.actions.filter((a) => a.read_write === "write").length, money: m.actions.filter((a) => a.money !== "none").length });
 const li = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const ol = (xs) => `<ol>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
@@ -120,7 +122,7 @@ export function openapi(items, status) {
         operationId: toolName(m, a), summary: moneyFirst(a, a.title), description: moneyFirst(a, `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`), tags: [m.code],
         servers: [{ url: m.api.origin ?? "https://not-deployed.invalid" }],
         security: link ? [] : [{ bearer: [] }],
-        "x-read-write": a.read_write, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
+        "x-read-write": a.read_write, "x-irreversible": a.irreversible === true, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
         "x-instruction-card": a.card, "x-screen": { text: a.screen.text, choices: a.screen.choices },
         ...(get ? { parameters: [...pathParams, ...Object.entries(rest).map(([name, s]) => ({ name, in: "query", required: (restSchema.required ?? []).includes(name), schema: s }))] } : { ...(pathParams.length ? { parameters: pathParams } : {}), requestBody: { required: (restSchema.required ?? []).length > 0, content: { "application/json": { schema: restSchema } } } }),
         responses: link ? { 200: { description: "The step worked. The answer is the product's own JSON (or the format asked for). Show the person the screen written in the instruction card." }, 201: { description: "The edit or the draft was recorded (see the instruction card)." }, 403: { description: "This link may not do that." }, 410: { description: "The link has expired or was revoked: ask the person for a new one." }, 429: { description: "Too many calls: wait a minute." } } : { 200: { description: "The step worked. The answer carries screen, card, next_cards and allowed_next_actions." }, 409: { description: "A person must confirm or approve (confirmation_required / approval_required), or the game is in the wrong state." }, 503: { description: "The Hub or the product is switched off, or read-only." } },
@@ -146,7 +148,7 @@ export function mcpTools(items, status) {
         name: toolName(m, a), title: a.title,
         description: moneyFirst(a, `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`),
         inputSchema: { ...toSchema(a.inputs), additionalProperties: false },
-        annotations: { readOnlyHint: a.read_write === "read", destructiveHint: a.money === "moves_money_or_credit", idempotentHint: a.read_write === "read", openWorldHint: false },
+        annotations: { readOnlyHint: a.read_write === "read", destructiveHint: isDestructive(a), idempotentHint: a.read_write === "read", openWorldHint: false },
         "x-hub": { product: m.code, auth: isLink(m) ? "link_token" : "bearer_key", action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status },
       });
     }
