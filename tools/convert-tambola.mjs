@@ -2,6 +2,7 @@
 //   node tools/convert-tambola.mjs [--gateway <folder of games-ai-gateway>] [--out manifests/tambola.json]
 // The gateway folder is only READ. If it is not given, these are tried: the GATEWAY_DIR variable, the audit-fix worktree, then C:/ct/games-ai-gateway.
 import { existsSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildScreen, buildWidget } from "../src/screen.mjs";
@@ -12,6 +13,10 @@ export const findGateway = (given) => [given, ...GATEWAY_CANDIDATES].filter(Bool
 
 const placeholder = (v) => (typeof v === "string" ? v.replace(/\{\{game_id\}\}/g, "<game id>").replace(/\{\{start_at\}\}/g, "<date and time the organizer gave>").replace(/\{\{([a-z_]+)\}\}/g, "<$1>") : Array.isArray(v) ? v.map(placeholder) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, placeholder(x)])) : v);
 const clone = (x) => JSON.parse(JSON.stringify(x));
+/** create_game works from any state (a new draft each time), so the generated "do not use it while the game is ..." would be wrong. */
+const WHEN_NOT = {
+  create_game: ["Do not use it when the organizer only wants to change or look at a game they already have: use change_settings or game_status for that.", "Do not use it when the organizer already has 10 drafts: tell them to finish or cancel one first."],
+};
 
 export function convert(bundle, { code = "tambola" } = {}) {
   const reg = bundle.registry; const g = reg.games[code];
@@ -25,7 +30,7 @@ export function convert(bundle, { code = "tambola" } = {}) {
   ];
 
   const stateFor = (a) => { for (const sm of Object.values(g.lifecycle.state_machine)) void sm; for (const [from, sm] of Object.entries(g.lifecycle.state_machine)) for (const t of sm.transitions) if (t.via === a.id) { void from; return t.to; } return a.card.when.states[0] ?? "no_game"; };
-  const linksFor = (state) => (g.state_actions[state]?.organizer ?? []).map((id) => { const b = byId[id]; const ha = b.human_approval; return { action: id, title: b.title, method: b.card.how.method, endpoint: b.card.how.endpoint, required_inputs: Object.keys(b.inputs.properties ?? {}).filter((n) => (b.inputs.required ?? []).includes(n)).map((name) => ({ name })), needs_human_approval: ha ? (ha.always ? "always" : "when the game is paid") : "no", needs_person_confirmation: !!b.confirm && !ha }; });
+  const linksFor = (state) => (g.state_actions[state]?.organizer ?? []).map((id) => { const b = byId[id]; const ha = b.human_approval; return { action: id, title: b.title + (!b.ai_key && !ha ? " (the organizer does this)" : ""), method: b.card.how.method, endpoint: b.card.how.endpoint, required_inputs: Object.keys(b.inputs.properties ?? {}).filter((n) => (b.inputs.required ?? []).includes(n)).map((name) => ({ name })), needs_human_approval: ha ? (ha.always ? "always" : "when the game is paid") : "no", needs_person_confirmation: !!b.confirm && !ha }; });
 
   const actions = g.actions.map((a) => {
     const c = a.card; const ha = a.human_approval;
@@ -35,6 +40,8 @@ export function convert(bundle, { code = "tambola" } = {}) {
     const screen0 = buildScreen({ gameTitle: g.title, state, stateMeaning: g.states[state], say: g.states[state], links, order: g.screen_order, hasTypedText: false });
     const widget = buildWidget(screen0);
     const props = a.inputs.properties ?? {}; const required = a.inputs.required ?? [];
+    // The live game accepts one calling speed (12 seconds) while the system calls the numbers; a list of 6, 9, 12, 15 would contradict the question (audit M5c).
+    const inputs = clone(a.inputs); if (inputs.properties?.calling_speed_seconds) { delete inputs.properties.calling_speed_seconds.enum; }
     const exBody = a.kind === "read" && c.how.method === "GET" ? null : placeholder(clone(a.example ?? {}));
     const query = c.how.method === "GET" && Object.keys(a.example ?? {}).length ? "?" + Object.entries(placeholder(a.example)).map(([k, v]) => `${k}=${encodeURIComponent(String(v)).replace(/%3C/g, "<").replace(/%3E/g, ">").replace(/%20/g, "+")}`).join("&") : "";
     const examplePath = c.how.endpoint + query;
@@ -45,12 +52,20 @@ export function convert(bundle, { code = "tambola" } = {}) {
     for (const q of c.how.ask_first) add(`Ask the organizer: ${q.question}`);
     if (a.idempotency === "required") add("Make up a new unique text of 8 to 64 characters for the Idempotency-Key header. Use the same text if you must retry this same step.");
     add(`Call the step. ${c.how.method === "GET" ? "Put the inputs in the address." : "Send the inputs as a JSON body."}`, { example_call: { method: c.how.method, path: examplePath.startsWith(c.how.endpoint) ? c.how.endpoint + (query ? query : "") : examplePath, headers: c.how.headers, body: exBody } });
+    // The first answer of a step that needs a person is NOT the success answer: say so in the how-steps (audit M5b).
+    const confirmText = "ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.";
+    const confirmAnswer = { ok: false, error: { code: "confirmation_required", status: 409, details: { confirm_phrase: "<the sentence the person must type>", token: "<token>" } } };
+    if (ha) {
+      add(`${ha.when_paid && a.confirm ? "If the game was paid, the" : "The"} first answer is approval_required (HTTP 409): nothing was done. The step moves money or credit, so only a person can approve it. Tell the organizer in plain words what you asked for, give them details.approval_url, and ask them to open it and press Approve with their own organizer key. Never ask for the key. Later read details.status_path or call game_status to see the outcome.`, { example_answer: { ok: false, error: { code: "approval_required", status: 409, details: { approval_url: "<page address for the person>", status_path: "<path to read the outcome>" } }, shape_only: true } });
+      if (ha.when_paid && a.confirm) add(`If the game was not paid, the first answer is confirmation_required (HTTP 409): nothing was done. Then ${confirmText}`, { example_answer: { ...confirmAnswer, shape_only: true } });
+    } else if (a.confirm) add(`The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ${confirmText}`, { example_answer: { ...confirmAnswer, shape_only: true } });
     if (c.how.person_step) add(c.how.person_step);
-    add("Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.", { example_answer: { ok: true, action: a.id, state, result: sampleResult, say_to_organizer: g.states[state], screen_text: screen0.text } });
+    add("Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.", { example_answer: { ok: true, action: a.id, state, result: sampleResult, say_to_organizer: g.states[state], screen_text: screen0.text, shape_only: true } });
 
     const when_not = [];
     const others = Object.keys(g.states).filter((s) => !c.when.states.includes(s));
-    if (c.when.states.length && others.length) when_not.push(`Do not use it while the game is: ${others.join(", ").replace(/_/g, " ")}.`);
+    if (WHEN_NOT[a.id]) when_not.push(...WHEN_NOT[a.id]); // written by hand where the generated line would mislead (audit M5d)
+    else if (c.when.states.length && others.length) when_not.push(`Do not use it while the game is: ${others.join(", ").replace(/_/g, " ")}.`);
     if (!a.roles.includes("host")) when_not.push("Do not use it with a Host key.");
     if (!a.ai_key && !ha) when_not.push("Do not use it with the AI work key (cta_): the game keeps this step for the organizer's own key.");
     if (a.kind === "write") when_not.push("Do not use it unless the organizer asked for this change.");
@@ -87,7 +102,7 @@ export function convert(bundle, { code = "tambola" } = {}) {
         ].map((k) => (ha && k.may === "do" ? { ...k, may: "ask_only" } : k)),
         product_screen: null,
       },
-      inputs: clone(a.inputs),
+      inputs,
       card: {
         what: c.what, why: c.why, when: c.when.note, when_not,
         how, can: c.can, must_never: c.cannot, say,
@@ -113,7 +128,7 @@ export function convert(bundle, { code = "tambola" } = {}) {
     api: { where: "The Corporate Games AI gateway, a separate small web service in front of the Corporate Tambola game. It is built and tested but not deployed yet, so it has no public address.", origin: null, base_path: apiBase, deployed: false, openapi_path: "/openapi.json", docs_path: "/ai" },
     keys,
     limits: { per_key_per_minute: limits.per_key_minute.max, writes_per_key_per_minute: limits.write_minute.max, per_address_per_minute: limits.per_ip_minute.max, max_body_bytes: limits.max_body_bytes },
-    off_switch: { how: "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. It also reads the Hub's status file: a product the Hub marks Off refuses everything.", gateway_setting: "GATEWAY_MODE", status_path: `${reg.api_base}/status` },
+    off_switch: { how: "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. The Hub's status file is meant to be read by this gateway too, but that is not connected yet. Switching the product off in the Hub does not stop the gateway today: the gateway's own switch is the only one that works.", gateway_setting: "GATEWAY_MODE", status_path: `${reg.api_base}/status` },
     do_not: g.do_not.filter((t) => typeof t === "string" && t.length >= 8),
     actions,
   };
@@ -125,6 +140,9 @@ async function main() {
   if (!dir) { console.error("The gateway folder was not found. Give --gateway <folder> or set GATEWAY_DIR (it must hold generated/bundle.generated.mjs and games/tambola/cards.mjs)."); process.exit(2); }
   const bundle = (await import(pathToFileURL(resolve(dir, "generated/bundle.generated.mjs")).href)).default;
   const m = convert(bundle);
+  const git = (...a) => { try { return execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim(); } catch { return null; } }; // read only
+  const commit = git("rev-parse", "HEAD");
+  if (commit) m.source = { repo: "games-ai-gateway", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12) };
   const out = resolve(ROOT, arg("--out") ?? "manifests/tambola.json");
   writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
   console.log(`Wrote ${out}: ${m.actions.length} functions, read from ${dir}`);

@@ -8,14 +8,15 @@ import { buildScreen, SCREEN_MAX_CHARS, MAX_CHOICES } from "../src/screen.mjs";
 import { tambola } from "./helpers.mjs";
 
 const dir = findGateway(null);
-const skip = dir ? false : "the gateway folder is not on this computer";
+const skip = dir ? false : "SKIPPED, NOT PROVEN: the gateway folder is not on this computer, so the manifest was not compared with the gateway";
 
 test("the committed manifest equals a fresh conversion of the gateway's own actions", { skip }, async () => {
   const bundle = (await import(pathToFileURL(resolve(dir, "generated/bundle.generated.mjs")).href)).default;
   const m = convert(bundle);
   assert.deepEqual(validateManifest(m).problems, []);
   assert.equal(m.actions.length, bundle.registry.games.tambola.actions.length);
-  assert.deepEqual(JSON.parse(JSON.stringify(m)), tambola(), "run: npm run convert:tambola");
+  const { source, ...saved } = tambola(); void source; // the source line names the gateway commit, which moves on its own
+  assert.deepEqual(JSON.parse(JSON.stringify(m)), saved, "run: npm run convert:tambola");
 });
 
 test("every gateway action id is in the manifest, with the gateway's own read/write kind and approval", { skip }, async () => {

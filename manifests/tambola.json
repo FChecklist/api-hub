@@ -42,7 +42,7 @@
     "max_body_bytes": 16384
   },
   "off_switch": {
-    "how": "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. It also reads the Hub's status file: a product the Hub marks Off refuses everything.",
+    "how": "The gateway has its own switch (GATEWAY_MODE: on, read_only or off; single steps and keys can be switched off too) and a public status page. The Hub's status file is meant to be read by this gateway too, but that is not connected yet. Switching the product off in the Hub does not stop the gateway today: the gateway's own switch is the only one that works.",
     "gateway_setting": "GATEWAY_MODE",
     "status_path": "/api/ai/v1/status"
   },
@@ -131,7 +131,8 @@
                 "limited": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -181,7 +182,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -205,12 +206,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -256,12 +257,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -346,7 +347,8 @@
                 "retentionDays": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -396,7 +398,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -420,12 +422,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -471,12 +473,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -562,7 +564,8 @@
                 "cohosts": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -613,7 +616,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -637,12 +640,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -688,12 +691,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -794,7 +797,8 @@
                 "error": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -849,7 +853,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -873,12 +877,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -924,12 +928,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -994,12 +998,6 @@
           },
           "calling_speed_seconds": {
             "type": "integer",
-            "enum": [
-              6,
-              9,
-              12,
-              15
-            ],
             "default": 12,
             "ask": "How fast should numbers be called? The live site gives every new game that the system calls one speed, a new number every 12 seconds (other speeds are refused there), so 12 is the answer unless the organizer wants a game where a Host calls the numbers."
           },
@@ -1036,7 +1034,8 @@
         "why": "So the organizer has a free draft to look at and change before anything is paid or published.",
         "when": "When there is no game yet, or after a game was cancelled or did not start. The start time must be allowed (see plan_start_time).",
         "when_not": [
-          "Do not use it while the game is: draft, awaiting payment, scheduled, running, ended.",
+          "Do not use it when the organizer only wants to change or look at a game they already have: use change_settings or game_status for that.",
+          "Do not use it when the organizer already has 10 drafts: tell them to finish or cancel one first.",
           "Do not use it with a Host key.",
           "Do not use it unless the organizer asked for this change."
         ],
@@ -1092,7 +1091,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -1161,7 +1161,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -1170,12 +1170,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -1222,12 +1222,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -1339,7 +1339,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -1397,7 +1398,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -1421,12 +1422,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -1472,12 +1473,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -1547,12 +1548,6 @@
           },
           "calling_speed_seconds": {
             "type": "integer",
-            "enum": [
-              6,
-              9,
-              12,
-              15
-            ],
             "default": 12,
             "ask": "How fast should numbers be called? The live site gives every new game that the system calls one speed, a new number every 12 seconds (other speeds are refused there), so 12 is the answer unless the organizer wants a game where a Host calls the numbers."
           },
@@ -1701,7 +1696,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -1770,7 +1766,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -1779,12 +1775,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -1831,12 +1827,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -1990,7 +1986,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -2053,7 +2050,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -2062,12 +2059,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -2114,12 +2111,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -2226,10 +2223,26 @@
           },
           {
             "n": 4,
-            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+            "step": "The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "confirmation_required",
+                "status": 409,
+                "details": {
+                  "confirm_phrase": "<the sentence the person must type>",
+                  "token": "<token>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 5,
+            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+          },
+          {
+            "n": 6,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -2242,7 +2255,8 @@
                 "pack_people": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -2324,7 +2338,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -2333,12 +2347,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -2385,12 +2399,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -2510,7 +2524,8 @@
                 "delivery": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -2572,7 +2587,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -2581,12 +2596,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -2633,12 +2648,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -2754,7 +2769,8 @@
                 "price_inr": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -2812,7 +2828,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -2821,12 +2837,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -2873,12 +2889,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -2990,7 +3006,8 @@
                 "credit": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -3054,7 +3071,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -3063,12 +3080,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -3115,12 +3132,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -3226,10 +3243,42 @@
           },
           {
             "n": 4,
-            "step": "A person must approve on a page with their own organizer key. The AI asks, gives the person the page address and waits. The AI can never approve."
+            "step": "If the game was paid, the first answer is approval_required (HTTP 409): nothing was done. The step moves money or credit, so only a person can approve it. Tell the organizer in plain words what you asked for, give them details.approval_url, and ask them to open it and press Approve with their own organizer key. Never ask for the key. Later read details.status_path or call game_status to see the outcome.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "approval_required",
+                "status": 409,
+                "details": {
+                  "approval_url": "<page address for the person>",
+                  "status_path": "<path to read the outcome>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 5,
+            "step": "If the game was not paid, the first answer is confirmation_required (HTTP 409): nothing was done. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "confirmation_required",
+                "status": 409,
+                "details": {
+                  "confirm_phrase": "<the sentence the person must type>",
+                  "token": "<token>"
+                }
+              },
+              "shape_only": true
+            }
+          },
+          {
+            "n": 6,
+            "step": "A person must approve on a page with their own organizer key. The AI asks, gives the person the page address and waits. The AI can never approve."
+          },
+          {
+            "n": 7,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -3241,7 +3290,8 @@
                 "already": "<value>"
               },
               "say_to_organizer": "The organizer cancelled the game.",
-              "screen_text": "Corporate Tambola\nNow: CANCELLED - The organizer cancelled the game.\n\nThe organizer cancelled the game.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Read the whole game\n3. List the games\n4. What would cancelling do?\n5. Move a cancelled paid game to a new date (reopen) (a person approves this on a page: you only ask)\n6. Make a new draft like this game (run it again)\n0. Stop here\n(1 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: CANCELLED - The organizer cancelled the game.\n\nThe organizer cancelled the game.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Read the whole game\n3. List the games\n4. What would cancelling do? (the organizer does this)\n5. Move a cancelled paid game to a new date (reopen) (a person approves this on a page: you only ask)\n6. Make a new draft like this game (run it again) (the organizer does this)\n0. Stop here\n(1 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -3324,7 +3374,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: CANCELLED - The organizer cancelled the game.\n\nThe organizer cancelled the game.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Read the whole game\n3. List the games\n4. What would cancelling do?\n5. Move a cancelled paid game to a new date (reopen) (a person approves this on a page: you only ask)\n6. Make a new draft like this game (run it again)\n0. Stop here\n(1 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: CANCELLED - The organizer cancelled the game.\n\nThe organizer cancelled the game.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Read the whole game\n3. List the games\n4. What would cancelling do? (the organizer does this)\n5. Move a cancelled paid game to a new date (reopen) (a person approves this on a page: you only ask)\n6. Make a new draft like this game (run it again) (the organizer does this)\n0. Stop here\n(1 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -3343,7 +3393,7 @@
           },
           {
             "n": 4,
-            "label": "What would cancelling do?",
+            "label": "What would cancelling do? (the organizer does this)",
             "action": "cancel_game_preview"
           },
           {
@@ -3353,7 +3403,7 @@
           },
           {
             "n": 6,
-            "label": "Make a new draft like this game (run it again)",
+            "label": "Make a new draft like this game (run it again) (the organizer does this)",
             "action": "clone_game"
           },
           {
@@ -3395,7 +3445,7 @@
             },
             {
               "n": 4,
-              "label": "What would cancelling do?",
+              "label": "What would cancelling do? (the organizer does this)",
               "action": "cancel_game_preview"
             },
             {
@@ -3405,7 +3455,7 @@
             },
             {
               "n": 6,
-              "label": "Make a new draft like this game (run it again)",
+              "label": "Make a new draft like this game (run it again) (the organizer does this)",
               "action": "clone_game"
             },
             {
@@ -3512,7 +3562,8 @@
                 "limit": "<value>"
               },
               "say_to_organizer": "Paid. It will start by itself at the start time.",
-              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -3742,7 +3793,8 @@
                 "results": "<value>"
               },
               "say_to_organizer": "The game has started and is being played.",
-              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -3972,7 +4024,8 @@
                 "prizes": "<value>"
               },
               "say_to_organizer": "The game has started and is being played.",
-              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -4280,7 +4333,8 @@
                 "givenMs": "<value>"
               },
               "say_to_organizer": "The game has started and is being played.",
-              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -4538,7 +4592,8 @@
                 "cleared": "<value>"
               },
               "say_to_organizer": "Paid. It will start by itself at the start time.",
-              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -4804,7 +4859,8 @@
                 "handover_url": "<value>"
               },
               "say_to_organizer": "Paid. It will start by itself at the start time.",
-              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -5034,7 +5090,8 @@
                 "requests": "<value>"
               },
               "say_to_organizer": "The game has started and is being played.",
-              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: RUNNING - The game has started and is being played.\n\nThe game has started and is being played.\n\nWhat would you like to do?\n1. Read the whole game\n2. Hand a live step to the person (the AI presses nothing)\n3. Send a message to every guest's phone\n4. Winners so far (ticket level)\n5. Prizes won and whether they were handed over\n6. Tick a prize as handed over\n0. Stop here\n(4 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -5269,7 +5326,8 @@
                 "fullDeleteAtMs": "<value>"
               },
               "say_to_organizer": "Paid. It will start by itself at the start time.",
-              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -5500,7 +5558,8 @@
                 "sent": "<value>"
               },
               "say_to_organizer": "The game is over. Guest data is erased within 24 hours of the end.",
-              "screen_text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again) (the organizer does this)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -5557,7 +5616,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again) (the organizer does this)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -5586,7 +5645,7 @@
           },
           {
             "n": 6,
-            "label": "Make a new draft like this game (run it again)",
+            "label": "Make a new draft like this game (run it again) (the organizer does this)",
             "action": "clone_game"
           },
           {
@@ -5638,7 +5697,7 @@
             },
             {
               "n": 6,
-              "label": "Make a new draft like this game (run it again)",
+              "label": "Make a new draft like this game (run it again) (the organizer does this)",
               "action": "clone_game"
             },
             {
@@ -5730,10 +5789,26 @@
           },
           {
             "n": 4,
-            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+            "step": "The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "confirmation_required",
+                "status": 409,
+                "details": {
+                  "confirm_phrase": "<the sentence the person must type>",
+                  "token": "<token>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 5,
+            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+          },
+          {
+            "n": 6,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -5744,7 +5819,8 @@
                 "erased": "<value>"
               },
               "say_to_organizer": "The game is over. Guest data is erased within 24 hours of the end.",
-              "screen_text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again) (the organizer does this)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -5824,7 +5900,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: ENDED - The game is over. Guest data is erased within 24 hours of the end.\n\nThe game is over. Guest data is erased within 24 hours of the end.\n\nWhat would you like to do?\n1. Read the whole game\n2. Winners so far (ticket level)\n3. Prizes won and whether they were handed over\n4. Tick a prize as handed over\n5. When the game ends and the data is erased\n6. Make a new draft like this game (run it again) (the organizer does this)\n0. Stop here\n(2 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -5853,7 +5929,7 @@
           },
           {
             "n": 6,
-            "label": "Make a new draft like this game (run it again)",
+            "label": "Make a new draft like this game (run it again) (the organizer does this)",
             "action": "clone_game"
           },
           {
@@ -5905,7 +5981,7 @@
             },
             {
               "n": 6,
-              "label": "Make a new draft like this game (run it again)",
+              "label": "Make a new draft like this game (run it again) (the organizer does this)",
               "action": "clone_game"
             },
             {
@@ -6012,7 +6088,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -6080,7 +6157,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -6089,12 +6166,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -6141,12 +6218,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -6256,10 +6333,26 @@
           },
           {
             "n": 5,
-            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+            "step": "The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "confirmation_required",
+                "status": 409,
+                "details": {
+                  "confirm_phrase": "<the sentence the person must type>",
+                  "token": "<token>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 6,
+            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+          },
+          {
+            "n": 7,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -6270,7 +6363,8 @@
                 "revoked": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -6342,7 +6436,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -6366,12 +6460,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -6417,12 +6511,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -6693,10 +6787,26 @@
           },
           {
             "n": 3,
-            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows (only in some cases; the answer says). Never type it for them."
+            "step": "The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "confirmation_required",
+                "status": 409,
+                "details": {
+                  "confirm_phrase": "<the sentence the person must type>",
+                  "token": "<token>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 4,
+            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows (only in some cases; the answer says). Never type it for them."
+          },
+          {
+            "n": 5,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -6711,7 +6821,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "A free draft exists. It is not visible to guests and nothing is paid.",
-              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -6787,7 +6898,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: DRAFT - A free draft exists. It is not visible to guests and nothing is paid.\n\nA free draft exists. It is not visible to guests and nothing is paid.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Create the payment link (the organizer does this) (you will be asked to type a sentence)\n3. Prepare a message that shares the payment link (the organizer does this)\n4. Read the whole game\n5. Allow guests to invite others\n6. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n0. Stop here\n(5 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -6796,12 +6907,12 @@
           },
           {
             "n": 2,
-            "label": "Create the payment link (you will be asked to type a sentence)",
+            "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
             "action": "create_payment_link"
           },
           {
             "n": 3,
-            "label": "Prepare a message that shares the payment link",
+            "label": "Prepare a message that shares the payment link (the organizer does this)",
             "action": "share_payment_link"
           },
           {
@@ -6848,12 +6959,12 @@
             },
             {
               "n": 2,
-              "label": "Create the payment link (you will be asked to type a sentence)",
+              "label": "Create the payment link (the organizer does this) (you will be asked to type a sentence)",
               "action": "create_payment_link"
             },
             {
               "n": 3,
-              "label": "Prepare a message that shares the payment link",
+              "label": "Prepare a message that shares the payment link (the organizer does this)",
               "action": "share_payment_link"
             },
             {
@@ -6970,10 +7081,26 @@
           },
           {
             "n": 5,
-            "step": "A person must approve on a page with their own organizer key. The AI asks, gives the person the page address and waits. The AI can never approve."
+            "step": "The first answer is approval_required (HTTP 409): nothing was done. The step moves money or credit, so only a person can approve it. Tell the organizer in plain words what you asked for, give them details.approval_url, and ask them to open it and press Approve with their own organizer key. Never ask for the key. Later read details.status_path or call game_status to see the outcome.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "approval_required",
+                "status": 409,
+                "details": {
+                  "approval_url": "<page address for the person>",
+                  "status_path": "<path to read the outcome>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 6,
+            "step": "A person must approve on a page with their own organizer key. The AI asks, gives the person the page address and waits. The AI can never approve."
+          },
+          {
+            "n": 7,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -6988,7 +7115,8 @@
                 "callSeconds": "<value>"
               },
               "say_to_organizer": "Paid. It will start by itself at the start time.",
-              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: SCHEDULED - Paid. It will start by itself at the start time.\n\nPaid. It will start by itself at the start time.\n\nWhat would you like to do?\n1. Change the game settings and prizes\n2. Read the whole game\n3. Allow guests to invite others\n4. Set who can join, brand moments, brand strip, host-calling and Co-host limit (you will be asked to type a sentence)\n5. Has the game been paid?\n6. Hand a live step to the person (the AI presses nothing)\n0. Stop here\n(6 more steps exist; ask for them by name.)\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -7251,7 +7379,8 @@
                 "note": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -7309,7 +7438,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -7333,12 +7462,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -7384,12 +7513,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -7474,7 +7603,8 @@
                 "keys": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -7529,7 +7659,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -7553,12 +7683,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -7604,12 +7734,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -7691,10 +7821,26 @@
           },
           {
             "n": 4,
-            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+            "step": "The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.",
+            "example_answer": {
+              "ok": false,
+              "error": {
+                "code": "confirmation_required",
+                "status": 409,
+                "details": {
+                  "confirm_phrase": "<the sentence the person must type>",
+                  "token": "<token>"
+                }
+              },
+              "shape_only": true
+            }
           },
           {
             "n": 5,
+            "step": "Ask the organizer in plain words. If they agree, ask them to type the sentence the answer shows. Never type it for them."
+          },
+          {
+            "n": 6,
             "step": "Read the answer. Say it in plain words, then show screen.text exactly as written and offer only its numbered choices.",
             "example_answer": {
               "ok": true,
@@ -7706,7 +7852,8 @@
                 "expiresMs": "<value>"
               },
               "say_to_organizer": "No game chosen yet.",
-              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button."
+              "screen_text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+              "shape_only": true
             }
           }
         ],
@@ -7776,7 +7923,7 @@
         ]
       },
       "screen": {
-        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
+        "text": "Corporate Tambola\nNow: no game yet\n\nNo game chosen yet.\n\nWhat would you like to do?\n1. Create a game (free draft)\n2. Turn a date and time into a game start\n3. List the games\n4. How many Hosts are set up\n5. List the organizer's sign-in keys (ids and dates only) (the organizer does this)\n6. Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)\n0. Stop here\nReply with one number.\nThe AI never pays and never presses a live game button.",
         "choices": [
           {
             "n": 1,
@@ -7800,12 +7947,12 @@
           },
           {
             "n": 5,
-            "label": "List the organizer's sign-in keys (ids and dates only)",
+            "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
             "action": "list_signin_keys"
           },
           {
             "n": 6,
-            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+            "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
             "action": "request_fresh_ai_key"
           },
           {
@@ -7851,12 +7998,12 @@
             },
             {
               "n": 5,
-              "label": "List the organizer's sign-in keys (ids and dates only)",
+              "label": "List the organizer's sign-in keys (ids and dates only) (the organizer does this)",
               "action": "list_signin_keys"
             },
             {
               "n": 6,
-              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (you will be asked to type a sentence)",
+              "label": "Ask the game to e-mail the organizer a fresh 24-hour AI key (the organizer does this) (you will be asked to type a sentence)",
               "action": "request_fresh_ai_key"
             },
             {
@@ -7869,5 +8016,10 @@
         }
       }
     }
-  ]
+  ],
+  "source": {
+    "repo": "games-ai-gateway",
+    "branch": "claude/amazing-elgamal-172543",
+    "commit": "039a30a30001"
+  }
 }

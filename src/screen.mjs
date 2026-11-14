@@ -1,5 +1,5 @@
 // THE CHAT SCREEN: the same builders as the Corporate Games gateway (games-ai-gateway src/screen.mjs, branch claude/amazing-elgamal-172543, commit 0259298),
-// copied here without the signed-page parts (the Hub is static: it keeps no secret). Keep the two in step: test/screen.test.mjs checks the rules that matter.
+// copied here without the signed-page parts (the Hub is static: it keeps no secret). Keep the two in step: test/convert.test.mjs checks the rules that matter.
 // A screen has four forms that say the same thing: text with numbered choices, a picture (SVG), a phone page, and a widget (card with buttons).
 export const SCREEN_MAX_CHARS = 1000;
 export const MAX_CHOICES = 6;

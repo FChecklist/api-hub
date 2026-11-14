@@ -8,6 +8,11 @@
   "required": ["schema_version", "code", "name", "status", "summary", "api", "keys", "limits", "off_switch", "actions"],
   "properties": {
     "schema_version": { "const": 1 },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["repo", "commit"],
+      "description": "Where a generated manifest came from: the product's repository folder name, its branch and the commit that was read. Written by the converter.",
+      "properties": { "repo": { "type": "string", "minLength": 2 }, "branch": { "type": ["string", "null"] }, "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" } }
+    },
     "code": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$", "description": "The product's code from the registry. Used in addresses and tool names." },
     "name": { "type": "string", "minLength": 3, "maxLength": 60 },
     "status": { "enum": ["Live", "Testing", "Off"], "description": "Live: AIs may use it. Testing: shown, marked Testing. Off: the card shows Off and every action refuses." },
