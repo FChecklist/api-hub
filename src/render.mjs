@@ -16,7 +16,7 @@ export const toolName = (m, a) => `${m.code}_${a.id}`;
 export const MONEY_SENTENCE = "Moves money or credit: you only ask; a person approves on a page. Never do it alone.";
 const moneyFirst = (a, text) => (a.money === "none" ? text : `${MONEY_SENTENCE} ${text}`);
 
-export function hubPage(items, status, { title = "API Hub" } = {}) {
+export function hubPage(items, status, { title = "API Hub", planned = [] } = {}) {
   const hubNote = status.hub.mode === "on" ? "" : `<div class="card off"><strong>${esc(status.hub.message)}</strong></div>`;
   const cards = items.map(({ m, st }) => {
     const c = counts(m);
@@ -32,6 +32,7 @@ ${st.status === "Off" ? `<p><strong>Off.</strong> ${esc(st.reason ?? "")} An AI 
 ${hubNote}
 <h2>Products</h2>
 ${cards}
+${plannedCards(planned)}
 <h2 id="connect">Connect your AI</h2>
 <div class="card"><ol>
 <li>Pick the product above and open its page. Read what its AI may and may not do.</li>
@@ -81,7 +82,7 @@ ${m.actions.map((a) => actionHtml(m, a, off || st.disabled_actions.includes(a.id
   return page(`${m.name} - API Hub`, body);
 }
 
-export function llmsTxt(items, status) {
+export function llmsTxt(items, status, planned = []) {
   const out = ["# API Hub", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "How to send a key: only in the header Authorization: Bearer <key>. Never put a key in an address or a message. A product marked 'link' uses no key: the link the person pasted is the credential, and it goes in the address exactly as pasted, never anywhere else.", "", `Hub status: ${status.hub.message}`, ""];
   for (const { m, st } of items) {
     out.push(`## ${m.name} [${st.status}]`, m.summary, "");
@@ -94,6 +95,7 @@ export function llmsTxt(items, status) {
     if (st.disabled_actions.length) out.push(`Switched off in the Hub (do not try): ${st.disabled_actions.join(", ")}`);
     out.push("");
   }
+  if (planned.length) { out.push("## Planned: no API yet (nothing to call)", ""); for (const e of planned) out.push(`- ${e.name} [${e.status}]: ${e.summary} Page: planned/${e.code}.html. Do not try to call it.`); out.push(""); }
   out.push("Files: openapi.json, mcp-tools.json, status.json");
   return out.join("\n") + "\n";
 }
@@ -157,3 +159,22 @@ export function mcpTools(items, status) {
 }
 
 export const exampleSvg = (a) => screenSvg(a.screen.text);
+
+// ---- planned entries: a product with no API yet (src/planned.mjs). Plain static text, no functions.
+export function plannedCards(planned) {
+  if (!planned?.length) return "";
+  return "<h2>Planned: no API yet</h2>" + planned.map((e) => `<section class="card testing" id="${esc(e.code)}"><h2 style="margin-top:0">${esc(e.name)} ${badge(e.status)}</h2>
+<p>${esc(e.summary)}</p><p><strong>Nothing can be called yet.</strong> This product has no functions here.</p>
+<p><a href="planned/${esc(e.code)}.html">What exists and what has to happen first</a></p></section>`).join("");
+}
+export function plannedPage(e) {
+  const body = `<p><a href="../index.html">&larr; All products</a></p>
+<h1>${esc(e.name)} ${badge(e.status)}</h1><p>${esc(e.summary)}</p>
+<div class="card off"><strong>There is no API for an AI yet. Nothing can be called, and this page lists no functions on purpose.</strong></div>
+<h2>What exists today</h2><p>${esc(e.what_exists)}</p>
+<h2>Why an AI has nothing to call</h2><p>${esc(e.no_api_because)}</p>
+<h2>What has to be true before it gets functions</h2>${ol(e.before_it_can_have_functions)}
+${(e.facts ?? []).length ? "<h2>What the Hub checked in the product's own code</h2>" + li(e.facts.map((f) => f.line + " (" + f.limits + ")")) : ""}
+<p class="muted">Checked on ${esc(e.checked.on)} in ${esc(e.checked.repo)} at commit ${esc(e.checked.commit)}: ${esc(e.checked.what)}</p>`;
+  return page(e.name, body);
+}

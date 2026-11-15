@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "code": "voterlist",
+  "name": "Voter List (Townhall Records)",
+  "status": "Planned",
+  "summary": "NO API YET. Voter List builds, checks, publishes and freezes a society's voter list through its own web pages. It has no key, no address and no function for an AI to use.",
+  "what_exists": "Voter List is a single-page product for housing and resident societies (AOA, HOA, RWA). Voters open a link, sign in with their e-mail ID and a 6-digit code, and enrol; the Organizer and Hosts check each record, publish a draft list and freeze the final list, which is signed and has a public proof page. Only a preview copy is deployed; nothing is live. Townhall Records is the brand it belongs to: no other Townhall product folder was found on this computer.",
+  "no_api_because": "The only HTTP routes the product has are the ones its own pages call, and they answer a person who signed in with an e-mailed 6-digit code (a session cookie, no passwords, no API keys). It has no API key, no key scopes, no OpenAPI document and no AI role. The people involved are voters and an Organizer deciding who may vote, so an AI acting alone on those pages is not something the product was built for.",
+  "before_it_can_have_functions": [
+    "The owner decides that an AI should work with Voter List at all, and which jobs (for example reading the checks of a list, or helping a voter fill in a form) are in scope.",
+    "The product gets its own AI key kind with a fixed, safer list of rights, made by the Organizer, that can never approve a record, change who may vote, publish, freeze or erase.",
+    "Each function is written through the checklist in docs/HUB-DESIGN.md (instruction card, screen, limits, tests, off-switch, secret guard) and the entry here is deleted when the real manifest takes its place."
+  ],
+  "nothing_to_call": true,
+  "checked": {
+    "repo": "voter-list",
+    "commit": "76976b5d889e",
+    "on": "2026-11-15",
+    "what": "Read its README and handler (src/handler.ts) and searched its source for an API key, bearer-token, OpenAPI or MCP route. Found none. The Hub did not call the preview."
+  },
+  "facts": [
+    {
+      "id": "voter_sign_in_is_an_emailed_code",
+      "line": "Voters sign in on the product's own pages with their e-mail ID and a 6-digit code, with no passwords.",
+      "limits": "Read from the product's README at the commit named. The Hub did not use the preview.",
+      "evidence": [{ "repo": "voter-list", "file": "README.md", "commit": "76976b5d889e", "marker": "sign in with their e-mail ID and a 6-digit code (no passwords)" }]
+    },
+    {
+      "id": "voter_list_only_preview_is_deployed",
+      "line": "Only a preview copy of Voter List is deployed; nothing is live.",
+      "limits": "The product's own README says so at the commit named. The Hub did not check the preview or any live address.",
+      "evidence": [{ "repo": "voter-list", "file": "README.md", "commit": "76976b5d889e", "marker": "Only a preview copy is deployed" }]
+    },
+    {
+      "id": "voter_list_routes_are_its_own_pages",
+      "line": "The product's routes are those its own pages call: a sign-in start route and a route that says who is signed in, among others.",
+      "limits": "The two routes are named in the product's handler at the commit named. This does not list every route, and the Hub did not call any.",
+      "evidence": [{ "repo": "voter-list", "file": "src/handler.ts", "commit": "76976b5d889e", "marker": "route(\"POST\", \"/api/auth/start\"" }, { "repo": "voter-list", "file": "src/handler.ts", "commit": "76976b5d889e", "marker": "route(\"GET\", \"/api/me\"" }]
+    }
+  ]
+}

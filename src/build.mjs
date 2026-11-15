@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 import { validateAll, ROOT } from "./validate.mjs";
 import { findSecrets } from "./secrets.mjs";
 import { computeStatus } from "./status.mjs";
-import { hubPage, productPage, llmsTxt, openapi, mcpTools, exampleSvg } from "./render.mjs";
+import { hubPage, productPage, llmsTxt, openapi, mcpTools, exampleSvg, plannedPage } from "./render.mjs";
+import { validatePlannedAll, plannedStatus } from "./planned.mjs";
 
 export class BuildError extends Error { constructor(problems) { super(`The Hub was not built: ${problems.length} problem(s)\n` + problems.map((p) => `  - ${p.file}: ${p.where}: ${p.problem}`).join("\n")); this.problems = problems; } }
 
@@ -20,28 +21,33 @@ export function scanDir(dir, base = dir) {
   return leaks;
 }
 
-export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
+export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir = resolve(manifestsDir, "..", "planned"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
   const results = validateAll(manifestsDir);
   const problems = results.flatMap((r) => r.problems.map((p) => ({ file: r.file, ...p })));
+  const plannedResults = validatePlannedAll(plannedDir, results.map((r) => r.manifest?.code).filter(Boolean));
+  problems.push(...plannedResults.flatMap((r) => r.problems.map((p) => ({ file: "planned/" + r.file, ...p }))));
   if (problems.length) throw new BuildError(problems);
+  const planned = plannedResults.map((r) => r.entry);
   // The owner's control file must exist: a missing one is a build error (it would silently mean "on"). An unreadable one switches the Hub OFF (fail safe).
   if (!existsSync(controlsPath)) throw new BuildError([{ file: "controls/hub-controls.json", where: "(file)", problem: "is missing. Copy it back from git: the off-switch cannot be built without it" }]);
   let controls; try { controls = JSON.parse(readFileSync(controlsPath, "utf8")); } catch { controls = { hub_mode: "unreadable" }; }
   const manifests = results.map((r) => r.manifest);
   const status = computeStatus(manifests, controls);
+  if (planned.length) status.planned = plannedStatus(planned);
   const items = manifests.map((m) => ({ m, st: status.products[m.code] }));
 
   // Write into a temporary folder, check it, and only then swap it in: a failed or crashed build never leaves a half-written site (and never touches the old one).
   const tmpDir = outDir + ".tmp";
   rmSync(tmpDir, { recursive: true, force: true });
   const w = (rel, text) => { const f = resolve(tmpDir, rel); mkdirSync(resolve(f, ".."), { recursive: true }); writeFileSync(f, typeof text === "string" ? text : JSON.stringify(text, null, 2) + "\n"); };
-  w("index.html", hubPage(items, status));
+  w("index.html", hubPage(items, status, { planned }));
+  for (const e of planned) { w(`planned/${e.code}.html`, plannedPage(e)); w(`planned/${e.code}.json`, e); }
   for (const { m, st } of items) {
     w(`products/${m.code}.html`, productPage(m, st));
     w(`manifests/${m.code}.json`, m);
     for (const a of m.actions) w(`screens/${m.code}/${a.id}.svg`, exampleSvg(a));
   }
-  w("llms.txt", llmsTxt(items, status));
+  w("llms.txt", llmsTxt(items, status, planned));
   w("openapi.json", openapi(items, status));
   w("mcp-tools.json", mcpTools(items, status));
   w("status.json", status);

@@ -15,6 +15,7 @@ Each product adds **one manifest file**. The build reads all manifests and write
 | `dist/_headers` | Tells Cloudflare Pages never to cache `status.json`. |
 | `dist/screens/<code>/<function>.svg` | An example picture of each function's screen. |
 | `dist/manifests/<code>.json` | A copy of each manifest. |
+| `dist/planned/<code>.html` and `.json` | A short "no API yet" page for a product that has nothing for an AI to call (see `planned/`). |
 
 **Nothing is deployed from this folder.** There is no network call, no key, no spend and no push in it. The owner's team uploads `dist/` by hand. The copy that is live today (https://veridian-api-hub.pages.dev, status Testing) is the build of commit `241c894`; everything committed after that (the money-flag rule, the honest off-switch sentence, the fairness line, the card test, link products, the DPDP product) is **not live until it is built and uploaded again**.
 
@@ -25,6 +26,10 @@ Each product adds **one manifest file**. The build reads all manifests and write
 | Corporate Tambola (`tambola`) | 30 | Testing | Made by machine from the games gateway's own generated actions (`npm run convert:tambola`). |
 | Veridian DPDP AI link (`dpdp`) | 12 | Testing | Paths, methods, levels, verbs, shapes, limits and error meanings are made by machine from the product's own `api-definition.ts` (`npm run convert:dpdp`). **The words of the instruction cards and the screens are hand-written** (flagged in the manifest's `source.notes`). |
 | PROJEXA AI work link (`projexa`) | 16 | Testing | The 16 functions are the product's own 16 MCP tools, read with bun from its TypeScript (`npm run convert:projexa`); every path, level, money flag and parameter name is made by machine, and the split into 40 direct and 79 ask-only changes is **computed** from them. **The words of the cards and screens, and the rule's choice of areas and field names, are written by hand** and the manifest says so. The service is in the compliance-tracker repository (not the PROJEXA app repository). Testing: the Hub did not call it. |
+| Veridian AI OS, compliance (`compliance`) | 35 | Testing | Made by machine from the product's own OpenAPI and MCP tool list (`npm run convert:compliance`, needs bun). Two writes only. Cards and screens are by hand. |
+| Bingo (`bingo`), Tic Tac Toe (`tictactoe`), Snakes and Ladders (`snakesladders`), Luck by Chance (`luckbychance`) | 23, 22, 23, 22 | Testing | One family, made from each game's own function list (`npm run convert:games`, needs bun). Keys are `cba_` and `cbh_`. Differences from Tambola are in each manifest's notes. |
+| Partner Circle (`partner`) | 15 | Testing, **not deployed** | Made from the product's route table and key rules (`npm run convert:partner`). The AI never touches a payout. |
+| Voter List, Townhall Records (`voterlist`) | none | Planned | **No API yet.** A planned entry in `planned/`, not a manifest. |
 
 ## Use it
 
@@ -36,6 +41,9 @@ npm run validate         # check every manifest in manifests/
 npm run build            # write dist/ (fails, and writes nothing, if a manifest is incomplete)
 npm run convert:tambola  # re-make manifests/tambola.json from the gateway's own actions
 npm run convert:dpdp     # re-make manifests/dpdp.json from the DPDP product's API definition
+npm run convert:compliance  # re-make manifests/compliance.json from the compliance product's own OpenAPI and MCP list (needs bun)
+npm run convert:games    # re-make the four other games' manifests from each game's own function list (needs bun)
+npm run convert:partner  # re-make manifests/partner.json from Partner Circle's route table
 npm run convert:projexa  # re-make manifests/projexa.json from the PROJEXA service's own tools (needs bun to read its TypeScript)
 ```
 
@@ -100,7 +108,8 @@ PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` follows all 16 functi
 
 | Folder | Holds |
 |---|---|
-| `manifests/` | one `<code>.json` per product (Corporate Tambola, Veridian DPDP link) |
+| `manifests/` | one `<code>.json` per product (nine today) |
+| `planned/` | a short "no API yet" entry for a product with nothing to call (Voter List) |
 | `schema/` | the manifest schema |
 | `src/` | validator, status rules, page and file writers, build, command line, the PROJEXA direct-list check |
 | `tools/` | converters that make a manifest from a product's own definition; the PROJEXA registry copy and the committed list of allowed direct changes |
