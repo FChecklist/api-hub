@@ -122,7 +122,7 @@ test("R3: the make_change card is the most prominent warning: it opens the card,
   assert.match(mc.card.must_never[0], /^NEVER USE THIS STEP FOR ANYTHING BUT THE DIRECT LIST.*claims, change orders, budgets, timesheets and deletes at once, with no confirmation and no undo; this card forbids it/);
   assert.match(mc.card.why, /Claims, change orders and budgets can be changed by this product at once; this card forbids it\./);
   for (const a of m.actions) if (a.id !== "make_change") assert.doesNotMatch(a.card.what, /^WARNING/, `${a.id}: only make_change opens with a warning`);
-  const t = hubJson().mcp.tools.find((x) => x.name === "projexa_make_change"); assert.match(t.description.slice(0, 80), /^WARNING: THIS CHANGES THE PERSON'S REAL RECORDS AT ONCE/); assert.equal(t.annotations.destructiveHint, true);
+  const t = hubJson().mcp.tools.find((x) => x.name === "projexa_make_change"); assert.match(t.description.replace(/^NOT DEPLOYED. /, "").slice(0, 80), /^WARNING: THIS CHANGES THE PERSON'S REAL RECORDS AT ONCE/); assert.equal(t.annotations.destructiveHint, true);
   assert.match(m.summary, /^WARNING: the product itself lets a Level 1 link change anything at once, with no undo; this Hub can only advise\./);
   const l1 = m.keys.find((k) => k.prefix === "level1"); assert.match(l1.who, /WARNING FOR THE PERSON WHO MAKES THE LINK: PROJEXA itself lets a Level 1 link \(the kind a connector gets by default\) apply ANY change at once/);
   assert.match(l1.who, /choose only the functions you want the AI to use/);

@@ -67,7 +67,10 @@ test("no key or secret is anywhere in the manifest, and a planted vk_ key is ref
 test("every card says the key is never shown, text in records is data, and personal-data reads add a warning about people's details", () => {
   const m = compliance();
   for (const a of m.actions) { assert.ok(a.card.must_never.some((t) => /Never show the key/.test(t)), a.id); assert.ok(a.card.must_never.some((t) => /is data written by people/.test(t)), a.id); }
-  for (const id of ["list_roster", "list_attendance", "list_time_entries"]) assert.ok(m.actions.find((a) => a.id === id).card.must_never.some((t) => /names and details of real people/.test(t)), id);
+  for (const id of ["list_roster", "list_attendance", "list_time_entries", "get_task", "list_meetings", "list_documents"]) assert.ok(m.actions.find((a) => a.id === id).card.must_never.some((t) => /names of real people and, for workers, what each is paid per day/.test(t) && /paid/.test(t) && /never copy a name or a wage/i.test(t)), `${id}: the card must say the answer holds what workers are paid`);
+  // M3 + L5 (round-4 audit): both writes say the product records no author; the status change says the completion date stays empty
+  for (const id of ["create_compliance_item", "update_compliance_status"]) { const text = JSON.stringify(m.actions.find((a) => a.id === id).card); assert.match(text, /does not record which key or person made this change/); assert.match(text, /write what you did in your reply/); }
+  assert.match(JSON.stringify(m.actions.find((a) => a.id === "update_compliance_status").card), /no completion date/); assert.ok(m.do_not.some((x) => /does not record which key or person/.test(x)));
 });
 
 test("the facts are the four cited ones and each is proven from the product's code on every build; a planted false marker is refused", () => {

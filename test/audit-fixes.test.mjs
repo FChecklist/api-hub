@@ -35,10 +35,10 @@ test("M3: every money step starts with the fixed sentence in mcp-tools.json and 
   const ws = workspace({ tambola: tambola() }, ON); build(ws);
   assert.equal(MONEY_SENTENCE, "Moves money or credit: you only ask; a person approves on a page. Never do it alone.");
   const money = new Set(tambola().actions.filter((a) => a.money !== "none").map((a) => a.id)); assert.ok(money.size >= 3);
-  for (const t of json(ws, "mcp-tools.json").tools) assert.equal(t.description.startsWith(MONEY_SENTENCE), money.has(t["x-hub"].action), `mcp ${t["x-hub"].action}`);
+  for (const t of json(ws, "mcp-tools.json").tools) assert.equal(t.description.replace(/^NOT DEPLOYED. /, "").startsWith(MONEY_SENTENCE), money.has(t["x-hub"].action), `mcp ${t["x-hub"].action}`);
   for (const op of Object.values(json(ws, "openapi.json").paths).flatMap((p) => Object.values(p))) {
     const id = op.operationId.replace(/^tambola_/, "");
-    assert.equal(op.summary.startsWith(MONEY_SENTENCE), money.has(id), `openapi summary ${id}`); assert.equal(op.description.startsWith(MONEY_SENTENCE), money.has(id), `openapi description ${id}`);
+    assert.equal(op.summary.startsWith(MONEY_SENTENCE), money.has(id), `openapi summary ${id}`); assert.equal(op.description.replace(/^NOT DEPLOYED. /, "").startsWith(MONEY_SENTENCE), money.has(id), `openapi description ${id}`);
   }
 });
 

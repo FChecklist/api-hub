@@ -86,6 +86,9 @@ export function convert(x, game, { tambola = null, source = null, commit = null,
     add(`Make sure you have the organizer's AI link. It is the address the organizer pasted: ${game.site}/ai/ followed by the key, which starts ${AI} and then ${x.link.hex} characters (the letters a to f and the digits 0 to 9). If you do not have it, ask the organizer to open their own console, make an AI link there and paste it. Never ask for a password or a code, and never make up a link.`);
     for (const p of required) add(`Ask the person: ${props[p].ask}`);
     if (write && body) add(`The game expects this shape: ${plainWords(body)}. The Hub did not split it into fields: build it from what the organizer said and read the summary of the game afterwards.`);
+    const changesPrice = write && !handover && /the price follows/i.test(f.what ?? ""); // round-4 audit M2: size_speed changes the amount the organizer pays
+    if (changesPrice) add("This changes the amount the organizer will have to pay (the price follows the size). Say so before you ask for the yes, and say that they pay on their own pay page, never through you.");
+    if (id === "announce") add("Everyone in the game sees this message at once, on their phones and the big screen. It cannot be unsent: you can only put a new message over it. Say so before you ask for the yes."); // round-4 audit L3
     if (write && !handover) add("Tell the organizer, in plain words, exactly what you will do (the game and the new values). Wait for a clear yes. Nothing is saved on a guess.");
     if (handover) add("You only ASK. Nothing happens until the organizer approves in their own console with one tap. Do not do it for them, and do not open the console link yourself.");
     const exBody = write ? { body: body ? "<the JSON described above>" : "<nothing>" } : null;
@@ -128,7 +131,7 @@ export function convert(x, game, { tambola = null, source = null, commit = null,
       },
     };
     void link;
-    if (moneyWords(a).length) return { ...a, money_reviewed: MONEY_REVIEW("It does not pay or move money: payment is a step only the organizer does, on the pay page, and this function only reads, saves a setting or asks.") };
+    if (moneyWords(a).length) return { ...a, money_reviewed: MONEY_REVIEW(changesPrice ? "It saves a limit or a speed and takes no payment, but it CHANGES the amount the organizer will have to pay (the price follows the size). The card makes the AI say so before the yes. Payment is a step only the organizer does, on the pay page." : "It does not pay or move money: payment is a step only the organizer does, on the pay page, and this function only reads, saves a setting or asks.") };
     return a;
   });
 

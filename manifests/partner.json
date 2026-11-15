@@ -2305,7 +2305,7 @@
           },
           {
             "n": 5,
-            "step": "Read the person first with list_users and confirm it is the right one (name, role, status). Tell the owner that their key stops working at once and that only the owner can bring them back, in the owner console."
+            "step": "Read the person first with list_users and confirm it is the right one (name, role, status). Tell the owner that their key stops working at once and that only the owner can bring them back, in the owner console. Also tell the owner that suspending changes nothing about the money the person is owed or any payout already open: the owner decides what happens to it."
           },
           {
             "n": 6,

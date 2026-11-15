@@ -10,6 +10,9 @@ export const isDestructive = (a) => a.money === "moves_money_or_credit" || a.irr
 const counts = (m) => ({ read: m.actions.filter((a) => a.read_write === "read").length, write: m.actions.filter((a) => a.read_write === "write").length, money: m.actions.filter((a) => a.money !== "none").length });
 const li = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const ol = (xs) => `<ol>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+/** When a product's manifest says api.deployed is false, every tool and operation says so FIRST (round-4 audit F2): a client that reads only openapi.json or mcp-tools.json must not see a working-looking tool. */
+export const NOT_DEPLOYED = "NOT DEPLOYED. ";
+const deployedFirst = (m, text) => (m.api?.deployed === false ? NOT_DEPLOYED + text : text);
 export const isLink = (m) => m.api?.auth === "link_token";
 export const toolName = (m, a) => `${m.code}_${a.id}`;
 /** Said first, in every file an AI reads, for every step that involves money or credit. */
@@ -121,7 +124,7 @@ export function openapi(items, status) {
       const rest = Object.fromEntries(Object.entries(schema.properties ?? {}).filter(([n]) => !pathNames.includes(n)));
       const restSchema = { ...schema, properties: rest, ...(schema.required ? { required: schema.required.filter((n) => !pathNames.includes(n)) } : {}) };
       const op = {
-        operationId: toolName(m, a), summary: moneyFirst(a, a.title), description: moneyFirst(a, `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`), tags: [m.code],
+        operationId: toolName(m, a), summary: moneyFirst(a, a.title), description: deployedFirst(m, moneyFirst(a, `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`)), "x-hub-deployed": m.api.deployed === true, tags: [m.code],
         servers: [{ url: m.api.origin ?? "https://not-deployed.invalid" }],
         security: link ? [] : [{ bearer: [] }],
         "x-read-write": a.read_write, "x-irreversible": a.irreversible === true, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
@@ -148,10 +151,10 @@ export function mcpTools(items, status) {
       if (st.disabled_actions.includes(a.id)) continue;
       tools.push({
         name: toolName(m, a), title: a.title,
-        description: moneyFirst(a, `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`),
+        description: deployedFirst(m, moneyFirst(a, `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`)),
         inputSchema: { ...toSchema(a.inputs), additionalProperties: false },
         annotations: { readOnlyHint: a.read_write === "read", destructiveHint: isDestructive(a), idempotentHint: a.read_write === "read", openWorldHint: false },
-        "x-hub": { product: m.code, auth: isLink(m) ? "link_token" : "bearer_key", action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status },
+        "x-hub": { product: m.code, auth: isLink(m) ? "link_token" : "bearer_key", action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status, deployed: m.api.deployed === true },
       });
     }
   }
