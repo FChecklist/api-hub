@@ -11,6 +11,7 @@
 // WRITTEN BY HAND: the words of the cards and screens, which functions count as "not reversible" (erase, stop, end: treated as not reversible, the converter does not claim the game cannot undo them), the facts' markers.
 // The game folders are only READ. Nothing is deployed, nothing is called.
 import { existsSync, writeFileSync, mkdtempSync } from "node:fs";
+import { writeSnapshot } from "../src/snapshot.mjs";
 import { tmpdir } from "node:os";
 import { execFileSync, execSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
@@ -206,7 +207,7 @@ async function main() {
     const x = readGameAt(dir, rev);
     const notes = `MADE BY MACHINE (tools/games-extract.ts, run with bun): the game's own function list (apps/edge/src/ai-functions.ts). WRITTEN BY HAND: the words of the cards and screens, the choice of which steps are treated as not reversible, the facts' markers, the 60 and 20 calls a minute the Hub asks of an AI. WHICH COMMIT: The Hub read the ${g.repo} code at ${rev ? rev.slice(0, 12) : "unknown"} (${rev === head ? "the checkout's own HEAD, branch " + branch : "origin/master as last fetched on this computer, because the checkout's HEAD " + (head ? head.slice(0, 12) : "unknown") + " is older"}); the checkout's HEAD is ${onRemote ? "contained in origin/master" : "NOT contained in origin/master as last fetched on this computer (origin/master is " + (remote ? remote.slice(0, 12) : "unknown") + ")"}.${ahead ? ` origin/master has ${ahead} newer commit(s) that touch the worker code (apps/edge/src); this manifest was made from origin/master (as last fetched, no fetch was run); run the converter again after a fetch.` : ""}${dirty ? " The folder had uncommitted changes in apps/edge/src when it was read." : ""} The Hub did not call the game.`;
     const m = convert(x, g, { tambola, source: rev ? { repo: g.repo, branch: rev === head ? branch : "origin/master", commit: rev.slice(0, 12), notes } : null, commit: rev ? rev.slice(0, 12) : null });
-    writeFileSync(resolve(outDir, `${g.code}.json`), JSON.stringify(m, null, 2) + "\n");
+    writeFileSync(resolve(outDir, `${g.code}.json`), JSON.stringify(m, null, 2) + "\n"); if (resolve(outDir) === resolve(ROOT, "manifests")) writeSnapshot(m, resolve(ROOT, "snapshots"));
     console.log(`Wrote manifests/${g.code}.json: ${m.actions.length} functions (${m.actions.filter((a) => a.read_write === "read").length} read, ${m.actions.filter((a) => a.read_write === "write").length} write), ${(m.facts ?? []).length} facts.`);
   }
 }

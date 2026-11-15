@@ -8,6 +8,7 @@
 //   does NOT keep (a history of the old status on this path) and tell the AI to write the old value in its reply. No function here moves money; no key can; the product has no payment step in this surface.
 // The product folders are only READ. Nothing is deployed, nothing is called.
 import { existsSync, writeFileSync } from "node:fs";
+import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync, execSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -307,7 +308,7 @@ async function main() {
   const x = extract(dir);
   const notes = `MADE BY MACHINE (tools/compliance-extract.ts, run with bun inside the product folder): the product's own OpenAPI document (src/lib/openapi/generate.ts) and its MCP tool list and write tools (src/app/api/mcp/route.ts). Every function names an operation or tool that must still exist; an operation the Hub does not cover must be on the excluded list with a reason, or the converter refuses. WRITTEN BY HAND: the words of the cards and screens, the choice of functions, the query options of the three list routes (list_compliance_items, list_notices, list_expiring_documents: the OpenAPI does not list them; read from the route code), the facts' markers, the 60 calls a minute and 1 MB the Hub asks of an AI. WHICH COMMIT: the Hub read the folder on branch ${branch} at ${head ? head.slice(0, 12) : "unknown"}, which is ${onMain ? "on main" : "NOT on main (that branch is not merged)"}. On main (${mainRef ? mainRef.slice(0, 12) : "not found"}, as last fetched on this computer) the files the OpenAPI list, the MCP tools and the facts are made from ${differing === null ? "were not compared" : differing.length ? "differ in: " + differing.join(", ") : "are identical (the MCP route, the OpenAPI generator and its schemas, the auth guard)"}. The code of the routes themselves differs on main in these files that are not tests: ${routesDiffer.length ? routesDiffer.join(", ") : "none"}${routesDiffer.some((p) => /construction\/boq\/\[id\]\/route\.ts$/.test(p)) ? " (the one for get_boq and compare_boq is covered: what those two read may differ on main)" : ""}. The facts cite ${factsOnMain ? "the main commit " + factCommit : "the branch commit " + factCommit}. ${dirty ? "The folder had uncommitted changes in those files when it was read. " : ""}This Hub did not call the service. Run npm run convert:compliance again after the branch is merged.`;
   const m = convert(x, { source: head ? { repo: "compliance-tracker", branch, commit: factCommit, notes } : null, commit: factCommit });
-  writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify(m, null, 2) + "\n"); if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) writeSnapshot(m, resolve(ROOT, "snapshots")); // round-4 audit M1: the converter writes the snapshot the build compares with
   console.log(`Wrote ${out}: ${m.actions.length} functions (${m.actions.filter((a) => a.read_write === "read").length} read, ${m.actions.filter((a) => a.read_write === "write").length} write), ${(m.facts ?? []).length} facts.`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

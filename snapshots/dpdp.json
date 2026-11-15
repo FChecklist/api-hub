@@ -1,0 +1,173 @@
+{
+  "code": "dpdp",
+  "status": "Testing",
+  "api": {
+    "auth": "link_token",
+    "origin": "https://dpdp.veridian-aios.com",
+    "base_path": "/ai/{token}",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "level0:limited",
+    "level1:limited"
+  ],
+  "actions": [
+    {
+      "id": "get_manual",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/manual.md",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_context",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/context",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_jobs",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/jobs",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_job",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/jobs/{id}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_playbook",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/playbook",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_law",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/law/{code}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_report",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/report/{kind}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_history",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/history",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_registers",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/register",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_register",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{token}/register/{kind}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "edit_control",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{token}/actions",
+      "may": [
+        "level0:no",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "draft_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{token}/drafts",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    }
+  ]
+}

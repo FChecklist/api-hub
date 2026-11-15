@@ -1,0 +1,478 @@
+{
+  "code": "tambola",
+  "status": "Testing",
+  "api": {
+    "auth": "bearer_key",
+    "origin": null,
+    "base_path": "/api/ai/v1/tambola",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "ctk_:full",
+    "cta_:limited",
+    "cth_:role"
+  ],
+  "actions": [
+    {
+      "id": "check_key",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/check_key",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_games",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/list_games",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "team_overview",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/team_overview",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "plan_start_time",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/plan_start_time",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "create_game",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/create_game",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It makes a free draft only. 'Paid' and 'price' appear because the text says nothing is paid and the size sets the later price; the price is paid later by a person on the payment page."
+      }
+    },
+    {
+      "id": "game_status",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/game_status",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It only reads the saved game, including its price and whether it is paid. It changes nothing."
+      }
+    },
+    {
+      "id": "change_settings",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/change_settings",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It changes game settings before the game starts. The size sets the price, but nothing is charged here: payment is a separate step a person does on the payment page. The game's own AI function list (apps/edge/src/ai-functions.ts, size-speed) says that after payment the limit cannot go above the paid size; this was read in the game's code, not tested by running it."
+      }
+    },
+    {
+      "id": "set_guest_invites",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/set_guest_invites",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "create_payment_link",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/create_payment_link",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "asks_for_payment",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "share_payment_link",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/share_payment_link",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It only writes a message for the organizer to copy. It sends nothing and pays nothing."
+      }
+    },
+    {
+      "id": "payment_status",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/payment_status",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It only reads whether the game is paid. It cannot pay or mark anything as paid."
+      }
+    },
+    {
+      "id": "cancel_game_preview",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/cancel_game_preview",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It only shows what cancelling would do (a paid game becomes credit, no refund). It cancels nothing."
+      }
+    },
+    {
+      "id": "cancel_game",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/cancel_game",
+      "may": [
+        "ctk_:ask_only",
+        "cta_:ask_only",
+        "cth_:no"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "list_guests",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/list_guests",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "game_results",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/game_results",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_prizes",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/list_prizes",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "mark_prize_given",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/mark_prize_given",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "announce",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/announce",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "live_handover",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/live_handover",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_game_control_requests",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/list_game_control_requests",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "game_timeline",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/game_timeline",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "report_link_status",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/report_link_status",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "erase_guest_data",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/erase_guest_data",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true
+    },
+    {
+      "id": "clone_game",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/clone_game",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It makes a new free draft; the payment is never copied."
+      }
+    },
+    {
+      "id": "retire_team_member",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/retire_team_member",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true
+    },
+    {
+      "id": "change_extra_settings",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/change_extra_settings",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true
+    },
+    {
+      "id": "reopen_game",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/reopen_game",
+      "may": [
+        "ctk_:ask_only",
+        "cta_:ask_only",
+        "cth_:no"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "list_activity",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/list_activity",
+      "may": [
+        "ctk_:do",
+        "cta_:do",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_signin_keys",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/ai/v1/tambola/actions/list_signin_keys",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "request_fresh_ai_key",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/ai/v1/tambola/actions/request_fresh_ai_key",
+      "may": [
+        "ctk_:do",
+        "cta_:no",
+        "cth_:no"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It asks the game to e-mail a new AI key. The text only says the limited key cannot pay."
+      }
+    }
+  ]
+}

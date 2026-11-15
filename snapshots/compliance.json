@@ -1,0 +1,446 @@
+{
+  "code": "compliance",
+  "status": "Testing",
+  "api": {
+    "auth": "bearer_key",
+    "origin": "https://veridian-compliance-ai.vercel.app",
+    "base_path": "/api",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "vk_:limited"
+  ],
+  "actions": [
+    {
+      "id": "list_compliance_items",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/compliance",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_compliance_item",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/compliance/{id}",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_compliance_stats",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/compliance/stats",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_overdue_items",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/api/mcp",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_penalty_estimate",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/api/mcp",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_departments",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/api/mcp",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_tasks",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/tasks",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_task",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_task_status",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}/status",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_notices",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/notices",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_notice",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/notices/{id}",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_notice_stats",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/notices/stats",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_reports_catalog",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/reports/catalog",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_boqs",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/boq",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_boq",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/boq/{id}",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads one BOQ."
+      }
+    },
+    {
+      "id": "compare_boq",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/boq/{id}/compare",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_progress_entries",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/progress",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_site_diaries",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/site-diary",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_roster",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/labour-roster",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_attendance",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/attendance",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_kpi_definitions",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/kpi-definitions",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_kpi_entries",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/kpi-entries",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "predict_activity_completion",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/construction/predictions/{activityId}",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "search_capabilities",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/brain/capabilities",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_entity_relationships",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/brain/entity-relationships",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_budgets",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/erp/budgets",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_budget",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/erp/budgets/{id}",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_stock_ledger",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/erp/inventory/ledger",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_purchase_requisitions",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/erp/procurement/requisitions",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists requisitions. Raising or approving one is not a step of this Hub."
+      }
+    },
+    {
+      "id": "list_documents",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_expiring_documents",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/documents/expiring",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_meetings",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/pms/meetings",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_time_entries",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/pms/time-entries",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "create_compliance_item",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/mcp",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "update_compliance_status",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/mcp",
+      "may": [
+        "vk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    }
+  ]
+}

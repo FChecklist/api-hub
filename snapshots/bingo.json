@@ -1,0 +1,307 @@
+{
+  "code": "bingo",
+  "status": "Testing",
+  "api": {
+    "auth": "link_token",
+    "origin": "https://corporate-bingo.pages.dev",
+    "base_path": "/ai/{key}",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "cba_:limited"
+  ],
+  "actions": [
+    {
+      "id": "facts",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/facts",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "new_game",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_games",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/history",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "read_game",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/z/{id}/summary",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "change_time",
+      "read_write": "write",
+      "method": "PATCH",
+      "path": "/ai/{key}/z/{id}/settings",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It does not pay or move money: payment is a step only the organizer does, on the pay page, and this function only reads, saves a setting or asks."
+      }
+    },
+    {
+      "id": "size_speed",
+      "read_write": "write",
+      "method": "PATCH",
+      "path": "/ai/{key}/z/{id}/settings",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It saves a limit or a speed and takes no payment, but it CHANGES the amount the organizer will have to pay (the price follows the size). The card makes the AI say so before the yes. Payment is a step only the organizer does, on the pay page."
+      }
+    },
+    {
+      "id": "tickets_rounds",
+      "read_write": "write",
+      "method": "PATCH",
+      "path": "/ai/{key}/z/{id}/settings",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "prizes",
+      "read_write": "write",
+      "method": "PATCH",
+      "path": "/ai/{key}/z/{id}/settings",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "brand_moments",
+      "read_write": "write",
+      "method": "PATCH",
+      "path": "/ai/{key}/z/{id}/settings",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "invites",
+      "read_write": "write",
+      "method": "PATCH",
+      "path": "/ai/{key}/z/{id}/settings",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "reuse_list",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/reuse",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "publish",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/publish",
+      "may": [
+        "cba_:ask_only"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "links",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/z/{id}/summary",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It does not pay or move money: payment is a step only the organizer does, on the pay page, and this function only reads, saves a setting or asks."
+      }
+    },
+    {
+      "id": "announce",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/announce",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "who_joined",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/z/{id}/participants",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "mark_seat",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/mark",
+      "may": [
+        "cba_:ask_only"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "pause_stop",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/control/request",
+      "may": [
+        "cba_:ask_only"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true
+    },
+    {
+      "id": "results",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/z/{id}/results",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "prize_given",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/prizegiven",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "report",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/z/{id}/reportlink",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "erase",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/{id}/control/request",
+      "may": [
+        "cba_:ask_only"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true
+    },
+    {
+      "id": "audit",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/ai/{key}/org/ai/audit",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "ideas",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/ai/{key}/z/suggestions",
+      "may": [
+        "cba_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "code": "partner",
+  "status": "Testing",
+  "api": {
+    "auth": "bearer_key",
+    "origin": null,
+    "base_path": "/v1",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "pck_:limited"
+  ],
+  "actions": [
+    {
+      "id": "health",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/health",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "whoami",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/whoami",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "queue",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/queue",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists what waits for the owner. Nothing is approved or paid."
+      }
+    },
+    {
+      "id": "summary",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/summary",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads totals. Nothing is paid."
+      }
+    },
+    {
+      "id": "list_users",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/users",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists people."
+      }
+    },
+    {
+      "id": "list_sites",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/sites",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists the sites and their rules."
+      }
+    },
+    {
+      "id": "list_payouts",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/payouts",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists payouts that people asked for. The AI cannot approve, reject, run or mark any of them, and the destination is masked."
+      }
+    },
+    {
+      "id": "list_claims",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/claims",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists disputed sales. The owner settles them."
+      }
+    },
+    {
+      "id": "list_schemes",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/schemes",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only lists schemes. No bonus is paid by reading."
+      }
+    },
+    {
+      "id": "read_policy",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/policy",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "audit_log",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/audit",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "verify_chain",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/verify",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "propose_staff",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/admin/users",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "suspend_user",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/admin/users/{id}/suspend",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "draft_scheme",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/admin/schemes",
+      "may": [
+        "pck_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It writes a draft with a bonus amount in it. A draft pays nothing: only the owner can activate it and only the owner can settle it, and settling is what pays."
+      }
+    }
+  ]
+}

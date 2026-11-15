@@ -6,6 +6,7 @@
 // The converter refuses to run when the source changed in a way the hand-written cards do not cover (a new endpoint, a different verb list): the cards must then be read again.
 // The product folder is only READ. Nothing is deployed, nothing is called.
 import { existsSync, writeFileSync } from "node:fs";
+import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -364,7 +365,7 @@ async function main() {
   const source = commit ? { repo: "veridian-dpdp", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12), notes: `HAND-WRITTEN CARDS. Made by machine from ${DEF_FILE} (API version ${def.API_VERSION}): every path, method, authority level, query name, verb and value shape, register kind, error meaning, the rate limit and the body limit. Written by hand, not generated: the words of the instruction cards and the screens. Left out on purpose: the shared suggestion pool and the old one-page snapshot. The Hub did not call the service.` } : null;
   const m = convert(def, { source });
   const out = resolve(ROOT, arg("--out") ?? "manifests/dpdp.json");
-  writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify(m, null, 2) + "\n"); if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) writeSnapshot(m, resolve(ROOT, "snapshots")); // round-4 audit M1: the converter writes the snapshot the build compares with
   console.log(`Wrote ${out}: ${m.actions.length} functions, read from ${dir}`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

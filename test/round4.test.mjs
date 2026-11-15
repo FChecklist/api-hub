@@ -18,7 +18,7 @@ test("F2: a product that is not deployed says so FIRST in every tool and every o
 });
 
 test("F2: a deployed product carries no such prefix, and x-hub.deployed is true", () => {
-  const m = tambola(); m.api.deployed = true; m.api.origin = m.api.origin ?? "https://example.invalid"; const { tools, openapi } = built(m);
+  const m = tambola(); m.api.deployed = true; m.api.deployed_proof = { checked_on: "2026-11-16", how: "The owner opened the address and saw the health check answer ok." }; m.api.origin = m.api.origin ?? "https://example.invalid"; const { tools, openapi } = built(m);
   for (const t of tools) { assert.ok(!t.description.startsWith("NOT DEPLOYED"), t.name); assert.equal(t["x-hub"].deployed, true); } for (const o of ops(openapi)) assert.ok(!o.description.startsWith("NOT DEPLOYED"), o.operationId);
 });
 

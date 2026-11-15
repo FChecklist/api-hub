@@ -1,0 +1,235 @@
+{
+  "code": "projexa",
+  "status": "Testing",
+  "api": {
+    "auth": "link_token",
+    "origin": "https://pcrjmlpuqsbocqfwoxod.supabase.co",
+    "base_path": "/functions/v1/ai-work-link/{token}",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "level0:limited",
+    "level1:limited"
+  ],
+  "actions": [
+    {
+      "id": "list_projects",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/projects",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_portfolio",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/portfolio",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_context",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/context",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_records",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/records/{kind}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_record",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/records/{kind}/{id}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_history",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/history",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "search",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/functions/v1/ai-work-link/{token}/mcp",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "fetch",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/functions/v1/ai-work-link/{token}/mcp",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "check_change",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/functions/v1/ai-work-link/{token}/check",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "propose_change",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/propose",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It records nothing and moves no money; the person confirms any change on their own page."
+      }
+    },
+    {
+      "id": "suggest_improvement",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/functions/v1/ai-work-link/{token}/suggestions",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_suggestions",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/suggestions",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_functions",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/functions",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "describe_function",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/functions/v1/ai-work-link/{token}/functions",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "run_read_function",
+      "read_write": "read",
+      "method": "POST",
+      "path": "/functions/v1/ai-work-link/{token}/functions/{function}",
+      "may": [
+        "level0:do",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "make_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/functions/v1/ai-work-link/{token}/actions",
+      "may": [
+        "level0:no",
+        "level1:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": true,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "The Hub's card allows only functions the product does not mark as money-sensitive and that name no amount, rate, cost or price; the product itself would run others at once, and the card forbids that."
+      }
+    }
+  ]
+}

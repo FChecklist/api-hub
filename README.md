@@ -43,6 +43,7 @@ npm run convert:tambola  # re-make manifests/tambola.json from the gateway's own
 npm run convert:dpdp     # re-make manifests/dpdp.json from the DPDP product's API definition
 npm run convert:compliance  # re-make manifests/compliance.json from the compliance product's own OpenAPI and MCP list (needs bun)
 npm run convert:games    # re-make the four other games' manifests from each game's own function list (needs bun)
+npm run snapshot         # after a deliberate hand edit of a manifest: refresh snapshots/ and READ the git diff
 npm run convert:partner  # re-make manifests/partner.json from Partner Circle's route table
 npm run convert:projexa  # re-make manifests/projexa.json from the PROJEXA service's own tools (needs bun to read its TypeScript)
 ```
@@ -109,6 +110,7 @@ PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` follows all 16 functi
 | Folder | Holds |
 |---|---|
 | `manifests/` | one `<code>.json` per product (nine today) |
+| `snapshots/` | a small committed record of each manifest (functions, who may do them, money flags, reviews, deployed); the build compares every manifest with it (`npm run snapshot` after a deliberate hand change) |
 | `planned/` | a short "no API yet" entry for a product with nothing to call (Voter List) |
 | `schema/` | the manifest schema |
 | `src/` | validator, status rules, page and file writers, build, command line, the PROJEXA direct-list check |

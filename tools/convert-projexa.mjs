@@ -11,6 +11,7 @@
 //   not something the product enforces. The manifest says so in plain words and carries two facts, each proven by a marker in the product's own code, that the validator re-checks on every build.
 // The product folders are only READ. Nothing is deployed, nothing is called.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync, execSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -502,7 +503,7 @@ async function main() {
   const source = source0;
   const m = convert(x, { source, commit: factCommit, repoDir: dir });
   const out = resolve(ROOT, arg("--out") ?? "manifests/projexa.json");
-  writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify(m, null, 2) + "\n"); if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) writeSnapshot(m, resolve(ROOT, "snapshots")); // round-4 audit M1: the converter writes the snapshot the build compares with
   console.log(`Wrote ${out}: ${m.actions.length} functions, ${direct.length} direct, ${ask.length} ask-only, ${(m.facts ?? []).length} facts, read from ${dir}`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

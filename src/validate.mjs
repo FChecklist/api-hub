@@ -8,6 +8,10 @@ import { checkSchema } from "./jsonschema.mjs";
 import { findSecrets } from "./secrets.mjs";
 import { checkFactEvidence } from "./facts.mjs";
 import { checkDirectList } from "./projexa-direct.mjs";
+import { snapshotProblems, readSnapshot } from "./snapshot.mjs";
+
+/** The only reviewers a machine-written money review may name when no human signed it (round-4 audit M1). */
+export const MACHINE_REVIEWERS = ["Hub converter rule (not a human)", "Claude builder session (read the gateway's own action; a person has not signed this off yet)"];
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const loadSchema = () => JSON.parse(readFileSync(resolve(ROOT, "schema/manifest.schema.json"), "utf8"));
@@ -64,7 +68,7 @@ const MARKUP =/[*<>|`#\\]/;
 const WE = /\b(we|our|us)\b/i;
 
 /** Returns { ok, problems: [{ where, problem }] }. `where` says which product, function and field. */
-export function validateManifest(m, schema = loadSchema()) {
+export function validateManifest(m, schema = loadSchema(), opts = {}) {
   const problems = [];
   const add = (where, problem) => problems.push({ where, problem });
   for (const p of checkSchema(schema, m)) {
@@ -82,6 +86,8 @@ export function validateManifest(m, schema = loadSchema()) {
   if (m.code === "projexa") for (const p of checkDirectList(m)) add("function make_change", p);
   const prefixes = new Set((m.keys ?? []).map((k) => k.prefix));
 
+  if (m.api?.deployed === true && !(m.api?.deployed_proof?.how && m.api?.deployed_proof?.checked_on)) add("api.deployed", "is true but api.deployed_proof is missing: say who or what showed the product answers at its address, and when (the Hub itself never calls a product)");
+  if (m.api?.deployed !== true && m.api?.deployed_proof) add("api.deployed_proof", "is given but api.deployed is not true: a proof of a deployment that is not claimed");
   if (m.status === "Live" && !(m.api?.deployed === true && m.api?.origin)) add("status", "a product can be Live only when its API is deployed and its https origin is known (use Testing until then)");
   if (m.status === "Off" && m.actions.length === 0) add("actions", "is empty");
 
@@ -105,6 +111,7 @@ export function validateManifest(m, schema = loadSchema()) {
     if (a.money === "none") {
       const hit = moneyWords(a); const rv = a.money_reviewed;
       if (hit.length && !(rv && String(rv.by ?? "").trim().length >= 3 && String(rv.why_none ?? "").trim().length >= 15)) add(w, `the money flag is "none" but the function mentions payment (${hit.join(", ")}): set the right money flag, or add money_reviewed with the name of the reviewer, the date and why no money moves`);
+      if (rv && rv.human_confirmed !== true && !MACHINE_REVIEWERS.includes(rv.by)) add(w, `money_reviewed names "${String(rv.by).slice(0, 60)}" but no human signed it (human_confirmed is not true): only a converter's own reviewer (${MACHINE_REVIEWERS.map((x) => `"${x.slice(0, 30)}..."`).join(" or ")}) may stand without a human`);
     } else if (a.money_reviewed) add(w, "money_reviewed is only for functions whose money flag is none");
     // a card must never say, in free text, that an AI may pay or approve alone
     for (const [field, text] of cardSentences(a)) for (const s of text) if (looksLikeAiPaysAlone(s)) add(w, `${field} says an AI may pay or approve alone ("${s.slice(0, 70)}"): an AI never moves money alone; only a person pays or approves`);
@@ -157,15 +164,16 @@ export function validateManifest(m, schema = loadSchema()) {
   }
   // no secret anywhere in the manifest
   for (const name of findSecrets(JSON.stringify(m))) add("(manifest)", `looks like it contains a key or secret (${name}): a manifest must never hold one`);
+  if ("snapshot" in opts) for (const p of snapshotProblems(m, opts.snapshot)) add(p.where, p.problem);
   return { ok: problems.length === 0, problems };
 }
 
 /** Reads every manifests/*.json. Also checks the file name matches the code and that codes are unique. */
-export function validateAll(dir = resolve(ROOT, "manifests")) {
+export function validateAll(dir = resolve(ROOT, "manifests"), { snapshotsDir = null } = {}) {
   const schema = loadSchema(); const results = []; const codes = new Map();
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
     let m; try { m = JSON.parse(readFileSync(resolve(dir, f), "utf8")); } catch (e) { results.push({ file: f, manifest: null, ok: false, problems: [{ where: f, problem: "is not valid JSON" }] }); continue; }
-    const r = validateManifest(m, schema);
+    const r = validateManifest(m, schema, snapshotsDir && m?.code ? { snapshot: readSnapshot(snapshotsDir, m.code) } : {});
     if (m?.code && f !== `${m.code}.json`) r.problems.push({ where: "code", problem: `the file must be named ${m.code}.json` });
     if (m?.code) { if (codes.has(m.code)) r.problems.push({ where: "code", problem: `the code ${m.code} is also used by ${codes.get(m.code)}` }); codes.set(m.code, f); }
     results.push({ file: f, manifest: m, ok: r.problems.length === 0, problems: r.problems });

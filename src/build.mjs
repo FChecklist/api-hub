@@ -22,7 +22,7 @@ export function scanDir(dir, base = dir) {
 }
 
 export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir = resolve(manifestsDir, "..", "planned"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
-  const results = validateAll(manifestsDir);
+  const results = validateAll(manifestsDir, { snapshotsDir: resolve(manifestsDir, "..", "snapshots") === resolve(ROOT, "snapshots") || existsSync(resolve(manifestsDir, "..", "snapshots")) ? resolve(manifestsDir, "..", "snapshots") : null });
   const problems = results.flatMap((r) => r.problems.map((p) => ({ file: r.file, ...p })));
   const plannedResults = validatePlannedAll(plannedDir, results.map((r) => r.manifest?.code).filter(Boolean));
   problems.push(...plannedResults.flatMap((r) => r.problems.map((p) => ({ file: "planned/" + r.file, ...p }))));

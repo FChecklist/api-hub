@@ -9,6 +9,7 @@
 // NOT OFFERED even though an AI key can reach them: create a discount code (live at once, a price decision, no way back for the AI), cancel a scheme (no way back), purge old data (deletes, no way back). The owner does those.
 // The product folder is only READ. Nothing is deployed, nothing is called.
 import { existsSync, writeFileSync } from "node:fs";
+import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -233,7 +234,7 @@ async function main() {
   const x = readPartnerAt(dir, head);
   const notes = `MADE BY MACHINE: nothing is generated (the product has no OpenAPI). The converter (tools/convert-partner.mjs) READ the product's route table (src/app.js) and its key rules (src/auth.js) at the commit below, worked out which routes an AI key can reach, and refuses when that set is not the one the Hub has read: every route an AI key can reach is a function or is on the excluded list with its reason. WRITTEN BY HAND: the words of the cards and screens, the choice of functions, the input lists, the facts' markers, the 60 calls a minute and 64 KB the Hub asks of an AI. WHICH COMMIT: the Hub read the folder on branch ${branch} at ${head.slice(0, 12)}. That branch has ${remotes ? "a remote (" + remotes + ")" : "no git remote on this computer: it was never pushed, and there is no main to compare it with"}. ${dirty ? "The folder had uncommitted changes in src when it was read. " : ""}NOT DEPLOYED: the product's README says nothing is deployed and wrangler.toml holds a placeholder database id. The Hub did not call anything. Three routes an AI key can reach are NOT offered (a discount code, cancelling a scheme, purging old data): they have no way back for the AI. Run npm run convert:partner again after the product changes.`;
   const m = convert(x, { source: { repo: "partner-circle", branch, commit: head.slice(0, 12), notes }, commit: head.slice(0, 12) });
-  writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify(m, null, 2) + "\n"); if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) writeSnapshot(m, resolve(ROOT, "snapshots")); // round-4 audit M1: the converter writes the snapshot the build compares with
   console.log(`Wrote ${out}: ${m.actions.length} functions (${m.actions.filter((a) => a.read_write === "read").length} read, ${m.actions.filter((a) => a.read_write === "write").length} write), ${(m.facts ?? []).length} facts.`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

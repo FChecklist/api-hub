@@ -1,5 +1,6 @@
 // node src/cli.mjs validate | build
-import { validateAll } from "./validate.mjs";
+import { resolve } from "node:path";
+import { validateAll, ROOT } from "./validate.mjs";
 import { describeChecked } from "./facts.mjs";
 import { buildHub, BuildError } from "./build.mjs";
 import { validatePlannedAll } from "./planned.mjs";
@@ -7,7 +8,7 @@ import { validatePlannedAll } from "./planned.mjs";
 const cmd = process.argv[2];
 if (cmd === "validate") {
   let bad = 0;
-  for (const r of validateAll()) {
+  for (const r of validateAll(undefined, { snapshotsDir: resolve(ROOT, "snapshots") })) {
     if (r.ok) console.log(`OK    ${r.file}${describeChecked(r.manifest).length ? `   (facts re-checked in the product code: ${describeChecked(r.manifest).join(", ")})` : ""}`);
     else { bad++; console.log(`FAIL  ${r.file}`); for (const p of r.problems) console.log(`        ${p.where}: ${p.problem}`); }
   }

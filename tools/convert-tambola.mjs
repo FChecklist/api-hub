@@ -2,6 +2,7 @@
 //   node tools/convert-tambola.mjs [--gateway <folder of games-ai-gateway>] [--out manifests/tambola.json]
 // The gateway folder is only READ. If it is not given, these are tried: the GATEWAY_DIR variable, the audit-fix worktree, then C:/ct/games-ai-gateway.
 import { existsSync, writeFileSync, readFileSync } from "node:fs";
+import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -197,7 +198,7 @@ async function main() {
   const commit = git("rev-parse", "HEAD");
   if (commit) m.source = { repo: "games-ai-gateway", branch: git("rev-parse", "--abbrev-ref", "HEAD"), commit: commit.slice(0, 12) };
   const out = resolve(ROOT, arg("--out") ?? "manifests/tambola.json");
-  writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify(m, null, 2) + "\n"); if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) writeSnapshot(m, resolve(ROOT, "snapshots")); // round-4 audit M1: the converter writes the snapshot the build compares with
   console.log(`Wrote ${out}: ${m.actions.length} functions, read from ${dir}`);
 }
 if (process.argv[1] && fileURLToPathSafe(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
