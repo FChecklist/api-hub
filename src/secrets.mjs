@@ -18,6 +18,7 @@ export const SECRET_PATTERNS = [
   { name: "GitHub fine-grained token", re: /\bgithub_pat_[A-Za-z0-9_]{20,}/, sample: "github_pat_" + "11AbCdEfG0hIjKlMnOpQr" },
   { name: "private key block", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, sample: "-----BEGIN RSA PRIVATE KEY-----" },
   { name: "password or secret written out", re: /\b(?:password|passwd|secret)(?:\\?["'])?\s*[:=]\s*(?:\\?["'])?[A-Za-z0-9_!@#$%^&*+/=.-]{8,}/i, sample: 'password = "Tr0ub4dor&3xyz"' },
+  { name: "Veridian API key (vk_)", re: /\bvk_[A-Za-z0-9]{16,}/, sample: "vk_" + "Zq8LmXv9RtPwYb4N2kHs" }, // the compliance product's Settings > API Keys key (added with the compliance manifest, 15 Nov 2026)
   { name: "game key (ctk_, cta_, cth_)", re: /\b(ctk|cta|cth)_[A-Za-z0-9]{16,}/, sample: "cta_" + "Zq8LmXv9RtPwYb4N2k" },
 ];
 
