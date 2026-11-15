@@ -20,6 +20,7 @@ export const SECRET_PATTERNS = [
   { name: "password or secret written out", re: /\b(?:password|passwd|secret)(?:\\?["'])?\s*[:=]\s*(?:\\?["'])?[A-Za-z0-9_!@#$%^&*+/=.-]{8,}/i, sample: 'password = "Tr0ub4dor&3xyz"' },
   { name: "Veridian API key (vk_)", re: /\bvk_[A-Za-z0-9]{16,}/, sample: "vk_" + "Zq8LmXv9RtPwYb4N2kHs" }, // the compliance product's Settings > API Keys key (added with the compliance manifest, 15 Nov 2026)
   { name: "Corporate Games key (cbk_, cba_, cbh_)", re: /\b(cbk|cba|cbh)_[A-Za-z0-9]{16,}/, sample: "cba_" + "Zq8LmXv9RtPwYb4N2k" }, // the keys of Bingo, Tic Tac Toe, Snakes and Ladders and Luck by Chance (added with the games manifests, 15 Nov 2026)
+  { name: "Partner Circle key (pck_)", re: /\bpck_[0-9a-f]{6,}\.[0-9a-f]{16,}/, sample: "pck_" + "a1b2c3d4e5f6" + "." + "0123456789abcdef0123456789abcdef" }, // the product's own key shape: pck_<id>.<secret> (added with the Partner Circle manifest, 15 Nov 2026)
   { name: "game key (ctk_, cta_, cth_)", re: /\b(ctk|cta|cth)_[A-Za-z0-9]{16,}/, sample: "cta_" + "Zq8LmXv9RtPwYb4N2k" },
 ];
 

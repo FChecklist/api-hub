@@ -15,6 +15,7 @@ export const FACT_REPOS = {
   tictactoe: [process.env.CT_GAME_TICTACTOE, "C:/ct/tictactoe"],
   snakesladders: [process.env.CT_GAME_SNAKESLADDERS, "C:/ct/snakesladders"],
   luckbychance: [process.env.CT_GAME_LUCKBYCHANCE, "C:/ct/luckbychance"],
+  "partner-circle": [process.env.CT_PARTNER_CIRCLE, "C:/ct/partner-circle"],
 };
 export const findRepo = (name) => (FACT_REPOS[name] ?? []).filter(Boolean).find((d) => existsSync(resolve(d, ".git"))) ?? null;
 
