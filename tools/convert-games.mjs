@@ -145,7 +145,7 @@ export function convert(x, game, { tambola = null, source = null, commit = null,
     summary: `An AI can help the organizer of ${game.title} build and run a game through the organizer's own AI link: ${actions.filter((a) => a.read_write === "read").length} read steps and ${actions.filter((a) => a.read_write === "write").length} that save a setting or ask the organizer to confirm. The AI never pays, publishes or stops a game.`,
     api: {
       auth: "link_token",
-      where: `The game's own worker, in the ${game.repo} repository: the short AI work link ${game.site}/ai/ followed by the key. A plain GET on it returns the game's manual. This is the same code in every Corporate Games game; the Hub's Tambola entry is made from the separate AI gateway instead. The game's repository says it is deployed; the Hub has not called it or checked that it is running.`,
+      where: `The game's own worker, in the ${game.repo} repository: the short AI work link ${game.site}/ai/ followed by the key. A plain GET on it returns the game's manual. This is the same code in every Corporate Games game; the Hub's Tambola entry is made from the separate AI gateway instead. COULD NOT CONFIRM IT IS LIVE: on 16 Nov 2026 the game's public website answered (its /llms.txt returned 200, and the short address above redirects to the game's own website address), but the AI address needs a key, which the Hub never uses, and a GET of /ai/ with no key returns a plain 'Not found' that does not tell the AI service from the website. So the Hub treats it as not deployed.`,
       origin: game.site, base_path: "/ai/{key}", deployed: false, openapi_path: null, docs_path: "/ai/{key}",
     },
     keys: [

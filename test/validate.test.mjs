@@ -64,7 +64,7 @@ test("FAILS when a key or secret is inside the manifest", () => {
   const m = tambola(); action(m, "game_status").card.what += " Use ctk_" + "a".repeat(40) + " for it."; has(m, "key or secret");
 });
 test("FAILS when a product is Live but its API is not deployed", () => { const m = tambola(); m.status = "Live"; has(m, "Live", "deployed"); });
-test("accepts Live once the API is deployed with an https origin", () => { const m = tambola(); m.status = "Live"; m.api.deployed = true; m.api.deployed_proof = { checked_on: "2026-11-16", how: "The owner opened the address and saw the health check answer ok." }; m.api.origin = "https://api.example.test"; assert.deepEqual(problemsOf(m), []); });
+test("accepts Live once the API is deployed with an https origin", () => { const m = tambola(); m.status = "Live"; m.api.deployed = true; m.api.deployed_proof = { checked_on: "2026-11-16", url: "https://api.example.test/health", http_status: 200, how: "The owner opened the address and saw the health check answer ok." }; m.api.origin = "https://api.example.test"; assert.deepEqual(problemsOf(m), []); });
 test("FAILS on an unknown status word", () => { const m = tambola(); m.status = "Maybe"; has(m, "status"); });
 test("FAILS when the product lacks its off-switch description", () => { const m = tambola(); delete m.off_switch; has(m, "off_switch"); });
 test("FAILS when the product lacks its limits", () => { const m = tambola(); delete m.limits; has(m, "limits"); });

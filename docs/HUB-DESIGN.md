@@ -267,3 +267,18 @@ The auditor's verdict was "publishable after F1 and F2". All were fixed or answe
 | L5 | Setting `completed` leaves the completion date empty | **Done** | The status card says so, and the AI must tell the person. |
 | L6 | The compliance commit is on a feature branch | **Note only** | Unchanged: the manifest names the commit and says it is not on main. |
 | L7 | Bingo made from `origin/master` as last fetched | **Note only** | Unchanged: no fetch was run. Re-run `npm run convert:games` after a fetch. |
+
+### Correction to F2: `api.deployed` is now decided per product, with evidence (16 Nov 2026)
+
+The first F2 change trusted `api.deployed`, which had been left `false` on all nine products when they were created, so every tool and operation said "NOT DEPLOYED." Now each value is set from a plain GET with no key and no write, recorded in `api.deployed_proof` (date, URL under the product's own origin, HTTP status, what it does and does not show). The validator refuses a proof with no URL, no status, or a URL on someone else's address.
+
+| Product | deployed | Proof |
+|---|---|---|
+| Compliance | true | GET `https://veridian-compliance-ai.vercel.app/api/v1/openapi.json`: 200, the product's own OpenAPI document |
+| DPDP | true | GET `https://dpdp.veridian-aios.com/ai/` with no link: 404 with the product's own "This link has expired or was revoked" (its `/llms.txt` returned 200) |
+| PROJEXA | true | GET `https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/` with no link: 404 with the service's own JSON message |
+| Bingo, Tic-Tac-Toe, Snakes and Ladders, Luck by Chance | false | The websites answer (`/llms.txt` 200; the short `pages.dev` address redirects to each game's own `corporatetambola.com` address), but `/ai/` with no key is a plain "Not found" that cannot be told from the website. The card says COULD NOT CONFIRM IT IS LIVE |
+| Tambola | false | The manifest describes the separate AI gateway, which has no public address |
+| Partner Circle | false | Code only; nothing deployed |
+
+A proof shows only that the service answers at its address. It does not show that any function works; the Hub has not called one.

@@ -87,6 +87,7 @@ export function validateManifest(m, schema = loadSchema(), opts = {}) {
   const prefixes = new Set((m.keys ?? []).map((k) => k.prefix));
 
   if (m.api?.deployed === true && !(m.api?.deployed_proof?.how && m.api?.deployed_proof?.checked_on)) add("api.deployed", "is true but api.deployed_proof is missing: say who or what showed the product answers at its address, and when (the Hub itself never calls a product)");
+  if (m.api?.deployed === true && m.api?.deployed_proof?.url && !(m.api?.origin && String(m.api.deployed_proof.url).startsWith(m.api.origin))) add("api.deployed_proof.url", "is not under the product's own api.origin: the proof must be a GET of an address of this product itself");
   if (m.api?.deployed !== true && m.api?.deployed_proof) add("api.deployed_proof", "is given but api.deployed is not true: a proof of a deployment that is not claimed");
   if (m.status === "Live" && !(m.api?.deployed === true && m.api?.origin)) add("status", "a product can be Live only when its API is deployed and its https origin is known (use Testing until then)");
   if (m.status === "Off" && m.actions.length === 0) add("actions", "is empty");

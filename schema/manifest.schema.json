@@ -25,7 +25,7 @@
         "origin": { "type": ["string", "null"], "pattern": "^https://[^/\\s]+$", "description": "https origin of the product's API once it is live; null while nothing is deployed." },
         "base_path": { "type": "string", "pattern": "^/" },
         "deployed": { "type": "boolean" },
-        "deployed_proof": { "type": "object", "additionalProperties": false, "required": ["checked_on", "how"], "description": "REQUIRED when deployed is true (round-4 audit M1): who or what showed the product answers at its address, and when. The Hub itself does not call products, so this is a person's or a test's record.", "properties": { "checked_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "how": { "type": "string", "minLength": 20 }, "by": { "type": "string", "minLength": 3 } } },
+        "deployed_proof": { "type": "object", "additionalProperties": false, "required": ["checked_on", "url", "http_status", "how"], "description": "REQUIRED when deployed is true (round-4 audit M1): who or what showed the product answers at its address, and when. The Hub itself does not call products, so this is a person's or a test's record.", "properties": { "checked_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "url": { "type": "string", "pattern": "^https://" }, "http_status": { "type": "integer", "minimum": 100, "maximum": 599 }, "how": { "type": "string", "minLength": 20 }, "by": { "type": "string", "minLength": 3 } } },
         "openapi_path": { "type": ["string", "null"] },
         "docs_path": { "type": ["string", "null"] }
       }

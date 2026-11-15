@@ -5,8 +5,14 @@
     "auth": "link_token",
     "origin": "https://dpdp.veridian-aios.com",
     "base_path": "/ai/{token}",
-    "deployed": false,
-    "deployed_proof": null
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-11-16",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://dpdp.veridian-aios.com/ai/",
+      "http_status": 404,
+      "how": "A plain GET with no link returned HTTP 404 with the product's own text 'This link has expired or was revoked', and the same site's /llms.txt returned 200. That shows the AI link service answers at its address; it does not show that any function works, and the Hub has not used a link."
+    }
   },
   "keys": [
     "level0:limited",

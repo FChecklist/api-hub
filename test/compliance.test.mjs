@@ -21,10 +21,10 @@ const WRITES = ["create_compliance_item", "update_compliance_status"];
 test("the manifest is valid, Testing, a key product, not deployed, and says what was made by machine and by hand", () => {
   const m = compliance();
   assert.deepEqual(problems(m), []);
-  assert.equal(m.code, "compliance"); assert.equal(m.status, "Testing"); assert.equal(m.api.auth, "bearer_key"); assert.equal(m.api.deployed, false); assert.equal(m.api.base_path, "/api");
+  assert.equal(m.code, "compliance"); assert.equal(m.status, "Testing"); assert.equal(m.api.auth, "bearer_key"); assert.equal(m.api.deployed, true); assert.equal(m.api.deployed_proof.http_status, 200); assert.equal(m.api.base_path, "/api");
   assert.equal(m.actions.length, 35); assert.equal(m.actions.filter((a) => a.read_write === "read").length, 33);
   assert.match(m.source.notes, /MADE BY MACHINE/); assert.match(m.source.notes, /WRITTEN BY HAND/); assert.match(m.source.notes, /did not call the service/); assert.match(m.source.notes, /WHICH COMMIT/);
-  assert.ok(/not called it/.test(m.api.where), "the Hub says it did not check the live service");
+  assert.ok(/has not called any function/.test(m.api.where), "the Hub says it did not call any function, only the public document answered");
 });
 
 test("only two writes, both on the MCP address, both reversible, none moves money, none deletes, approves, claims progress or records attendance", () => {

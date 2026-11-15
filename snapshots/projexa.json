@@ -5,8 +5,14 @@
     "auth": "link_token",
     "origin": "https://pcrjmlpuqsbocqfwoxod.supabase.co",
     "base_path": "/functions/v1/ai-work-link/{token}",
-    "deployed": false,
-    "deployed_proof": null
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-11-16",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/",
+      "http_status": 404,
+      "how": "A plain GET with no link returned HTTP 404 with the service's own JSON message 'No such path. Put the link token in the address.' That shows the AI work link service answers at its address; it does not show that any function works, and the Hub has not used a link."
+    }
   },
   "keys": [
     "level0:limited",

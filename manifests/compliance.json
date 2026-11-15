@@ -5,11 +5,18 @@
   "status": "Testing",
   "summary": "An AI can read an organisation's compliance items, notices, tasks and construction records (33 read functions) and, with a write-scope key and the person's yes, add an item or change an item's status (2 functions). No function moves money; the deletes, claims, attendance and budgets are not offered.",
   "api": {
-    "where": "The product's own public API on its Vercel address: the REST routes under /api/v1 (its own OpenAPI document is public at /api/v1/openapi.json) and one MCP address, /api/mcp, that speaks JSON-RPC. One key, made in Settings > API Keys, works for both. The product's repository says it is deployed; the Hub has not called it or checked that it is running.",
+    "where": "The product's own public API on its Vercel address: the REST routes under /api/v1 (its own OpenAPI document is public at /api/v1/openapi.json) and one MCP address, /api/mcp, that speaks JSON-RPC. One key, made in Settings > API Keys, works for both. A plain GET of its public OpenAPI document, with no key, answered on 16 Nov 2026 (see the proof below); the Hub has not called any function.",
     "auth": "bearer_key",
     "origin": "https://veridian-compliance-ai.vercel.app",
     "base_path": "/api",
-    "deployed": false,
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-11-16",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://veridian-compliance-ai.vercel.app/api/v1/openapi.json",
+      "http_status": 200,
+      "how": "A plain GET with no key returned HTTP 200 and the product's own public OpenAPI document (application/json). That shows the product's API address is live; it does not show that any single function works, and the Hub has not called one."
+    },
     "openapi_path": "/api/v1/openapi.json",
     "docs_path": null
   },

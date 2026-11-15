@@ -22,10 +22,10 @@ const plain = () => JSON.parse(JSON.stringify(product()));
 test("the manifest is valid, is Testing, is a link product, and says plainly that its cards were written by hand", () => {
   const m = projexa();
   assert.deepEqual(problems(m), []);
-  assert.equal(m.code, "projexa"); assert.equal(m.status, "Testing"); assert.equal(m.actions.length, 16); assert.equal(m.api.auth, "link_token"); assert.equal(m.api.deployed, false);
+  assert.equal(m.code, "projexa"); assert.equal(m.status, "Testing"); assert.equal(m.actions.length, 16); assert.equal(m.api.auth, "link_token"); assert.equal(m.api.deployed, true); assert.equal(m.api.deployed_proof.http_status, 404);
   assert.match(m.source.notes, /^HAND-WRITTEN CARDS\./); assert.match(m.source.notes, /did not call the service/); assert.match(m.source.notes, /compliance-tracker repository, not in the PROJEXA app repository/);
   assert.match(m.source.commit, /^[0-9a-f]{12}$/);
-  assert.ok(/not called it|has not called it/.test(m.api.where) && /confirmation page/.test(m.api.where), "the Hub says it did not check the service or its confirmation page");
+  assert.ok(/has not used a link or called any function/.test(m.api.where) && /confirmation page/.test(m.api.where), "the Hub says it did not check the service or its confirmation page");
 });
 
 test("the functions are exactly the product's 16 MCP tools, and money, personal data and deletes are never a direct change", { skip }, () => {

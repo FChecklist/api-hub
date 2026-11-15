@@ -46,7 +46,7 @@ test("P6: Bingo erase changed from ask_only to do is refused; so are a changed m
 
 test("P11: api.deployed true with no proof is refused; with a proof it is still refused until the snapshot shows it; with both it passes; a proof without the claim is refused", () => {
   const m = load("partner"); m.api.deployed = true; assert.ok(check(m, snapOf("partner")).some((p) => /api\.deployed: is true but api\.deployed_proof is missing/.test(p)));
-  m.api.deployed_proof = { checked_on: "2026-11-16", how: "The owner opened the address and saw /v1/health answer ok.", by: "the owner" }; m.api.origin = "https://partner.example.invalid";
+  m.api.deployed_proof = { checked_on: "2026-11-16", url: "https://partner.example.invalid/v1/health", http_status: 200, how: "The owner opened the address and saw /v1/health answer ok.", by: "the owner" }; m.api.origin = "https://partner.example.invalid";
   assert.ok(check(m, snapOf("partner")).some((p) => /api\.deployed: is true but the snapshot says false/.test(p)), "the snapshot still says not deployed");
   assert.deepEqual(check(m, snapshotOf(m)), [], "with a proof and a refreshed snapshot it is accepted");
   const n = load("partner"); n.api.deployed_proof = { checked_on: "2026-11-16", how: "The owner opened the address and saw it answer." }; assert.ok(check(n, snapOf("partner")).some((p) => /api\.deployed_proof: is given but api\.deployed is not true/.test(p)));

@@ -6,7 +6,7 @@
   "summary": "An AI can help the organizer of Corporate Bingo build and run a game through the organizer's own AI link: 8 read steps and 15 that save a setting or ask the organizer to confirm. The AI never pays, publishes or stops a game.",
   "api": {
     "auth": "link_token",
-    "where": "The game's own worker, in the bingo repository: the short AI work link https://corporate-bingo.pages.dev/ai/ followed by the key. A plain GET on it returns the game's manual. This is the same code in every Corporate Games game; the Hub's Tambola entry is made from the separate AI gateway instead. The game's repository says it is deployed; the Hub has not called it or checked that it is running.",
+    "where": "The game's own worker, in the bingo repository: the short AI work link https://corporate-bingo.pages.dev/ai/ followed by the key. A plain GET on it returns the game's manual. This is the same code in every Corporate Games game; the Hub's Tambola entry is made from the separate AI gateway instead. COULD NOT CONFIRM IT IS LIVE: on 16 Nov 2026 the game's public website answered (its /llms.txt returned 200, and the short address above redirects to the game's own website address), but the AI address needs a key, which the Hub never uses, and a GET of /ai/ with no key returns a plain 'Not found' that does not tell the AI service from the website. So the Hub treats it as not deployed.",
     "origin": "https://corporate-bingo.pages.dev",
     "base_path": "/ai/{key}",
     "deployed": false,

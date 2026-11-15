@@ -5,8 +5,14 @@
     "auth": "bearer_key",
     "origin": "https://veridian-compliance-ai.vercel.app",
     "base_path": "/api",
-    "deployed": false,
-    "deployed_proof": null
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-11-16",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://veridian-compliance-ai.vercel.app/api/v1/openapi.json",
+      "http_status": 200,
+      "how": "A plain GET with no key returned HTTP 200 and the product's own public OpenAPI document (application/json). That shows the product's API address is live; it does not show that any single function works, and the Hub has not called one."
+    }
   },
   "keys": [
     "vk_:limited"

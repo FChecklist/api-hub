@@ -24,7 +24,7 @@ for (const g of GAMES) {
     assert.equal(m.keys.length, 1); assert.equal(m.keys[0].prefix, "cba_"); assert.equal(m.actions.length, COUNTS[g.code]);
     assert.ok(!JSON.stringify(m).includes("cta_") && !JSON.stringify(m).includes("cth_"), "Tambola's key prefixes must not appear: these games use cba_ and cbh_");
     assert.match(m.source.notes, /MADE BY MACHINE/); assert.match(m.source.notes, /WHICH COMMIT/); assert.match(m.source.notes, /DIFFERENCES FROM CORPORATE TAMBOLA'S LIST/); assert.match(m.source.notes, /did not call the game/);
-    assert.ok(/not called it/.test(m.api.where) && /Tambola entry is made from the separate AI gateway/.test(m.api.where));
+    assert.ok(/COULD NOT CONFIRM IT IS LIVE/.test(m.api.where) && /Tambola entry is made from the separate AI gateway/.test(m.api.where));
     assert.deepEqual(findSecrets(JSON.stringify(m)), []);
   });
   test(`${g.code}: nothing the game marks human is offered; hand-over steps are ask-only; erase is not reversible; nothing moves money`, () => {

@@ -6,10 +6,17 @@
   "summary": "WARNING: the product itself lets a Level 1 link change anything at once, with no undo; this Hub can only advise. An AI can read a person's PROJEXA projects, ask for a change with a confirm link the person opens, and on a Level 1 link make 40 ordinary changes at once. The other 79 are ask-only.",
   "api": {
     "auth": "link_token",
-    "where": "The product's own AI work link service (an edge function called ai-work-link, in the compliance-tracker repository), reached at https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/ followed by the person's link. The same address is its manual (GET), its REST API, its MCP server (POST) and its OpenAPI document. A separate OAuth function (projexa-oauth) lets a connector such as Claude's custom connector get an ordinary link (user-wide, Level 1, 30 days). The product's repository says the service is deployed; the Hub has not called it or checked that it is running, or that the confirmation page it sends people to is live.",
+    "where": "The product's own AI work link service (an edge function called ai-work-link, in the compliance-tracker repository), reached at https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/ followed by the person's link. The same address is its manual (GET), its REST API, its MCP server (POST) and its OpenAPI document. A separate OAuth function (projexa-oauth) lets a connector such as Claude's custom connector get an ordinary link (user-wide, Level 1, 30 days). A plain GET of that address with no link answered on 16 Nov 2026 (see the proof below); the Hub has not used a link or called any function, and has not checked that the confirmation page it sends people to is live.",
     "origin": "https://pcrjmlpuqsbocqfwoxod.supabase.co",
     "base_path": "/functions/v1/ai-work-link/{token}",
-    "deployed": false,
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-11-16",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/",
+      "http_status": 404,
+      "how": "A plain GET with no link returned HTTP 404 with the service's own JSON message 'No such path. Put the link token in the address.' That shows the AI work link service answers at its address; it does not show that any function works, and the Hub has not used a link."
+    },
     "openapi_path": null,
     "docs_path": "/functions/v1/ai-work-link/{token}/manual.md"
   },

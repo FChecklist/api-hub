@@ -18,16 +18,48 @@ test("F2: a product that is not deployed says so FIRST in every tool and every o
 });
 
 test("F2: a deployed product carries no such prefix, and x-hub.deployed is true", () => {
-  const m = tambola(); m.api.deployed = true; m.api.deployed_proof = { checked_on: "2026-11-16", how: "The owner opened the address and saw the health check answer ok." }; m.api.origin = m.api.origin ?? "https://example.invalid"; const { tools, openapi } = built(m);
+  const m = tambola(); m.api.deployed = true; m.api.deployed_proof = { checked_on: "2026-11-16", url: "https://example.invalid/health", http_status: 200, how: "The owner opened the address and saw the health check answer ok." }; m.api.origin = m.api.origin ?? "https://example.invalid"; const { tools, openapi } = built(m);
   for (const t of tools) { assert.ok(!t.description.startsWith("NOT DEPLOYED"), t.name); assert.equal(t["x-hub"].deployed, true); } for (const o of ops(openapi)) assert.ok(!o.description.startsWith("NOT DEPLOYED"), o.operationId);
 });
 
-test("F2: in the real Hub every tool and operation of a manifest with deployed:false starts with NOT DEPLOYED (none escapes)", () => {
+const ALL = ["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "partner"];
+const EVIDENCE = { compliance: [200, "https://veridian-compliance-ai.vercel.app/api/v1/openapi.json"], dpdp: [404, "https://dpdp.veridian-aios.com/ai/"], projexa: [404, "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/"] };
+
+test("F2 (round-4 follow-up): deployed true gives zero NOT DEPLOYED prefixes, deployed false gives all, each way, in a built Hub of one product", () => {
+  for (const flag of [true, false]) {
+    const m = tambola(); m.api.deployed = flag; if (flag) { m.api.origin = "https://example.invalid"; m.api.deployed_proof = { checked_on: "2026-11-16", url: "https://example.invalid/health", http_status: 200, how: "A plain GET with no key returned HTTP 200 and the health text." }; }
+    const { tools, openapi } = built(m); const prefixed = (d) => d.startsWith("NOT DEPLOYED. ");
+    assert.equal(tools.filter((t) => prefixed(t.description)).length, flag ? 0 : tools.length, "tools, deployed " + flag);
+    assert.equal(ops(openapi).filter((o) => prefixed(o.description)).length, flag ? 0 : ops(openapi).length, "operations, deployed " + flag);
+  }
+});
+
+test("F2 (round-4 follow-up): in the REAL dist the number of prefixed tools and operations equals the number belonging to undeployed products, and no deployed product has one", () => {
   const tools = JSON.parse(readFileSync(resolve(ROOT, "dist/mcp-tools.json"), "utf8")).tools; const openapi = JSON.parse(readFileSync(resolve(ROOT, "dist/openapi.json"), "utf8"));
-  const notDeployed = new Set(["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "partner"].filter((c) => manifest(c).api.deployed === false));
-  assert.ok(notDeployed.has("partner")); for (const t of tools) if (notDeployed.has(t["x-hub"].product)) assert.ok(t.description.startsWith("NOT DEPLOYED. "), t.name);
-  const byId = new Map(tools.map((t) => [t.name, t])); for (const o of ops(openapi)) { const t = byId.get(o.operationId); if (t && notDeployed.has(t["x-hub"].product)) assert.ok(o.description.startsWith("NOT DEPLOYED. "), o.operationId); }
-  assert.ok(tools.filter((t) => t["x-hub"].product === "partner").length === 15);
+  const undeployed = new Set(ALL.filter((c) => manifest(c).api.deployed !== true)); const prefixed = (d) => d.startsWith("NOT DEPLOYED. ");
+  const belongs = tools.filter((t) => undeployed.has(t["x-hub"].product)).length; assert.ok(belongs > 0 && belongs < tools.length, "some products are deployed and some are not, or this test proves nothing");
+  assert.equal(tools.filter((t) => prefixed(t.description)).length, belongs);
+  for (const t of tools) assert.equal(prefixed(t.description), undeployed.has(t["x-hub"].product), t.name + " (" + t["x-hub"].product + ")");
+  const byId = new Map(tools.map((t) => [t.name, t])); const all = ops(openapi); assert.ok(all.length > 0);
+  for (const o of all) { const t = byId.get(o.operationId); assert.ok(t, o.operationId); assert.equal(prefixed(o.description), undeployed.has(t["x-hub"].product), o.operationId); }
+  assert.equal(all.filter((o) => prefixed(o.description)).length, all.filter((o) => undeployed.has(byId.get(o.operationId)["x-hub"].product)).length);
+  for (const c of ALL) assert.equal(tools.filter((t) => t["x-hub"].product === c).length, manifest(c).actions.length, c);
+});
+
+test("F2 (round-4 follow-up): api.deployed is decided per product WITH EVIDENCE: three products are proven by a dated GET with a URL and status, the rest stay false and say they could not confirm it", () => {
+  for (const c of ALL) {
+    const m = manifest(c); const proof = m.api.deployed_proof;
+    if (EVIDENCE[c]) { assert.equal(m.api.deployed, true, c); assert.equal(proof.http_status, EVIDENCE[c][0], c); assert.equal(proof.url, EVIDENCE[c][1], c); assert.match(proof.checked_on, /^2026-11-1[0-9]$/); assert.ok(proof.url.startsWith(m.api.origin), c + ": the proof URL is under the product's own origin"); assert.match(proof.how, /does not show that any single function works|does not show that any function works/, c + ": says what the probe does not prove"); }
+    else { assert.equal(m.api.deployed, false, c); assert.equal(proof, undefined, c); }
+  }
+  for (const c of ["bingo", "tictactoe", "snakesladders", "luckbychance"]) assert.match(manifest(c).api.where, /COULD NOT CONFIRM IT IS LIVE/, c);
+  assert.match(manifest("partner").api.where, /NOTHING IS DEPLOYED/); assert.match(manifest("tambola").api.where, /not deployed yet/);
+});
+
+test("F2 (round-4 follow-up): a proof must name a URL under the product's own origin and an HTTP status; a proof about someone else's address is refused", () => {
+  const ws = (m) => { try { built(m); return null; } catch (e) { return e.message; } };
+  const m = manifest("compliance"); m.api.deployed_proof.url = "https://elsewhere.example.invalid/api/v1/openapi.json"; assert.match(ws(m) ?? "", /not under the product's own api\.origin/);
+  const n = manifest("compliance"); delete n.api.deployed_proof.http_status; assert.match(ws(n) ?? "", /http_status/);
 });
 
 test("M2: the games' size_speed card says the price changes, and its money review is specific to it (not the stock sentence)", () => {
