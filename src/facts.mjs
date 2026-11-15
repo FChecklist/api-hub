@@ -11,6 +11,10 @@ export const FACT_REPOS = {
   tambola: [process.env.CT_GAME_TAMBOLA, "C:/ct/tambola-live-check", "C:/ct/tambola"],
   "veridian-dpdp": [process.env.CT_DPDP, "C:/ct/veridian-dpdp"],
   "compliance-tracker": [process.env.CT_COMPLIANCE_TRACKER, "C:/ct/ct"],
+  bingo: [process.env.CT_GAME_BINGO, "C:/ct/bingo"],
+  tictactoe: [process.env.CT_GAME_TICTACTOE, "C:/ct/tictactoe"],
+  snakesladders: [process.env.CT_GAME_SNAKESLADDERS, "C:/ct/snakesladders"],
+  luckbychance: [process.env.CT_GAME_LUCKBYCHANCE, "C:/ct/luckbychance"],
 };
 export const findRepo = (name) => (FACT_REPOS[name] ?? []).filter(Boolean).find((d) => existsSync(resolve(d, ".git"))) ?? null;
 

@@ -94,7 +94,7 @@
         "where": {
           "type": "object", "additionalProperties": false, "required": ["api", "roles", "key_levels"],
           "properties": {
-            "api": { "type": "object", "additionalProperties": false, "required": ["method", "path"], "properties": { "method": { "enum": ["GET", "POST"] }, "path": { "type": "string", "pattern": "^/" } } },
+            "api": { "type": "object", "additionalProperties": false, "required": ["method", "path"], "properties": { "method": { "enum": ["GET", "POST", "PATCH"] }, "path": { "type": "string", "pattern": "^/" } } },
             "roles": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 } },
             "key_levels": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["prefix", "may"], "properties": { "prefix": { "type": "string", "pattern": "^([a-z]{2,6}_|level[0-9])$" }, "may": { "enum": ["do", "ask_only", "no"] } } } },
             "product_screen": { "type": ["string", "null"] }
@@ -116,7 +116,7 @@
                 "properties": {
                   "n": { "type": "integer", "minimum": 1 },
                   "step": { "type": "string", "minLength": 8 },
-                  "example_call": { "type": "object", "additionalProperties": false, "required": ["method", "path", "headers"], "properties": { "method": { "enum": ["GET", "POST"] }, "path": { "type": "string" }, "headers": { "type": "array", "items": { "type": "string" } }, "body": { "type": ["object", "null"] } } },
+                  "example_call": { "type": "object", "additionalProperties": false, "required": ["method", "path", "headers"], "properties": { "method": { "enum": ["GET", "POST", "PATCH"] }, "path": { "type": "string" }, "headers": { "type": "array", "items": { "type": "string" } }, "body": { "type": ["object", "null"] } } },
                   "example_answer": { "type": "object", "description": "What the answer looks like (shape and a plain example)." }
                 }
               }
