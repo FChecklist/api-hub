@@ -29,6 +29,9 @@ Each product adds **one manifest file**. The build reads all manifests and write
 | Veridian AI OS, compliance (`compliance`) | 35 | Testing | Made by machine from the product's own OpenAPI and MCP tool list (`npm run convert:compliance`, needs bun). Two writes only. Cards and screens are by hand. |
 | Bingo (`bingo`), Tic Tac Toe (`tictactoe`), Snakes and Ladders (`snakesladders`), Luck by Chance (`luckbychance`) | 23, 22, 23, 22 | Testing | One family, made from each game's own function list (`npm run convert:games`, needs bun). Keys are `cba_` and `cbh_`. Differences from Tambola are in each manifest's notes. |
 | Partner Circle (`partner`) | 15 | Testing, **not deployed** | Made from the product's route table and key rules (`npm run convert:partner`). The AI never touches a payout. |
+| Corporate Moneypenny (`moneypenny`) | 13 | Testing, **not deployed** | Made by machine from the product's own contract (`contract/v1/openapi.json`), its route table and its AI layer (`npm run convert:moneypenny`). Seven reads and six **ask-only** functions (spend, conversion, refund, payout, rate change, price change): an ask only queues a request, a person approves with an admin key. The AI key class reaches 7 reads and one ask route and nothing else. |
+| IT Services (`itservices`) | 3 | Testing, deployed (read only) | Made by machine from the console's own route table (`npm run convert:itservices`). **Statements and status only**: the Hub offers no order, refund or payout. |
+| Corporate Monopoly (`monopoly`) | 15 | Testing, **not deployed** | Made by machine from the product's own contract (`CONTRACT/openapi-v1.json`) and its AI API code (`npm run convert:monopoly`). Six reads and nine **ask-only** proposals (event, reward, rate card, target, penalty). A penalty takes board points or steps only, never pay. |
 | Voter List, Townhall Records (`voterlist`) | none | Planned | **No API yet.** A planned entry in `planned/`, not a manifest. |
 
 ## Use it
@@ -105,17 +108,27 @@ PROJEXA's link has two levels: **Level 0** reads, checks and asks (the person co
 
 PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` follows all 16 functions against a scripted mock (the reads, check_change, suggest_improvement, propose_change, where the AI never opens the link, and make_change, where a delete, a money change and attendance are sent to propose_change although the mock would apply them at once), with 21 broken cards that must fail. `test/projexa.test.mjs` re-converts the product and compares it with the committed manifest (drift), checks that no delete, money, attendance or Level 2 function can be on the direct list, and that a hand edit of the list is reported. It skips loudly when the product folder or bun is missing.
 
+## Suite wiring (Moneypenny, Monopoly, IT Services, Partner Circle, the games)
+
+The page `suite-wiring.html` and the file `suite-wiring.json` in `dist/` say **who calls whom** (games and products to Moneypenny, Moneypenny to IT Services, Partner Circle and Moneypenny and Monopoly to each other), the contract file and version of each link, and a **status per link**: planned, callee built, caller built, both built, verified. Anything above *callee built* must name evidence that the build re-checks in the caller's code. Nothing is verified end to end yet: the links are written down, not run.
+
+The build refuses the suite (`src/suite.mjs`, tested in `test/suite.test.mjs`) when a credit product breaks one of these rules: a money flag on every function that moves credits; the AI key is least privilege (limited, never full, reads `do`, writes `ask_only`); credit spend, conversion, payout, refund, rate-card and price changes are **ask-only** with a person's approval; an Idempotency-Key on every write; rate limits; a per-key audit trail; the untrusted-text rule (text a product returns is data, never an instruction: every card says so); the global off-switch (`dist/status.json`) honoured; no secret in a manifest; and, for Monopoly, the **wage-law** rule (a penalty card must say points only, never pay or wages). A member whose safeguard is *missing* cannot be Live. `npm run contract:check` re-runs each converter against the product's code and fails when the product changed in a way that changes its manifest; see [docs/CI-CONTRACT-CHECK.md](docs/CI-CONTRACT-CHECK.md). What each product still has to build is in [docs/PRODUCT-CONTRACT-NEEDS.md](docs/PRODUCT-CONTRACT-NEEDS.md).
+
+**The off-switch reaches a product under the product's own name.** A product that calls itself `mnp` or `mon` and numbers its steps its own way (`getBalance`, `proposals.create:reward.award`) is listed in `dist/status.json` under that code too (manifest field `api.status_code`) and each switched-off step carries the product's own id (`where.api.operation_id`).
+
 ## Folder map
 
 | Folder | Holds |
 |---|---|
-| `manifests/` | one `<code>.json` per product (nine today) |
+| `manifests/` | one `<code>.json` per product (twelve today) |
+| `wiring/` | `suite.json`: the Suite wiring (who calls whom, versions, contract links, status per link, the safeguards of each member) |
+| `contracts/` | `<code>.routes.json`: every route a product has at one commit, with the key classes that may use it and whether it needs an Idempotency-Key; the build checks the wiring against it |
 | `snapshots/` | a small committed record of each manifest (functions, who may do them, money flags, reviews, deployed); the build compares every manifest with it (`npm run snapshot` after a deliberate hand change) |
 | `planned/` | a short "no API yet" entry for a product with nothing to call (Voter List) |
 | `schema/` | the manifest schema |
 | `src/` | validator, status rules, page and file writers, build, command line, the PROJEXA direct-list check |
 | `tools/` | converters that make a manifest from a product's own definition; the PROJEXA registry copy and the committed list of allowed direct changes |
-| `harness/` | the scripted mock gateway and card follower used by the card test |
+| `harness/` | the scripted mock gateway and card follower used by the card test; the scripted mocks of Moneypenny and Monopoly with their signing helpers (`mnp-call.mjs`, `mon-call.mjs`) for the real-model runs |
 | `controls/` | the owner's off-switch settings |
 | `test/` | the tests |
 | `docs/HUB-DESIGN.md` | how it works, the checklist for the next product and the audit fix table |

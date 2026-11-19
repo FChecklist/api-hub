@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "title": "Suite wiring",
+  "groups": {
+    "games": [
+      "tambola",
+      "bingo",
+      "tictactoe",
+      "snakesladders",
+      "luckbychance"
+    ]
+  },
+  "members": {
+    "moneypenny": {
+      "name": "Corporate Moneypenny",
+      "role": "The credit register: keeps every person's credits, the price list, the earning rules and the conversion requests. Every product reaches it by signed API; it never calls the payment system itself except through one adapter. An AI reaches it with its own key type, which can read and can only ASK (a person approves).",
+      "kind": "credit_ledger",
+      "rules": [
+        "money_flag",
+        "keys_least_privilege",
+        "ask_only_money",
+        "idempotency",
+        "rate_limits",
+        "audit_log",
+        "untrusted_text",
+        "off_switch"
+      ],
+      "contract": {
+        "repo": "moneypenny",
+        "file": "contract/v1/openapi.json",
+        "routes_file": "contracts/moneypenny.routes.json",
+        "version": "0.1.0"
+      },
+      "safeguards": {
+        "idempotency": {
+          "state": "built",
+          "fact": "writes_need_idempotency_key",
+          "note": "Every write route needs an Idempotency-Key, and a repeated key with a different request is refused."
+        },
+        "rate_limits": {
+          "state": "built",
+          "fact": "calls_per_minute_are_counted",
+          "note": "Signed calls are counted per key per minute and answered 429 above the tenant's limit."
+        },
+        "audit_log": {
+          "state": "built",
+          "fact": "audit_names_the_key",
+          "note": "Each change is written to a hash-chained audit log with the id of the key that made it."
+        },
+        "off_switch": {
+          "state": "built",
+          "fact": "ai_can_be_switched_off",
+          "note": "The product reads the Hub's dist/status.json under the code mnp, with each step's own operation id, and refuses every change when it says Off or read-only or cannot be read. The Worker plugs the status source in only when MNP_STATUS_URL is set at deploy; nothing is deployed, so it has not been seen working."
+        }
+      }
+    },
+    "itservices": {
+      "name": "IT Services",
+      "role": "The central payment service and ledger: takes the real payments, records payouts by hand, and tells Moneypenny when a payment is verified. READ-ONLY for an AI.",
+      "kind": "credit_ledger",
+      "rules": [
+        "money_flag",
+        "keys_least_privilege",
+        "ask_only_money",
+        "idempotency",
+        "rate_limits",
+        "audit_log",
+        "untrusted_text",
+        "off_switch"
+      ],
+      "contract": {
+        "repo": "itservices-console",
+        "file": "docs/CENTRAL_PAYMENT_SERVICE.md",
+        "routes_file": "contracts/itservices.routes.json",
+        "version": "unversioned (read at the commit in the manifest)"
+      },
+      "safeguards": {
+        "read_only_key": {
+          "state": "missing",
+          "note": "IT Services has ONE owner key that reads the ledger and also records expenses and payout steps. A separate read-only statement key must be made before an AI can read a statement safely. Until then only the status check is usable."
+        },
+        "idempotency": {
+          "state": "not_applicable",
+          "note": "An AI makes no write here: every write route is excluded from the Hub."
+        },
+        "rate_limits": {
+          "state": "missing",
+          "note": "The Hub found no per-key call counter in the ledger route's code (it did not read the whole product). A limit must be added before an AI reads statements."
+        },
+        "audit_log": {
+          "state": "not_applicable",
+          "note": "An AI makes no change here, so there is no AI change to log. The product's own owner actions are outside this Hub."
+        },
+        "off_switch": {
+          "state": "missing",
+          "note": "The product does not read the Hub's dist/status.json. The owner stops an AI by withholding the statement key."
+        }
+      }
+    },
+    "monopoly": {
+      "name": "Corporate Monopoly",
+      "role": "The office target and reward game. It stores no credit balances: it asks Moneypenny. It also holds penalty rules, which may only ever take points, never pay or wages.",
+      "kind": "credit_ledger",
+      "rules": [
+        "money_flag",
+        "keys_least_privilege",
+        "ask_only_money",
+        "idempotency",
+        "rate_limits",
+        "audit_log",
+        "untrusted_text",
+        "off_switch",
+        "wage_law"
+      ],
+      "contract": {
+        "repo": "monopoly",
+        "file": "CONTRACT/openapi-v1.json",
+        "routes_file": "contracts/monopoly.routes.json",
+        "version": "1.0.0"
+      },
+      "safeguards": {
+        "read_only_key": {
+          "state": "built",
+          "fact": "key_classes_are_separate",
+          "note": "An AI is given one key of the class ai_read: it reads six summaries and may only ASK through one route. Every other route answers scope_denied to it."
+        },
+        "idempotency": {
+          "state": "built",
+          "fact": "writes_need_idempotency_key",
+          "note": "Every write needs an Idempotency-Key of 8 to 100 characters; the same key with a different request is refused."
+        },
+        "rate_limits": {
+          "state": "built",
+          "fact": "calls_per_minute_are_counted",
+          "note": "An AI key may make 30 calls a minute, every other class 120; over the limit the product answers 429."
+        },
+        "audit_log": {
+          "state": "built",
+          "fact": "audit_records_refusals_and_changes",
+          "note": "Changes, and the refusals of a known key, are written to the product's hash-chained audit trail with the key. Not confirmed: that every plain read through an AI key is logged."
+        },
+        "off_switch": {
+          "state": "built",
+          "fact": "ai_can_be_switched_off",
+          "note": "The code stops AI keys and writes when the company's AI switch is off, the platform kill switch is set, or the Hub's status file says Off or read-only or cannot be read. The status file is read only when HUB_STATUS_URL is set at deploy; nothing is deployed yet."
+        },
+        "wage_law_card": {
+          "state": "built",
+          "fact": "penalties_are_points_only",
+          "note": "Both penalty cards say: points or steps only, never pay, wages, salary or a deduction; a person decides with notice and a right to appeal. The product refuses an AI penalty proposal that touches pay or credits. A person in HR may use a credits penalty (earned, unspent credits; off by default) in the product itself; the Hub offers an AI no way to propose it."
+        }
+      }
+    },
+    "partner": {
+      "name": "Partner Circle",
+      "role": "Partners, links, commissions and payouts. Its commissions and payouts stay in its own records today; it has no call to Moneypenny or Monopoly in its code yet.",
+      "kind": "other",
+      "rules": [
+        "untrusted_text",
+        "rate_limits",
+        "off_switch"
+      ],
+      "contract": {
+        "repo": "partner-circle",
+        "file": "src/app.js",
+        "routes_file": null,
+        "version": "unversioned (read at the commit in the manifest)"
+      },
+      "safeguards": {
+        "off_switch": {
+          "state": "missing",
+          "note": "Not connected to the Hub's status file, and the product is not deployed."
+        }
+      }
+    }
+  },
+  "links": [
+    {
+      "id": "games_to_moneypenny",
+      "from": "games",
+      "to": "moneypenny",
+      "status": "callee_built",
+      "what": "A game's server spends a person's credits on an item and reports earning events (for example a first game created) to Moneypenny.",
+      "calls": [
+        {
+          "route": "POST /v1/spend/reserve_item",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/event",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "GET /v1/balance",
+          "key": "read"
+        }
+      ],
+      "contract": {
+        "repo": "moneypenny",
+        "file": "API.md",
+        "version": "0.1.0"
+      },
+      "note": "Moneypenny has the routes. A search of the Bingo, Corporate Games and IT Services code on 17 Nov 2026 found no caller yet."
+    },
+    {
+      "id": "itservices_to_moneypenny",
+      "from": "itservices",
+      "to": "moneypenny",
+      "status": "callee_built",
+      "what": "After IT Services verifies a payment it tells Moneypenny to credit what was bought (its own purchase key), and later records money refunds and chargebacks.",
+      "calls": [
+        {
+          "route": "POST /v1/credit_purchase",
+          "key": "purchase",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/rail/confirm",
+          "key": "purchase",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/refund",
+          "key": "purchase",
+          "idempotency_key": true
+        }
+      ],
+      "contract": {
+        "repo": "moneypenny",
+        "file": "API.md",
+        "version": "0.1.0"
+      },
+      "note": "Moneypenny has the routes. IT Services' code has no call to it yet."
+    },
+    {
+      "id": "moneypenny_to_itservices",
+      "from": "moneypenny",
+      "to": "itservices",
+      "status": "planned",
+      "what": "Moneypenny's payment-rail adapter opens a credit-buying order at IT Services and later hands it an approved cash instruction. Today only a stub rail is connected, which moves nothing.",
+      "calls": [],
+      "contract": {
+        "repo": "moneypenny",
+        "file": "src/rail.js",
+        "version": "0.1.0"
+      },
+      "note": "IT Services records payouts by hand and has no payout execution connected."
+    },
+    {
+      "id": "partner_to_moneypenny",
+      "from": "partner",
+      "to": "moneypenny",
+      "status": "callee_built",
+      "what": "Partner Circle reports commission-earning sales (with the sale's real payment id) and shows a partner's balance on its dashboard.",
+      "calls": [
+        {
+          "route": "POST /v1/event",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "GET /v1/balance",
+          "key": "read"
+        }
+      ],
+      "contract": {
+        "repo": "moneypenny",
+        "file": "API.md",
+        "version": "0.1.0"
+      },
+      "note": "Moneypenny has the routes. Partner Circle's code has no call to it yet."
+    },
+    {
+      "id": "moneypenny_to_partner",
+      "from": "moneypenny",
+      "to": "partner",
+      "status": "planned",
+      "what": "Moneypenny sends signed events (a commission reversed, credits added) to an address Partner Circle gives it.",
+      "calls": [],
+      "contract": {
+        "repo": "moneypenny",
+        "file": "API.md (Webhooks)",
+        "version": "0.1.0"
+      },
+      "note": "Partner Circle has no receiving address for them yet."
+    },
+    {
+      "id": "partner_to_monopoly",
+      "from": "partner",
+      "to": "monopoly",
+      "status": "callee_built",
+      "what": "Partner Circle's dashboard reads the company-level Monopoly widgets: period targets with people on target, what was counted this month, and the board summary.",
+      "calls": [
+        {
+          "route": "GET /api/v1/widgets/targets",
+          "key": "read"
+        },
+        {
+          "route": "GET /api/v1/widgets/achievements",
+          "key": "read"
+        },
+        {
+          "route": "GET /api/v1/widgets/board-summary",
+          "key": "read"
+        }
+      ],
+      "contract": {
+        "repo": "monopoly",
+        "file": "CONTRACT/openapi-v1.json",
+        "version": "1.0.0"
+      },
+      "note": "Monopoly has the three widget routes for Partner Circle's dashboard (class read; they are not offered to an AI by the Hub, which uses the ai_read routes instead). A search of Partner Circle's code found no call to them yet."
+    },
+    {
+      "id": "monopoly_to_moneypenny",
+      "from": "monopoly",
+      "to": "moneypenny",
+      "status": "both_built",
+      "what": "Monopoly asks Moneypenny to hold, spend, buy and reward credits for a person, through its one provider adapter, with an api key. It stores no balances itself.",
+      "calls": [
+        {
+          "route": "GET /v1/balance",
+          "key": "api"
+        },
+        {
+          "route": "POST /v1/credit",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/spend/reserve_item",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/spend/capture",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/spend/release",
+          "key": "api",
+          "idempotency_key": true
+        },
+        {
+          "route": "POST /v1/buy_credits",
+          "key": "api",
+          "idempotency_key": true
+        }
+      ],
+      "contract": {
+        "repo": "monopoly",
+        "file": "CONTRACT/MAPPING-MONEYPENNY.md",
+        "version": "1.0.0"
+      },
+      "caller_evidence": [
+        {
+          "repo": "monopoly",
+          "file": "src/provider/moneypenny.js",
+          "commit": "d032497",
+          "marker": "'POST', '/v1/credit'"
+        },
+        {
+          "repo": "monopoly",
+          "file": "src/provider/moneypenny.js",
+          "commit": "d032497",
+          "marker": "'POST', '/v1/spend/reserve_item'"
+        },
+        {
+          "repo": "monopoly",
+          "file": "src/provider/moneypenny.js",
+          "commit": "d032497",
+          "marker": "headers['idempotency-key']"
+        }
+      ],
+      "note": "Both sides are built. NOT verified: Monopoly's own tests run its adapter against a FAKE Moneypenny; the live contract test (test/contract-live.test.js) needs a real Moneypenny test tenant and has not been run. Moneypenny does not yet reach this link through the AI key: the adapter holds an api key, which an AI never does."
+    },
+    {
+      "id": "hub_status_to_moneypenny",
+      "from": "hub",
+      "to": "moneypenny",
+      "status": "caller_built",
+      "what": "Moneypenny's Worker reads the Hub's dist/status.json (MNP_STATUS_URL) and refuses changes when the Hub says Off or read-only, or when the file cannot be read.",
+      "calls": [
+        {
+          "route": "GET /v1/balance",
+          "key": "ai_read"
+        }
+      ],
+      "contract": {
+        "repo": "api-hub",
+        "file": "dist/status.json",
+        "version": "1"
+      },
+      "note": "Built in the product's code; read only when MNP_STATUS_URL is set at deploy. Nothing is deployed, so it has not been seen working. The product's six asks share one operation id (aiAsk), so one switched off switches all six off.",
+      "caller_evidence": [
+        {
+          "repo": "moneypenny",
+          "file": "src/worker.js",
+          "commit": "f9a8028",
+          "marker": "MNP_STATUS_URL (a plain variable, not a secret) points at the Hub's status.json"
+        }
+      ]
+    },
+    {
+      "id": "hub_status_to_itservices",
+      "from": "hub",
+      "to": "itservices",
+      "status": "planned",
+      "what": "IT Services' read gateway reads the Hub's dist/status.json and stops when the Hub says Off or read-only.",
+      "calls": [],
+      "contract": {
+        "repo": "api-hub",
+        "file": "dist/status.json",
+        "version": "1"
+      },
+      "note": "Not built in IT Services: listed as an open requirement."
+    },
+    {
+      "id": "hub_status_to_monopoly",
+      "from": "hub",
+      "to": "monopoly",
+      "status": "caller_built",
+      "what": "Monopoly's AI API reads the Hub's dist/status.json (HUB_STATUS_URL) and stops AI keys and writes when the Hub says Off or read-only, or when the file cannot be read.",
+      "calls": [
+        {
+          "route": "GET /api/v1/status",
+          "key": "ai_read"
+        }
+      ],
+      "contract": {
+        "repo": "api-hub",
+        "file": "dist/status.json",
+        "version": "1"
+      },
+      "note": "Monopoly's code reads the status file when HUB_STATUS_URL is set at deploy; nothing is deployed, so it has not been seen working. The Hub lists the product under the code mon, with each step's own id.",
+      "caller_evidence": [
+        {
+          "repo": "monopoly",
+          "file": "src/aiapi.js",
+          "commit": "d032497",
+          "marker": "The Hub status file could not be read. AI keys and writes fail closed."
+        }
+      ]
+    }
+  ]
+}

@@ -25,12 +25,17 @@ export function computeStatus(manifests, controlsRaw) {
     const effective = c.hub_mode === "off" ? "Off" : o.status ?? declared;
     const mode = effective === "Off" ? "off" : c.hub_mode === "read_only" ? "read_only" : "on";
     const known = new Set(m.actions.map((a) => a.id));
+    // a product whose own code names its steps differently (Moneypenny: getBalance; Monopoly: proposals.create:reward.award) is told BOTH names, so a switched-off step stops there too
+    const opOf = new Map(m.actions.filter((a) => a.where?.api?.operation_id).map((a) => [a.id, a.where.api.operation_id]));
+    const off = o.disabled_actions.filter((id) => known.has(id));
     products[m.code] = {
       name: m.name, declared_status: declared, status: effective, mode,
       reads_allowed: mode !== "off", writes_allowed: mode === "on",
-      disabled_actions: o.disabled_actions.filter((id) => known.has(id)),
+      disabled_actions: [...new Set([...off, ...off.map((id) => opOf.get(id)).filter(Boolean)])].sort(),
       reason: c.hub_mode === "off" ? "The whole Hub is switched off." : effective === "Off" ? (o.status === "Off" ? "The owner switched this product off." : "The product's manifest says Off.") : mode === "read_only" ? "The Hub is read-only: nothing can be changed." : null,
     };
+    // the product's own gateway looks itself up by its own short code: list it there too, so a product switched off here is really switched off there
+    const alias = m.api?.status_code; if (alias && alias !== m.code && !products[alias]) products[alias] = { ...products[m.code], alias_of: m.code };
   }
   return {
     schema_version: 1,

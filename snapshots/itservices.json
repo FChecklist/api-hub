@@ -1,0 +1,63 @@
+{
+  "code": "itservices",
+  "status": "Testing",
+  "api": {
+    "auth": "bearer_key",
+    "origin": "https://itservices-rajat-agarwal.pages.dev",
+    "base_path": "/api/pay",
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-11-17",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://itservices-rajat-agarwal.pages.dev/api/pay/ping",
+      "http_status": 200,
+      "how": "A plain GET with no key returned HTTP 200 and the service's own JSON {ok: true, service: IT Services payments}. That shows the service answers at its address; it does not show that any statement works, and the Hub has not read one."
+    }
+  },
+  "keys": [
+    "its_:limited"
+  ],
+  "actions": [
+    {
+      "id": "service_status",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/pay/ping",
+      "may": [
+        "its_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "read_statement",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/pay/ledger",
+      "may": [
+        "its_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "check_ledger_problems",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/pay/ledger",
+      "may": [
+        "its_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads a list of problems and moves nothing."
+      }
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "code": "monopoly",
+  "status": "Testing",
+  "api": {
+    "auth": "signed_hmac",
+    "origin": null,
+    "base_path": "/",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "fk_:limited"
+  ],
+  "actions": [
+    {
+      "id": "get_status",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/status",
+      "may": [
+        "fk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_board_summary",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/board/summary",
+      "may": [
+        "fk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_targets",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/targets",
+      "may": [
+        "fk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads company counts and moves nothing."
+      }
+    },
+    {
+      "id": "list_achievements",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/achievements",
+      "may": [
+        "fk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "list_my_proposals",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "get_my_proposal",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/api/v1/proposals/{id}",
+      "may": [
+        "fk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "ask_event_submit",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_event_approve",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_event_reject",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_reward_award",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "ask_reward_reverse",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "ask_ratecard_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_target_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_penalty_proposal",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_penalty_rule_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "may": [
+        "fk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    }
+  ]
+}

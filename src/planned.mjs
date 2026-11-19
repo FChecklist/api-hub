@@ -27,7 +27,7 @@ export function validatePlanned(e, { manifestCodes = [] } = {}) {
   if (e.nothing_to_call !== true) bad("nothing_to_call", "must be true: a planned entry has nothing to call");
   for (const k of FORBIDDEN) if (k in e) bad(k, "a planned entry has no functions, key, address or limits: it must not carry this. When the product really has an API, write a real manifest instead");
   const c = e.checked;
-  if (!c || typeof c !== "object" || !str(c.repo, 2) || !/^[0-9a-f]{7,40}$/.test(c.commit ?? "") || !/^\d{4}-\d{2}-\d{2}$/.test(c.on ?? "") || !str(c.what, 20)) bad("checked", "must say which repo and commit the Hub read, on what date, and what it looked for");
+  if (!c || typeof c !== "object" || !str(c.repo, 2) || !(/^[0-9a-f]{7,40}$/.test(c.commit ?? "") || (c.commit === null && c.uncommitted === true)) || !/^\d{4}-\d{2}-\d{2}$/.test(c.on ?? "") || !str(c.what, 20)) bad("checked", "must say which repo and commit the Hub read, on what date, and what it looked for");
   for (const [i, f] of (e.facts ?? []).entries()) {
     if (!str(f?.id, 3) || !str(f?.line, 20) || !str(f?.limits, 20) || !Array.isArray(f?.evidence) || !f.evidence.length) { bad(`facts[${i}]`, "needs id, line, limits and at least one piece of evidence"); continue; }
     for (const p of checkFactEvidence(f)) bad(`facts[${i}]`, p);

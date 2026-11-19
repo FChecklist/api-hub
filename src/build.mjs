@@ -7,6 +7,8 @@ import { findSecrets } from "./secrets.mjs";
 import { computeStatus } from "./status.mjs";
 import { hubPage, productPage, llmsTxt, openapi, mcpTools, exampleSvg, plannedPage } from "./render.mjs";
 import { validatePlannedAll, plannedStatus } from "./planned.mjs";
+import { suiteProblems, suiteJson, suiteHtml } from "./suite.mjs";
+import { page } from "./render.mjs";
 
 export class BuildError extends Error { constructor(problems) { super(`The Hub was not built: ${problems.length} problem(s)\n` + problems.map((p) => `  - ${p.file}: ${p.where}: ${p.problem}`).join("\n")); this.problems = problems; } }
 
@@ -21,11 +23,17 @@ export function scanDir(dir, base = dir) {
   return leaks;
 }
 
-export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir = resolve(manifestsDir, "..", "planned"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
+export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir = resolve(manifestsDir, "..", "planned"), wiringPath = resolve(manifestsDir, "..", "wiring", "suite.json"), contractsDir = resolve(manifestsDir, "..", "contracts"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
   const results = validateAll(manifestsDir, { snapshotsDir: resolve(manifestsDir, "..", "snapshots") === resolve(ROOT, "snapshots") || existsSync(resolve(manifestsDir, "..", "snapshots")) ? resolve(manifestsDir, "..", "snapshots") : null });
   const problems = results.flatMap((r) => r.problems.map((p) => ({ file: r.file, ...p })));
   const plannedResults = validatePlannedAll(plannedDir, results.map((r) => r.manifest?.code).filter(Boolean));
   problems.push(...plannedResults.flatMap((r) => r.problems.map((p) => ({ file: "planned/" + r.file, ...p }))));
+  // THE SUITE (wiring/suite.json): the safeguard rules for the credit suite's members, and the wiring checked against the manifests and the route inventories. A repo without the file has no suite.
+  let wiring = null;
+  if (existsSync(wiringPath)) {
+    try { wiring = JSON.parse(readFileSync(wiringPath, "utf8")); } catch { problems.push({ file: "wiring/suite.json", where: "(file)", problem: "is not readable JSON" }); }
+    if (wiring) problems.push(...suiteProblems(wiring, { manifests: results.map((r) => r.manifest).filter(Boolean), planned: plannedResults.map((r) => r.entry).filter(Boolean), contractsDir }));
+  }
   if (problems.length) throw new BuildError(problems);
   const planned = plannedResults.map((r) => r.entry);
   // The owner's control file must exist: a missing one is a build error (it would silently mean "on"). An unreadable one switches the Hub OFF (fail safe).
@@ -40,14 +48,15 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir
   const tmpDir = outDir + ".tmp";
   rmSync(tmpDir, { recursive: true, force: true });
   const w = (rel, text) => { const f = resolve(tmpDir, rel); mkdirSync(resolve(f, ".."), { recursive: true }); writeFileSync(f, typeof text === "string" ? text : JSON.stringify(text, null, 2) + "\n"); };
-  w("index.html", hubPage(items, status, { planned }));
+  w("index.html", hubPage(items, status, { planned, suite: Boolean(wiring) }));
+  if (wiring) { const sj = suiteJson(wiring, { manifests, planned, contractsDir }); w("suite-wiring.json", sj); w("suite-wiring.html", suiteHtml(sj, page)); }
   for (const e of planned) { w(`planned/${e.code}.html`, plannedPage(e)); w(`planned/${e.code}.json`, e); }
   for (const { m, st } of items) {
     w(`products/${m.code}.html`, productPage(m, st));
     w(`manifests/${m.code}.json`, m);
     for (const a of m.actions) w(`screens/${m.code}/${a.id}.svg`, exampleSvg(a));
   }
-  w("llms.txt", llmsTxt(items, status, planned));
+  w("llms.txt", llmsTxt(items, status, planned, { suite: Boolean(wiring) }));
   w("openapi.json", openapi(items, status));
   w("mcp-tools.json", mcpTools(items, status));
   w("status.json", status);

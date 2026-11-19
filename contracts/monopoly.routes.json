@@ -1,0 +1,177 @@
+{
+  "repo": "monopoly",
+  "commit": "d056f54142ea",
+  "version": "0.1.0",
+  "contract_version": "1.0.0",
+  "ai_reachable": [
+    "GET /api/v1/achievements",
+    "GET /api/v1/board/summary",
+    "GET /api/v1/proposals",
+    "GET /api/v1/proposals/{id}",
+    "GET /api/v1/status",
+    "GET /api/v1/targets",
+    "POST /api/v1/proposals"
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/status",
+      "keys": [
+        "ai_read",
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/board/summary",
+      "keys": [
+        "ai_read",
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/targets",
+      "keys": [
+        "ai_read",
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/achievements",
+      "keys": [
+        "ai_read",
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/proposals",
+      "keys": [
+        "ai_read",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/proposals",
+      "keys": [
+        "ai_read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/proposals/:id",
+      "keys": [
+        "ai_read",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/events",
+      "keys": [
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/events/cancel",
+      "keys": [
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/widgets/targets",
+      "keys": [
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/widgets/achievements",
+      "keys": [
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/widgets/board-summary",
+      "keys": [
+        "read",
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/ingest/events",
+      "keys": [
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/ingest/tick",
+      "keys": [
+        "event_write",
+        "manager",
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/webhooks/provider",
+      "keys": [
+        "provider_webhook"
+      ],
+      "idempotency_key": true
+    }
+  ]
+}

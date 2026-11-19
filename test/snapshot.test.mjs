@@ -10,7 +10,7 @@ import { snapshotOf, readSnapshot, writeSnapshot } from "../src/snapshot.mjs";
 import { buildHub, BuildError } from "../src/build.mjs";
 import { workspace, tambola, ROOT } from "./helpers.mjs";
 
-const CODES = ["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "partner"];
+const CODES = ["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "partner", "moneypenny", "itservices", "monopoly"];
 const SNAPS = resolve(ROOT, "snapshots");
 const load = (code) => JSON.parse(readFileSync(resolve(ROOT, `manifests/${code}.json`), "utf8"));
 const check = (m, snapshot) => validateManifest(m, undefined, { snapshot }).problems.map((p) => `${p.where}: ${p.problem}`);

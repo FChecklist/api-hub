@@ -1,0 +1,202 @@
+{
+  "code": "moneypenny",
+  "status": "Testing",
+  "api": {
+    "auth": "signed_hmac",
+    "origin": null,
+    "base_path": "/",
+    "deployed": false,
+    "deployed_proof": null
+  },
+  "keys": [
+    "mk_:limited"
+  ],
+  "actions": [
+    {
+      "id": "health",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/health",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads the state of the service."
+      }
+    },
+    {
+      "id": "get_balance",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/balance",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads a balance and moves nothing."
+      }
+    },
+    {
+      "id": "get_quote",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/quote",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads a price and charges nothing."
+      }
+    },
+    {
+      "id": "list_catalogue",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/catalogue",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads the price list."
+      }
+    },
+    {
+      "id": "get_history",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/history",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads the register and moves nothing."
+      }
+    },
+    {
+      "id": "get_reconcile",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/admin/reconcile",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It only reads totals and moves nothing."
+      }
+    },
+    {
+      "id": "list_my_requests",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/ai/approvals",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false
+    },
+    {
+      "id": "ask_spend_on_item",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/ai/ask",
+      "may": [
+        "mk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_conversion",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/ai/ask",
+      "may": [
+        "mk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_order_refund",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/ai/ask",
+      "may": [
+        "mk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "ask_payout_step",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/ai/ask",
+      "may": [
+        "mk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": true
+    },
+    {
+      "id": "ask_rate_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/ai/ask",
+      "may": [
+        "mk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    },
+    {
+      "id": "ask_price_change",
+      "read_write": "write",
+      "method": "POST",
+      "path": "/v1/ai/ask",
+      "may": [
+        "mk_:ask_only"
+      ],
+      "money": "moves_money_or_credit",
+      "money_needs_person": true,
+      "irreversible": false
+    }
+  ]
+}
