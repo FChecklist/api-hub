@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { compare, normalise, checkOne, TARGETS, NOT_COVERED } from "../tools/contract-check.mjs";
+import { compare, compareRoutes, normalise, checkOne, TARGETS, NOT_COVERED } from "../tools/contract-check.mjs";
 import { ROOT } from "./helpers.mjs";
 
 const mnp = () => JSON.parse(readFileSync(resolve(ROOT, "manifests/moneypenny.json"), "utf8"));
@@ -43,4 +43,27 @@ test("against the real Monopoly folder the committed manifest is OK or only COMM
 
 test("against the real Moneypenny folder the committed manifest is OK or only COMMIT MOVED (never DRIFT or REFUSED)", { skip: !existsSync("C:/ct/moneypenny/.git") }, () => {
   const r = checkOne("moneypenny"); assert.ok(["OK", "COMMIT MOVED"].includes(r.verdict), JSON.stringify(r));
+});
+
+test("audit fix: a change in the route table (contracts/*.routes.json) is DRIFT even when the manifest is identical", () => {
+  const read = (c) => JSON.parse(readFileSync(resolve(ROOT, "contracts", `${c}.routes.json`), "utf8"));
+  const a = read("moneypenny");
+  const same = read("moneypenny"); same.commit = "ffffffffffff";
+  assert.equal(compareRoutes(a, same), null, "a newer commit alone is not drift");
+  const key = read("moneypenny"); key.routes[0].keys = [...key.routes[0].keys, "ai_read"];
+  assert.match(compareRoutes(a, key), /differs/);
+  const dropped = read("moneypenny"); dropped.routes.pop();
+  assert.match(compareRoutes(a, dropped), /differs/);
+  const reach = read("moneypenny"); reach.ai_reachable = [...reach.ai_reachable, "POST /v1/admin/x"];
+  assert.match(compareRoutes(a, reach), /AI-reachable set or the version|differs/);
+  const m = read("monopoly"); const n = read("monopoly"); n.routes[0].idempotency_key = !n.routes[0].idempotency_key;
+  assert.match(compareRoutes(m, n), /differs/);
+});
+
+test("audit fix: the Suite wiring page shows 'both built' as NOT verified (it must not look as finished as 'verified')", () => {
+  const built = resolve(ROOT, "dist/suite-wiring.html");
+  if (!existsSync(built)) return; // the build writes it; the full suite builds first
+  const html = readFileSync(built, "utf8");
+  assert.match(html, /both built, NOT verified/);
+  assert.doesNotMatch(html, /<span class="badge ">both built/);
 });

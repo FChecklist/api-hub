@@ -29,7 +29,7 @@
     "max_body_bytes": 65536
   },
   "off_switch": {
-    "how": "The product has its own stops: the owner can switch every AI key off (ai_enabled), switch the whole service off (kill_switch), revoke or freeze a key and freeze an account; each works at once. The product also has code that reads the Hub's status file (product code mnp) and stops an AI key when the Hub says Off or read-only, or when the file cannot be read. That code is NOT plugged into the Worker yet (src/worker.js starts the app without a status source), so marking Moneypenny Off in the Hub changes this site only: its page, llms.txt, openapi.json and mcp-tools.json stop offering it. The Suite wiring page lists the gateway reading the status file as OPEN: it must be plugged in before the product can be Live.",
+    "how": "The product has its own stops: the owner can switch every AI key off (ai_enabled), switch the whole service off (kill_switch), revoke or freeze a key and freeze an account; each works at once. The product also reads the Hub's status file (product code mnp, each step by its own operation id) and, when the Hub says Off or read-only, or the file cannot be read, refuses every change (a person can still look). Its Worker plugs the status source in only when the variable MNP_STATUS_URL is set at deploy. NOTHING IS DEPLOYED, so this has not been seen working, and marking Moneypenny Off in the Hub changes this site (its page, llms.txt, openapi.json and mcp-tools.json stop offering it) but reaches the product itself only once MNP_STATUS_URL is set. The six asks share one operation id (aiAsk), so one switched off switches all six off. The Suite wiring page lists this link as caller built, not verified.",
     "gateway_setting": "ai_enabled",
     "status_path": null
   },
@@ -55,7 +55,7 @@
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "This key cannot use this route."
         }
       ]
@@ -68,7 +68,7 @@
         {
           "repo": "moneypenny",
           "file": "src/auth.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "This request was already used."
         }
       ]
@@ -81,13 +81,13 @@
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "idempotency_key_required"
         },
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "This key was used for a different request."
         }
       ]
@@ -100,19 +100,19 @@
         {
           "repo": "moneypenny",
           "file": "src/auth.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "INSERT INTO rate_limit"
         },
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "ai_rate_per_minute"
         },
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "Too many requests. Slow down a little."
         }
       ]
@@ -125,19 +125,19 @@
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "actor: auth.keyId"
         },
         {
           "repo": "moneypenny",
           "file": "src/audit.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "INSERT INTO audit_log"
         },
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "'ai.read' : 'ai.ask'"
         }
       ]
@@ -150,13 +150,13 @@
         {
           "repo": "moneypenny",
           "file": "src/ai.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "Waiting for a person. Nothing has been done."
         },
         {
           "repo": "moneypenny",
           "file": "src/ai.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "Approving runs the action, once, as that person."
         }
       ]
@@ -169,7 +169,7 @@
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "result.untrusted = { note: UNTRUSTED_NOTE"
         }
       ]
@@ -182,19 +182,19 @@
         {
           "repo": "moneypenny",
           "file": "src/api.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "AI access is switched off for this tenant."
         },
         {
           "repo": "moneypenny",
           "file": "src/status.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "If the switch cannot be read (never read yet, or a file with no mode)"
         },
         {
           "repo": "moneypenny",
           "file": "src/worker.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "MNP_STATUS_URL (a plain variable, not a secret) points at the Hub's status.json"
         }
       ]
@@ -207,13 +207,13 @@
         {
           "repo": "moneypenny",
           "file": "src/convert.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "No payout is made by this system."
         },
         {
           "repo": "moneypenny",
           "file": "src/convert.js",
-          "commit": "f9a8028ef9b9",
+          "commit": "2729a42053ab",
           "marker": "Conversion is not switched on."
         }
       ]
@@ -222,7 +222,7 @@
   "source": {
     "repo": "moneypenny",
     "branch": "master",
-    "commit": "f9a8028ef9b9",
+    "commit": "2729a42053ab",
     "notes": "MADE BY MACHINE: the converter (tools/convert-moneypenny.mjs) READ the product's own contract (contract/v1/openapi.json, version 1.0.0), its route table (src/api.js) and its list of askable actions (src/ai.js) at the commit below. It refuses when they disagree, when the product has a route that is neither a function nor on the excluded list, when a key type, method or Idempotency-Key rule changed, when the AI key can reach one more route, or when an AI may ask for something the Hub has no card for. It also wrote contracts/moneypenny.routes.json, the list of every route. WRITTEN BY HAND: the words of the cards and screens, the choice of functions (reads and six ask-only requests for the AI key; everything else not offered), the facts' markers and the limits the Hub asks of an AI. The Hub did not run the product, call it, or see a key."
   },
   "actions": [

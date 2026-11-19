@@ -136,7 +136,8 @@ export function suiteJson(w, { manifests, planned = [], contractsDir = null, bui
   };
 }
 export function suiteHtml(j, page) {
-  const badge = (s) => `<span class="badge ${s === "verified" || s === "both_built" ? "" : "Testing"}">${esc(s)}</span>`;
+  // only "verified" looks finished; "both built" is written and unrun, and says so in the badge itself
+  const badge = (s) => `<span class="badge ${s === "verified" ? "" : "Testing"}">${esc(s === "both_built" ? "both built, NOT verified" : s)}</span>`;
   const rows = j.links.map((l) => `<tr><td>${esc(l.from)}</td><td>&rarr; ${esc(l.to)}</td><td>${esc(l.what)}<br><small>${l.calls.map((c) => `<code>${esc(c.route)}</code> (${esc(c.key ?? "")} key${c.idempotency_key ? ", Idempotency-Key" : ""})`).join(", ")}</small></td><td>${esc(l.contract.repo)}: ${esc(l.contract.file)} <small>v${esc(l.contract.version)}</small></td><td>${badge(l.status)}<br><small>${esc(l.status_means)}</small>${l.note ? `<br><small>${esc(l.note)}</small>` : ""}</td></tr>`).join("");
   const mem = j.members.map((m) => `<section class="card"><h3 style="margin-top:0">${esc(m.name)} <span class="badge ${esc(m.manifest_status)}">${esc(m.manifest_status)}</span></h3><p>${esc(m.role)}</p>
 <p class="muted">${m.has_manifest ? `${m.functions} functions; ${m.deployed ? "deployed" : "NOT deployed"}. ` : "No manifest: nothing can be called. "}Contract: ${esc(m.contract.repo ?? "")} ${esc(m.contract.file ?? "")} ${m.contract.version ? "v" + esc(m.contract.version) : ""} ${m.contract.commit ? "(commit " + esc(m.contract.commit) + ")" : ""}</p>

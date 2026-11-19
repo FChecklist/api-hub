@@ -50,6 +50,16 @@ export function compare(committed, fresh) {
   return { verdict: "DRIFT", detail: `the manifest differs from what the converter now makes at: ${diff.slice(0, 8).join(", ")}${diff.length > 8 ? ` (and ${diff.length - 8} more)` : ""}` };
 }
 
+/** The route table without the commit it was read at. Returns a sentence when the two differ, else null. */
+export function compareRoutes(committed, fresh) {
+  const strip = (r) => { const c = JSON.parse(JSON.stringify(r)); delete c.commit; return c; };
+  if (JSON.stringify(strip(committed)) === JSON.stringify(strip(fresh))) return null;
+  const key = (r) => (r.method && r.path ? `${r.method} ${r.path}` : null);
+  const a = new Map((committed.routes ?? []).map((r) => [key(r), JSON.stringify(r)])); const b = new Map((fresh.routes ?? []).map((r) => [key(r), JSON.stringify(r)]));
+  const changed = [...new Set([...a.keys(), ...b.keys()])].filter((k) => k && a.get(k) !== b.get(k));
+  return `contracts/${committed.repo ?? "?"}.routes.json differs from what the converter now reads${changed.length ? ` at: ${changed.slice(0, 6).join(", ")}${changed.length > 6 ? ` (and ${changed.length - 6} more)` : ""}` : " (not in the route list: the AI-reachable set or the version)"}`;
+}
+
 export function checkOne(code, { source = null } = {}) {
   const t = TARGETS[code]; if (!t) return { code, verdict: "SKIPPED", detail: NOT_COVERED[code] ?? "no converter is registered for it" };
   const dir = [source, ...t.folders].filter(Boolean).find((d) => existsSync(resolve(d, ".git")));
@@ -59,7 +69,14 @@ export function checkOne(code, { source = null } = {}) {
     try { execFileSync("node", [resolve(ROOT, "tools", t.converter), "--source", dir, "--out", out], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], cwd: ROOT }); }
     catch (e) { return { code, verdict: "REFUSED", detail: String(e.stderr || e.message).trim().split("\n")[0].slice(0, 300) }; }
     const fresh = JSON.parse(readFileSync(out, "utf8")); const committed = JSON.parse(readFileSync(resolve(ROOT, "manifests", `${code}.json`), "utf8"));
-    return { code, ...compare(committed, fresh) };
+    const r = compare(committed, fresh);
+    // the route table the Suite wiring check reads (contracts/<code>.routes.json) is checked too: a change there with an identical manifest is still drift
+    const freshRoutes = out.replace(/\.json$/, ".routes.json"); const committedRoutes = resolve(ROOT, "contracts", `${code}.routes.json`);
+    if (r.verdict !== "DRIFT" && existsSync(freshRoutes) && existsSync(committedRoutes)) {
+      const rr = compareRoutes(JSON.parse(readFileSync(committedRoutes, "utf8")), JSON.parse(readFileSync(freshRoutes, "utf8")));
+      if (rr) return { code, verdict: "DRIFT", detail: rr };
+    }
+    return { code, ...r };
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 

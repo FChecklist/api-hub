@@ -53,13 +53,13 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "This key class may not call this route."
         },
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "export const KEY_CLASSES = ['read', 'event_write', 'manager', 'admin']"
         }
       ]
@@ -72,13 +72,13 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "A person must decide this in the admin screen."
         },
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "Only a signed-in human admin can decide a prop"
         }
       ]
@@ -91,7 +91,7 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "Writes need an Idempotency-Key header of 8 to 100 characters"
         }
       ]
@@ -104,13 +104,13 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "export const RATE_LIMITS = { ai_read: 30, other: 120 };"
         },
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "Too many calls this minute for this key class."
         }
       ]
@@ -118,19 +118,19 @@
     {
       "id": "audit_records_refusals_and_changes",
       "line": "Changes, and the refusals of a known key, are written to the product's hash-chained audit trail together with the key.",
-      "limits": "Read from the product's code comment and imports. The Hub did not read a real log, and could not confirm that every plain READ through an AI key is written to it.",
+      "limits": "Read from the product's code (the error path calls the audit function for a known key unless the refusal is a rate-limit flood; the audit function commits a line with the key id). The Hub did not read a real log, and could not confirm that every plain READ through an AI key is written to it.",
       "evidence": [
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
-          "marker": "refusals of a known key are audited too"
+          "commit": "c505465b98ac",
+          "marker": "if (auth && e?.code !== 'rate_limited') { try { await auditV1(ctx, auth.company, auth.key, callerOf(auth.key), op, status); }"
         },
         {
           "repo": "monopoly",
-          "file": "src/audit.js",
-          "commit": "d056f54142ea",
-          "marker": "Append-only, hash-chained audit trail"
+          "file": "src/aiapi.js",
+          "commit": "c505465b98ac",
+          "marker": "await commit(ctx, company.id, 'key:' + key.key_id, 'api.v1.' + op.id,"
         }
       ]
     },
@@ -142,7 +142,7 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "'x-content-trust': 'untrusted-data'"
         }
       ]
@@ -155,19 +155,19 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "The Hub status file could not be read. AI keys and writes fail closed."
         },
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "ctx.env.HUB_STATUS_URL"
         },
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "AI access is switched off for this company."
         }
       ]
@@ -180,19 +180,19 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "const PENALTY_EFFECTS = ['steps_back', 'steps', 'points', 'lane'];"
         },
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "penalty_points_only: [422, 'Penalties are board points or steps only. Never pay, '"
         },
         {
           "repo": "monopoly",
           "file": "src/penalty.js",
-          "commit": "d056f54142ea",
+          "commit": "c505465b98ac",
           "marker": "Never pay, never salary, never a job effect."
         }
       ]
@@ -201,7 +201,7 @@
   "source": {
     "repo": "monopoly",
     "branch": "public-main",
-    "commit": "d056f54142ea",
+    "commit": "c505465b98ac",
     "notes": "MADE BY MACHINE: the converter (tools/convert-monopoly.mjs) READ the product's own contract (CONTRACT/openapi-v1.json, version 1.0.0), its signed-call table (src/api.js) and its key classes and proposal operations (src/aiapi.js) at the commit below. It refuses when they disagree, when an operation has no card and is not on the excluded list, when the AI key class can reach one more route or a write other than the ask, when a proposal operation appears or disappears, or when the AI call limit changes. It also wrote contracts/monopoly.routes.json. WRITTEN BY HAND: the words of the cards and screens, the choice of functions (six reads and nine ask-only proposals; the events routes and the older paths are not offered), the facts' markers and the limits the Hub asks of an AI. The Hub did not run the product, call it, or see a key."
   },
   "actions": [

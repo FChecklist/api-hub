@@ -162,8 +162,10 @@ async function main() {
   writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
   if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) {
     writeSnapshot(m, resolve(ROOT, "snapshots")); mkdirSync(resolve(ROOT, "contracts"), { recursive: true });
-    writeFileSync(resolve(ROOT, "contracts/itservices.routes.json"), JSON.stringify({ repo: "itservices-console", commit: head.slice(0, 12), route_files: x.files }, null, 2) + "\n");
   }
+  // the routes file is written next to --out when it is not the committed manifest, so the contract check can compare it too (tools/contract-check.mjs)
+  const routesPath = resolve(out) === resolve(ROOT, "manifests", m.code + ".json") ? resolve(ROOT, "contracts/itservices.routes.json") : out.replace(/\.json$/, ".routes.json");
+  writeFileSync(routesPath, JSON.stringify({ repo: "itservices-console", commit: head.slice(0, 12), route_files: x.files }, null, 2) + "\n");
   console.log(`Wrote ${out}: ${m.actions.length} functions (all read), ${(m.facts ?? []).length} facts, ${x.files.length} route files inventoried.`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

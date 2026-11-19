@@ -298,7 +298,7 @@ export function convert(x, { source = null, commit = null } = {}) {
     ],
     limits: { per_key_per_minute: 30, writes_per_key_per_minute: 5, max_body_bytes: 65536 },
     off_switch: {
-      how: "The product has its own stops: the owner can switch every AI key off (ai_enabled), switch the whole service off (kill_switch), revoke or freeze a key and freeze an account; each works at once. The product also has code that reads the Hub's status file (product code mnp) and stops an AI key when the Hub says Off or read-only, or when the file cannot be read. That code is NOT plugged into the Worker yet (src/worker.js starts the app without a status source), so marking Moneypenny Off in the Hub changes this site only: its page, llms.txt, openapi.json and mcp-tools.json stop offering it. The Suite wiring page lists the gateway reading the status file as OPEN: it must be plugged in before the product can be Live.",
+      how: "The product has its own stops: the owner can switch every AI key off (ai_enabled), switch the whole service off (kill_switch), revoke or freeze a key and freeze an account; each works at once. The product also reads the Hub's status file (product code mnp, each step by its own operation id) and, when the Hub says Off or read-only, or the file cannot be read, refuses every change (a person can still look). Its Worker plugs the status source in only when the variable MNP_STATUS_URL is set at deploy. NOTHING IS DEPLOYED, so this has not been seen working, and marking Moneypenny Off in the Hub changes this site (its page, llms.txt, openapi.json and mcp-tools.json stop offering it) but reaches the product itself only once MNP_STATUS_URL is set. The six asks share one operation id (aiAsk), so one switched off switches all six off. The Suite wiring page lists this link as caller built, not verified.",
       gateway_setting: "ai_enabled", status_path: null,
     },
     do_not: [
@@ -334,8 +334,10 @@ async function main() {
   if (resolve(out) === resolve(ROOT, "manifests", m.code + ".json")) {
     writeSnapshot(m, resolve(ROOT, "snapshots"));
     mkdirSync(resolve(ROOT, "contracts"), { recursive: true });
-    writeFileSync(resolve(ROOT, "contracts/moneypenny.routes.json"), JSON.stringify({ repo: "moneypenny", commit: head.slice(0, 12), version: x.version, contract_version: x.contractVersion, ai_reachable: AI_READ_ROUTES, routes: x.routes }, null, 2) + "\n");
   }
+  // the routes file is written next to --out when it is not the committed manifest, so the contract check can compare it too (tools/contract-check.mjs)
+  const routesPath = resolve(out) === resolve(ROOT, "manifests", m.code + ".json") ? resolve(ROOT, "contracts/moneypenny.routes.json") : out.replace(/\.json$/, ".routes.json");
+  writeFileSync(routesPath, JSON.stringify({ repo: "moneypenny", commit: head.slice(0, 12), version: x.version, contract_version: x.contractVersion, ai_reachable: AI_READ_ROUTES, routes: x.routes }, null, 2) + "\n");
   console.log(`Wrote ${out}: ${m.actions.length} functions (${m.actions.filter((a) => a.read_write === "read").length} read, ${m.actions.filter((a) => a.read_write === "write").length} ask-only), ${(m.facts ?? []).length} facts, ${x.routes.length} routes inventoried.`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
