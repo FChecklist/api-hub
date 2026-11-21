@@ -1,0 +1,14 @@
+{
+  "product": "veridian-api-hub",
+  "version": "0.1.0",
+  "releasedAt": "2026-11-16T06:53:33Z",
+  "releasedAtIST": "2026-11-16T12:23:33+05:30",
+  "commit": "d8295c4",
+  "changes": [
+    {
+      "version": "0.1.0",
+      "releasedAt": "2026-11-16T06:53:33Z",
+      "notes": "First numbered version. Describes the repo as it stood at commit d8295c4: the manifest register, build tool, off-switch, card tests and nine product manifests (Tambola, DPDP, PROJEXA, Compliance, Bingo, Tic Tac Toe, Snakes and Ladders, Luck by Chance, Partner Circle) plus one planned entry (Voter List). The date is the date of that commit, not a deploy date: the copy live at veridian-api-hub.pages.dev is the older build of commit 241c894."
+    }
+  ]
+}
