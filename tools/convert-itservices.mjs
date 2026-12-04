@@ -6,6 +6,7 @@
 // THE KEY PROBLEM, said plainly: IT Services has ONE owner key (LEDGER_KEY). The same key reads the ledger AND records expenses and payout steps. A read-only statement key does not exist yet. So the functions below name a read-only statement key (its_),
 //   and the cards tell the AI to refuse the owner's key if that is what it is offered. Until the product has the read-only key the AI has nothing safe to use for statements (only service_status works). This is listed as an OPEN requirement on the Suite wiring page.
 // The product folder is only READ. Nothing is deployed by the Hub, nothing is changed. The one public liveness address was read with a plain GET (the proof below).
+import { statusFor } from "../src/register.mjs";
 import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
@@ -120,7 +121,7 @@ export function convert(x, { source = null, commit = null } = {}) {
   });
   const facts = commit ? proveFacts(commit) : [];
   return {
-    schema_version: 1, code: "itservices", name: "IT Services (central payments ledger)", status: "Testing",
+    schema_version: 1, code: "itservices", name: "IT Services (central payments ledger)", status: statusFor("itservices"),
     summary: "READ-ONLY for an AI. An AI can check that IT Services answers and, once a read-only statement key exists, read statements of the central ledger. It never creates an order, a refund, a payout, a commission or an expense.",
     api: {
       where: "IT Services' own Cloudflare Pages site (its API is under /api/pay). A plain GET of its public ping address answered on 17 Nov 2026 (see the proof below); the Hub has called nothing else. IMPORTANT: the product has ONE owner key that reads the ledger and also records expenses and payout steps. A read-only statement key does not exist yet, so an AI has nothing safe to read statements with: only the status check works until it does.",

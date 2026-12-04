@@ -8,6 +8,7 @@
 //   (a draft pays nothing; only the owner activates and settles). It can NEVER approve, reject, execute or mark a payout, review KYC, change policy, mint keys, erase a person or settle a scheme: those scopes are owner-only and the product refuses an AI key at key creation and again on every route.
 // NOT OFFERED even though an AI key can reach them: create a discount code (live at once, a price decision, no way back for the AI), cancel a scheme (no way back), purge old data (deletes, no way back). The owner does those.
 // The product folder is only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
@@ -193,7 +194,7 @@ export function convert(x, { source = null, commit = null } = {}) {
   const facts = commit ? proveFacts(commit) : [];
   const nReads = actions.filter((a) => a.read_write === "read").length;
   return {
-    schema_version: 1, code: "partner", name: "Partner Circle (partners, links, commissions, payouts)", status: "Testing",
+    schema_version: 1, code: "partner", name: "Partner Circle (partners, links, commissions, payouts)", status: statusFor("partner"),
     summary: `NOT DEPLOYED (code only). Once deployed: an AI with the owner's AI key reads the owner console (${nReads} reads, personal and payout details masked), proposes a person (pending until the owner approves), suspends a person on a fraud flag, and drafts a scheme. It never touches a payout or moves money.`,
     api: {
       where: "Partner Circle's own /v1 API, to run on Cloudflare Pages and D1 under the owner's account. NOTHING IS DEPLOYED: the product's README says so, its wrangler.toml still holds a placeholder database id, and its folder has no git remote. The Hub has not called it. The address is not known yet, so the Hub writes none; every function here is what the code would do once the owner deploys it.",

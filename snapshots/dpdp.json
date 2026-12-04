@@ -1,6 +1,6 @@
 {
   "code": "dpdp",
-  "status": "Testing",
+  "status": "Live",
   "api": {
     "auth": "link_token",
     "origin": "https://dpdp.veridian-aios.com",

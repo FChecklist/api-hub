@@ -2,7 +2,7 @@
   "schema_version": 1,
   "code": "projexa",
   "name": "PROJEXA AI work link",
-  "status": "Testing",
+  "status": "Live",
   "summary": "WARNING: the product itself lets a Level 1 link change anything at once, with no undo; this Hub can only advise. An AI can read a person's PROJEXA projects, ask for a change with a confirm link the person opens, and on a Level 1 link make 40 ordinary changes at once. The other 79 are ask-only.",
   "api": {
     "auth": "link_token",

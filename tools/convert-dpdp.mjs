@@ -5,6 +5,7 @@
 //   The API definition has no such text for an AI that works through the Hub, so it cannot be made from it.
 // The converter refuses to run when the source changed in a way the hand-written cards do not cover (a new endpoint, a different verb list): the cards must then be read again.
 // The product folder is only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
@@ -330,7 +331,7 @@ export function convert(def, { source = null } = {}) {
   });
 
   return {
-    schema_version: 1, code: "dpdp", name: "Veridian DPDP AI link", status: "Testing",
+    schema_version: 1, code: "dpdp", name: "Veridian DPDP AI link", status: statusFor("dpdp"),
     summary: "An AI can help a person keep their organisation's DPDP work moving: read the controls and what is late, see what a law code means, make reports, add a note or change a due date if the person allowed it, and prepare the legal-weight steps (marking done, signing, deleting, publishing) as drafts that only the person confirms. No money is involved.",
     api: { auth: "link_token", where: "The product's own AI work link service (an edge function called dpdp-ai-link), reached at https://dpdp.veridian-aios.com/ai/ followed by the person's link. A plain GET of that address with no link answered on 16 Nov 2026 (see the proof below); the Hub has not used a link or called any function.", origin: "https://dpdp.veridian-aios.com", base_path: BASE, deployed: true, deployed_proof: { checked_on: "2026-11-16", by: "Hub builder session, plain GET with no key", url: "https://dpdp.veridian-aios.com/ai/", http_status: 404, how: "A plain GET with no link returned HTTP 404 with the product's own text 'This link has expired or was revoked', and the same site's /llms.txt returned 200. That shows the AI link service answers at its address; it does not show that any function works, and the Hub has not used a link." }, openapi_path: null, docs_path: `${BASE}/manual.md` },
     keys: [

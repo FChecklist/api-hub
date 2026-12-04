@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "title": "Live register: what the owner's VERSIONS.csv says is live, per Hub product",
+  "owner": "Rajat Agarwal",
+  "source": "VERSIONS.csv (the owner's register, kept outside this repo). A product is Live in the Hub only when it has a live_version here AND its API is deployed with a proof. Copy a row only from VERSIONS.csv; never invent one.",
+  "products": {
+    "dpdp": {
+      "owner": "Rajat Agarwal",
+      "live_version": "0.2.2",
+      "live_date": "2026-12-02",
+      "register_address": "dpdp.veridian-aios.com",
+      "note": "VERSIONS.csv row: dpdp.veridian-aios.com, 0.2.2, 2026-12-02."
+    },
+    "projexa": {
+      "owner": "Rajat Agarwal",
+      "live_version": "0.2.2",
+      "live_date": "2026-12-02",
+      "register_address": "projects.projexa-ai.com",
+      "note": "VERSIONS.csv row: projects.projexa-ai.com, 0.2.2, 2026-12-02 (0.2.3 fixes queued)."
+    },
+    "itservices": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "The site is live (itservices-rajat-agarwal.pages.dev 0.2.1, 2026-12-03 in VERSIONS.csv), but the Hub's suite wiring lists three missing safeguards for it (read-only key, rate limits, off-switch), so the Hub keeps Testing until they are built."
+    },
+    "compliance": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "No row in VERSIONS.csv for this product, so it stays Testing."
+    },
+    "tambola": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "The game is live (housie.corporatetambola.com 1.17.0, 2026-12-03), but its AI gateway is not deployed, so the Hub keeps Testing."
+    },
+    "bingo": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "The game is live (bingo.corporatetambola.com 1.8.0, 2026-12-03), but its AI gateway is not deployed, so the Hub keeps Testing."
+    },
+    "luckbychance": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "The game is live (luckydraw.corporatetambola.com 1.6.0, 2026-12-03), but its AI gateway is not deployed, so the Hub keeps Testing."
+    },
+    "tictactoe": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "VERSIONS.csv: hidden (SITE_HIDDEN), release decision open. Testing."
+    },
+    "snakesladders": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "VERSIONS.csv: hidden (SITE_HIDDEN), release decision open. Testing."
+    },
+    "moneypenny": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "VERSIONS.csv: UNCHECKED (live health not ok; payment connection off). Testing."
+    },
+    "monopoly": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "No row in VERSIONS.csv. Testing."
+    },
+    "partner": {
+      "owner": "Rajat Agarwal",
+      "live_version": null,
+      "live_date": null,
+      "register_address": null,
+      "note": "VERSIONS.csv: partner-circle NOT DEPLOYED. Testing."
+    }
+  }
+}

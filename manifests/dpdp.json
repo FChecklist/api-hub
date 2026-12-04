@@ -2,7 +2,7 @@
   "schema_version": 1,
   "code": "dpdp",
   "name": "Veridian DPDP AI link",
-  "status": "Testing",
+  "status": "Live",
   "summary": "An AI can help a person keep their organisation's DPDP work moving: read the controls and what is late, see what a law code means, make reports, add a note or change a due date if the person allowed it, and prepare the legal-weight steps (marking done, signing, deleting, publishing) as drafts that only the person confirms. No money is involved.",
   "api": {
     "auth": "link_token",

@@ -9,6 +9,7 @@ import { hubPage, productPage, llmsTxt, openapi, mcpTools, exampleSvg, plannedPa
 import { validatePlannedAll, plannedStatus } from "./planned.mjs";
 import { suiteProblems, suiteJson, suiteHtml } from "./suite.mjs";
 import { page } from "./render.mjs";
+import { loadRegister, registerProblems } from "./register.mjs";
 
 export class BuildError extends Error { constructor(problems) { super(`The Hub was not built: ${problems.length} problem(s)\n` + problems.map((p) => `  - ${p.file}: ${p.where}: ${p.problem}`).join("\n")); this.problems = problems; } }
 
@@ -23,7 +24,7 @@ export function scanDir(dir, base = dir) {
   return leaks;
 }
 
-export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir = resolve(manifestsDir, "..", "planned"), wiringPath = resolve(manifestsDir, "..", "wiring", "suite.json"), contractsDir = resolve(manifestsDir, "..", "contracts"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist") } = {}) {
+export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir = resolve(manifestsDir, "..", "planned"), wiringPath = resolve(manifestsDir, "..", "wiring", "suite.json"), contractsDir = resolve(manifestsDir, "..", "contracts"), controlsPath = resolve(ROOT, "controls/hub-controls.json"), outDir = resolve(ROOT, "dist"), registerPath = resolve(manifestsDir, "..", "register", "live-register.json"), versionPath = resolve(ROOT, "version.json") } = {}) {
   const results = validateAll(manifestsDir, { snapshotsDir: resolve(manifestsDir, "..", "snapshots") === resolve(ROOT, "snapshots") || existsSync(resolve(manifestsDir, "..", "snapshots")) ? resolve(manifestsDir, "..", "snapshots") : null });
   const problems = results.flatMap((r) => r.problems.map((p) => ({ file: r.file, ...p })));
   const plannedResults = validatePlannedAll(plannedDir, results.map((r) => r.manifest?.code).filter(Boolean));
@@ -34,6 +35,9 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir
     try { wiring = JSON.parse(readFileSync(wiringPath, "utf8")); } catch { problems.push({ file: "wiring/suite.json", where: "(file)", problem: "is not readable JSON" }); }
     if (wiring) problems.push(...suiteProblems(wiring, { manifests: results.map((r) => r.manifest).filter(Boolean), planned: plannedResults.map((r) => r.entry).filter(Boolean), contractsDir }));
   }
+  // THE LIVE REGISTER (register/live-register.json): a Live product needs a row with a live version and date; a repo without the file has no register.
+  const register = loadRegister(registerPath);
+  problems.push(...registerProblems(register, results.map((r) => r.manifest).filter(Boolean)).map((p) => ({ file: "register/live-register.json", ...p })));
   if (problems.length) throw new BuildError(problems);
   const planned = plannedResults.map((r) => r.entry);
   // The owner's control file must exist: a missing one is a build error (it would silently mean "on"). An unreadable one switches the Hub OFF (fail safe).
@@ -41,6 +45,7 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir
   let controls; try { controls = JSON.parse(readFileSync(controlsPath, "utf8")); } catch { controls = { hub_mode: "unreadable" }; }
   const manifests = results.map((r) => r.manifest);
   const status = computeStatus(manifests, controls);
+  for (const [code, p] of Object.entries(status.products)) { const e = register?.products?.[p.alias_of ?? code]; if (e) { p.owner = e.owner; p.live_version = e.live_version ?? null; p.live_date = e.live_date ?? null; } }
   if (planned.length) status.planned = plannedStatus(planned);
   const items = manifests.map((m) => ({ m, st: status.products[m.code] }));
 
@@ -60,8 +65,12 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir
   w("openapi.json", openapi(items, status));
   w("mcp-tools.json", mcpTools(items, status));
   w("status.json", status);
+  // /version.json: which version of the Hub this is (copied from the repo's version.json; a test keeps it equal to package.json).
+  if (!existsSync(versionPath)) throw new BuildError([{ file: "version.json", where: "(file)", problem: "is missing: /version.json cannot be built without it" }]);
+  const ver = JSON.parse(readFileSync(versionPath, "utf8"));
+  w("version.json", { name: ver.name, version: ver.version, released: ver.released ?? null, products: manifests.length, live: Object.entries(status.products).filter(([, p]) => !p.alias_of && p.status === "Live").map(([c]) => c).sort() });
   // For Cloudflare Pages: the off-switch file must never be held in a cache.
-  w("_headers", "/status.json\n  Cache-Control: no-cache\n/*\n  X-Content-Type-Options: nosniff\n");
+  w("_headers", "/status.json\n  Cache-Control: no-cache\n/version.json\n  Cache-Control: no-cache\n/*\n  X-Content-Type-Options: nosniff\n");
   // Safety net: nothing the build wrote may look like a key or secret, whatever a renderer added.
   const leaks = scanDir(tmpDir);
   if (leaks.length) { rmSync(tmpDir, { recursive: true, force: true }); throw new BuildError(leaks); }

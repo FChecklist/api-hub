@@ -29,6 +29,7 @@ export function hubPage(items, status, { title = "API Hub", planned = [], suite 
     return `<section class="${cls}" id="${esc(m.code)}"><h2 style="margin-top:0">${esc(m.name)} ${badge(st.status)}</h2>
 <p>${esc(m.summary)}</p>
 ${st.status === "Off" ? `<p><strong>Off.</strong> ${esc(st.reason ?? "")} An AI that tries gets a clear refusal and nothing happens.</p>` : st.status === "Testing" ? `<p class="muted">Testing: it is built and checked, but it is not open to the public yet.</p>` : ""}
+<p class="muted">Owner: ${esc(st.owner ?? "not set")}. Live version: ${st.live_version ? `${esc(st.live_version)} (${esc(st.live_date)})` : "none: not live"}.</p>
 <p class="muted">${c.read} things it can look at, ${c.write} things it can change${c.money ? `, ${c.money} that involve money (a person always approves those)` : ""}.</p>
 <p><a href="products/${esc(m.code)}.html">See everything an AI can do with ${esc(m.name)}</a></p></section>`;
   }).join("\n");
@@ -76,6 +77,7 @@ export function productPage(m, st) {
   const body = `<p><a href="../index.html">&larr; All products</a></p>
 <h1>${esc(m.name)} ${badge(st.status)}</h1>
 <p>${esc(m.summary)}</p>
+<p class="muted">Owner: ${esc(st.owner ?? "not set")}. Live version: ${st.live_version ? `${esc(st.live_version)} (${esc(st.live_date)})` : "none: not live"}.</p>
 ${off ? `<div class="card off"><strong>Off.</strong> ${esc(st.reason ?? "")} Every function below refuses.</div>` : st.status === "Testing" ? `<div class="card testing">Testing: built and checked, not open to the public yet.</div>` : ""}
 <h2>Where its API lives</h2><p>${esc(m.api.where)}</p><p class="muted">${m.api.origin ? `Address: <code>${esc(m.api.origin)}${esc(m.api.base_path)}</code>` : `Not deployed yet. Paths start with <code>${esc(m.api.base_path)}</code>.`}</p>
 <h2>${isLink(m) ? "Links (the credential is the link itself)" : "Keys"}</h2>${isLink(m) ? `<p class="muted">The person makes the link on their own page and pastes it to the AI. The long text at the end of the link is the credential: it goes in the address exactly as pasted, and nowhere else. Never show it, save it or send it anywhere.</p>` : ""}<table><tr><th>${isLink(m) ? "Link" : "Key"}</th><th>Level</th><th>Who</th><th>How to get it</th></tr>${m.keys.map((k) => `<tr><td><code>${esc(k.prefix)}</code> ${esc(k.name)}</td><td>${esc(k.level)}</td><td>${esc(k.who)}</td><td>${esc(k.how_to_get)}</td></tr>`).join("")}</table>

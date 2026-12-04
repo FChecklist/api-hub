@@ -1,6 +1,6 @@
 {
   "name": "veridian-api-hub",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "API Hub, step 1: one register of products, one Hub page, built as plain static files. Local only; nothing is deployed from here.",
