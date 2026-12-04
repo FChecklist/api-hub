@@ -10,6 +10,7 @@
 //   confirmation step and no undo. The Hub's cards therefore tell the AI to use direct changes ONLY for the computed safe list and to ask the person (propose_change) for everything else. That is an instruction to the AI,
 //   not something the product enforces. The manifest says so in plain words and carries two facts, each proven by a marker in the product's own code, that the validator re-checks on every build.
 // The product folders are only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync, execSync } from "node:child_process";
@@ -429,7 +430,7 @@ export function convert(x, { source = null, commit = null, repoDir = null } = {}
   const facts = repoDir && commit ? proveFacts(repoDir, commit) : [];
   const nDirect = direct.length; const nAsk = ask.length;
   return {
-    schema_version: 1, code: "projexa", name: "PROJEXA AI work link", status: "Testing",
+    schema_version: 1, code: "projexa", name: "PROJEXA AI work link", status: statusFor("projexa"),
     summary: `WARNING: the product itself lets a Level 1 link change anything at once, with no undo; this Hub can only advise. An AI can read a person's PROJEXA projects, ask for a change with a confirm link the person opens, and on a Level 1 link make ${nDirect} ordinary changes at once. The other ${nAsk} are ask-only.`,
     api: {
       auth: "link_token",

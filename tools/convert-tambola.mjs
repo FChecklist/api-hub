@@ -1,6 +1,7 @@
 // CONVERTER: the Corporate Tambola manifest is MADE from the gateway's own generated registry (its 30 actions, cards, roles, states and error catalog). Nothing is copied by hand.
 //   node tools/convert-tambola.mjs [--gateway <folder of games-ai-gateway>] [--out manifests/tambola.json]
 // The gateway folder is only READ. If it is not given, these are tried: the GATEWAY_DIR variable, the audit-fix worktree, then C:/ct/games-ai-gateway.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync, readFileSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
@@ -176,7 +177,7 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
 
   const limits = reg.limits;
   return {
-    schema_version: 1, code, name: g.title, status: "Testing",
+    schema_version: 1, code, name: g.title, status: statusFor(code),
     summary: "An AI can help an organizer set up a Corporate Tambola game: make a free draft, set the prizes and the time, look at the status, get a payment link for the finance team, and follow the live game. The AI never pays and never presses a live button.",
     api: { where: "The Corporate Games AI gateway, a separate small web service in front of the Corporate Tambola game. It is built and tested but not deployed yet, so it has no public address.", origin: null, base_path: apiBase, deployed: false, openapi_path: "/openapi.json", docs_path: "/ai" },
     keys,

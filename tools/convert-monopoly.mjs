@@ -6,6 +6,7 @@
 // WHAT AN AI MAY DO HERE (least privilege, read first): an AI holds ONE key of the product's AI class (ai_read). It reads six summaries (status, board summary, targets, achievements, and its OWN proposals) and may ASK, through
 //   one route (POST /api/v1/proposals), for nine things. A proposal only waits: a signed-in HUMAN decides it in the admin screen. Penalty proposals take board points or steps only; the product refuses anything about pay.
 // The product folder is only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
@@ -216,7 +217,7 @@ export function convert(x, { source = null, commit = null } = {}) {
   if (commit && facts.length !== FACT_SPECS.length) console.error(`WARNING: ${FACT_SPECS.length - facts.length} fact(s) could not be proven at this commit: ${FACT_SPECS.filter((f) => !facts.some((p) => p.id === f.id)).map((f) => f.id).join(", ")}`);
   const nReads = actions.filter((a) => a.read_write === "read").length; const nAsk = actions.length - nReads;
   return {
-    schema_version: 1, code: "monopoly", name: "Corporate Monopoly (office target game)", status: "Testing",
+    schema_version: 1, code: "monopoly", name: "Corporate Monopoly (office target game)", status: statusFor("monopoly"),
     summary: `NOT DEPLOYED (code only). The office target-and-reward game. An AI with its own key class (ai_read) reads ${nReads} company summaries and may ASK for ${nAsk} things (an event, a reward, a rate card, a target, a penalty that takes points or steps only): each ask only waits for a person to decide it in the admin screen.`,
     api: {
       where: "Corporate Monopoly's own HTTP API (Cloudflare Pages Functions and D1 once deployed). The AI part is /api/v1 (signed calls, OpenAPI at CONTRACT/openapi-v1.json). NOTHING IS DEPLOYED: the product's folder is code, contract and tests only, no address exists and the Hub has not called it. Every function here is what the code does once the company's admin deploys it, switches AI on and makes a key.",

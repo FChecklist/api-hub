@@ -19,10 +19,10 @@ const skip = !dir ? "SKIPPED, NOT PROVEN: the PROJEXA service folder (compliance
 let cached; const product = () => (cached ??= extract(dir));
 const plain = () => JSON.parse(JSON.stringify(product()));
 
-test("the manifest is valid, is Testing, is a link product, and says plainly that its cards were written by hand", () => {
+test("the manifest is valid, is Live (VERSIONS.csv 0.2.2), is a link product, and says plainly that its cards were written by hand", () => {
   const m = projexa();
   assert.deepEqual(problems(m), []);
-  assert.equal(m.code, "projexa"); assert.equal(m.status, "Testing"); assert.equal(m.actions.length, 16); assert.equal(m.api.auth, "link_token"); assert.equal(m.api.deployed, true); assert.equal(m.api.deployed_proof.http_status, 404);
+  assert.equal(m.code, "projexa"); assert.equal(m.status, "Live"); assert.equal(m.actions.length, 16); assert.equal(m.api.auth, "link_token"); assert.equal(m.api.deployed, true); assert.equal(m.api.deployed_proof.http_status, 404);
   assert.match(m.source.notes, /^HAND-WRITTEN CARDS\./); assert.match(m.source.notes, /did not call the service/); assert.match(m.source.notes, /compliance-tracker repository, not in the PROJEXA app repository/);
   assert.match(m.source.commit, /^[0-9a-f]{12}$/);
   assert.ok(/has not used a link or called any function/.test(m.api.where) && /confirmation page/.test(m.api.where), "the Hub says it did not check the service or its confirmation page");
@@ -92,7 +92,7 @@ test("secret guard: the PROJEXA manifest holds no key shape, and a planted key i
   const sk = projexa(); fn(sk, "search").card.what += " sk-ant-api03-Zx8Lm2Vb7Qw4Er9Ty3UiAa"; assert.ok(problems(sk).some((p) => /key or secret/.test(p)));
 });
 
-test("the Hub build lists all three products, every PROJEXA function in openapi.json (the ones sharing an address are kept under x-also-on-this-path), and says the product is Testing", () => {
+test("the Hub build lists all three products, every PROJEXA function in openapi.json (the ones sharing an address are kept under x-also-on-this-path), and says the product is Live", () => {
   const ws = workspace({ tambola: tambola(), projexa: projexa() }, { hub_mode: "on" });
   buildHub({ manifestsDir: ws.manifestsDir, controlsPath: ws.controlsPath, outDir: ws.outDir });
   const read = (f) => readFileSync(resolve(ws.outDir, f), "utf8");

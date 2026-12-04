@@ -7,6 +7,7 @@
 // WRITES: only two, both on the MCP address (create_compliance_item, update_compliance_status). Both can be put back by a person (the item can be deleted, the status set again), so irreversible is false; the cards say what the product
 //   does NOT keep (a history of the old status on this path) and tell the AI to write the old value in its reply. No function here moves money; no key can; the product has no payment step in this surface.
 // The product folders are only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync, execSync } from "node:child_process";
@@ -248,7 +249,7 @@ export function convert(x, { source = null, commit = null } = {}) {
   const facts = commit ? proveFacts(commit) : [];
   const nReads = actions.filter((a) => a.read_write === "read").length;
   return {
-    schema_version: 1, code: "compliance", name: "Veridian AI OS (compliance, tasks and construction records)", status: "Testing",
+    schema_version: 1, code: "compliance", name: "Veridian AI OS (compliance, tasks and construction records)", status: statusFor("compliance"),
     summary: `An AI can read an organisation's compliance items, notices, tasks and construction records (${nReads} read functions) and, with a write-scope key and the person's yes, add an item or change an item's status (2 functions). No function moves money; the deletes, claims, attendance and budgets are not offered.`,
     api: {
       where: "The product's own public API on its Vercel address: the REST routes under /api/v1 (its own OpenAPI document is public at /api/v1/openapi.json) and one MCP address, /api/mcp, that speaks JSON-RPC. One key, made in Settings > API Keys, works for both. A plain GET of its public OpenAPI document, with no key, answered on 16 Nov 2026 (see the proof below); the Hub has not called any function.",

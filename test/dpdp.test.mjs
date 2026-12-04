@@ -17,10 +17,10 @@ const skip = dir ? false : "SKIPPED, NOT PROVEN: the DPDP product folder is not 
 /** The product's definition as a plain object, so a test can change it. */
 const plain = async () => { const ns = await loadDefinition(dir); return JSON.parse(JSON.stringify({ ...ns })); };
 
-test("the manifest is valid, is Testing, and says plainly that its cards were written by hand", () => {
+test("the manifest is valid, is Live (VERSIONS.csv 0.2.2), and says plainly that its cards were written by hand", () => {
   const m = dpdp();
   assert.deepEqual(problems(m), []);
-  assert.equal(m.code, "dpdp"); assert.equal(m.status, "Testing"); assert.equal(m.actions.length, 12);
+  assert.equal(m.code, "dpdp"); assert.equal(m.status, "Live"); assert.equal(m.actions.length, 12);
   assert.match(m.source.notes, /^HAND-WRITTEN CARDS\./); assert.match(m.source.notes, /api-definition\.ts/); assert.match(m.source.notes, /did not call the service/);
   assert.match(m.source.commit, /^[0-9a-f]{12}$/);
 });

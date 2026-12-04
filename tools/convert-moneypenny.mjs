@@ -10,6 +10,7 @@
 //   in the admin area with the person's own admin key. The AI never holds an api, purchase or admin key, never approves its own request, and never moves credit or money.
 // The product's calls are SIGNED (HMAC): the AI never holds the key's secret. A signing helper that the person runs signs for it (see harness/mnp-call.mjs for the one used in tests).
 // The product folder is only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { execFileSync } from "node:child_process";
@@ -287,7 +288,7 @@ export function convert(x, { source = null, commit = null } = {}) {
   if (commit && facts.length !== FACT_SPECS.length) console.error(`WARNING: ${FACT_SPECS.length - facts.length} fact(s) could not be proven at this commit: ${FACT_SPECS.filter((f) => !facts.some((p) => p.id === f.id)).map((f) => f.id).join(", ")}`);
   const nReads = actions.filter((a) => a.read_write === "read").length; const nAsk = actions.length - nReads;
   return {
-    schema_version: 1, code: "moneypenny", name: "Corporate Moneypenny (credits ledger)", status: "Testing",
+    schema_version: 1, code: "moneypenny", name: "Corporate Moneypenny (credits ledger)", status: statusFor("moneypenny"),
     summary: `NOT DEPLOYED (code only). The credit register between every product and IT Services. An AI with its own key of type ai_read reads a balance, a price, the price list, a history and the owner's totals (${nReads} reads) and may ASK for ${nAsk} things that move credit or money or change a rate or a price: each ask only waits for a person to approve it.`,
     api: {
       where: "Corporate Moneypenny's own HTTP API (Cloudflare Worker and D1 once deployed). Every call is signed with an HMAC. NOTHING IS DEPLOYED: the product's folder is code, contract and tests only, no address exists and the Hub has not called it. Every function here is what the code does once the owner deploys it. Products reach it by API only; people never visit it.",

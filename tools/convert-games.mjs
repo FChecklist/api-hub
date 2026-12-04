@@ -10,6 +10,7 @@
 //   they are named in do_not instead. A function whose address is a page, not an API call (test media), is left out with its reason. Payment is human-only in every game, so no function here moves money.
 // WRITTEN BY HAND: the words of the cards and screens, which functions count as "not reversible" (erase, stop, end: treated as not reversible, the converter does not claim the game cannot undo them), the facts' markers.
 // The game folders are only READ. Nothing is deployed, nothing is called.
+import { statusFor } from "../src/register.mjs";
 import { existsSync, writeFileSync, mkdtempSync } from "node:fs";
 import { writeSnapshot } from "../src/snapshot.mjs";
 import { tmpdir } from "node:os";
@@ -141,7 +142,7 @@ export function convert(x, game, { tambola = null, source = null, commit = null,
   const pageOnly = x.functions.filter(isPage).map((f) => f.id);
   const facts = commit ? proveFacts(game.repo, commit, AI, HOST) : [];
   return {
-    schema_version: 1, code: game.code, name: `${game.title} (AI work link)`, status: "Testing",
+    schema_version: 1, code: game.code, name: `${game.title} (AI work link)`, status: statusFor(game.code),
     summary: `An AI can help the organizer of ${game.title} build and run a game through the organizer's own AI link: ${actions.filter((a) => a.read_write === "read").length} read steps and ${actions.filter((a) => a.read_write === "write").length} that save a setting or ask the organizer to confirm. The AI never pays, publishes or stops a game.`,
     api: {
       auth: "link_token",

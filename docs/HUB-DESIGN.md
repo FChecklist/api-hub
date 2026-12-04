@@ -126,7 +126,7 @@ The owner's requirement: an AI given ONLY a card must be able to do the task. `h
 - **No keys, limits or call log console.** Step 2 of the plan. Today `limits` only describes what a product's own gateway enforces.
 - **The Tambola gateway reads the status file only on a branch** (see above): not merged, pushed or deployed. The DPDP service does not read it at all.
 - **Nine products and one planned entry** (see "Fourth batch" at the end). Not one of them has been called by the Hub, and none is known to be live from here.
-- **DPDP limits.** Its card wording and screens are **hand-written**, not generated. Its deployment was taken from the product's own README and was not checked: the manifest says "deployed: false" and the page says the Hub did not check. The shared idea pool and the old snapshot are left out on purpose. No DPDP function moves money. Nobody has run a real AI on these cards.
+- **DPDP limits.** Its card wording and screens are **hand-written**, not generated. It is Live, version 0.2.2, as the owner's register shows (`register/live-register.json`); the manifest holds the proof of the deployed address. The shared idea pool and the old snapshot are left out on purpose. No DPDP function moves money. Nobody has run a real AI on these cards.
 - **Screen pictures are SVG only.** The gateway has no PNG yet either.
 - **Not tested with a real AI.** The cards and screens follow the gateway's rules and pass the validator and the scripted card test, but nobody has watched a real assistant use them.
 - **Example answers are placeholders.** They show the shape only; no recorded real answers exist.
@@ -165,7 +165,7 @@ The audit report is `C:\ct\marketing-ledger\api-hub\HUB-STEP1-AUDIT-2026-11-14.m
 | M6 money honesty | **Done** | See the table above. |
 | Fairness line | **Added, with evidence** | See the table above. |
 | Card test, at least 6 functions including both money ones | **Done, scripted only** | See "The card test". No real model was used. |
-| Next product: Veridian DPDP AI link | **Done as Testing** | `manifests/dpdp.json`, 12 functions, made through the same validator. Paths, verbs and shapes come from the product's own `api-definition.ts` by `tools/convert-dpdp.mjs`, which stops if the product adds an endpoint or changes a verb list. **The cards and screens are hand-written** and say so. Drafts and four small undoable edits only; no money; the link is never shown; no personal details in free text. Left out: the shared idea pool (other organisations read it) and the old snapshot. |
+| Next product: Veridian DPDP AI link | **Done, Live, version 0.2.2** (see `register/live-register.json`) | `manifests/dpdp.json`, 12 functions, made through the same validator. Paths, verbs and shapes come from the product's own `api-definition.ts` by `tools/convert-dpdp.mjs`, which stops if the product adds an endpoint or changes a verb list. **The cards and screens are hand-written** and say so. Drafts and four small undoable edits only; no money; the link is never shown; no personal details in free text. Left out: the shared idea pool (other organisations read it) and the old snapshot. |
 | Rupee sign or "Rs" | **Still an owner decision** | The validator forces "Rs". |
 | One-payee wording | **Still needs the owner's exact words** | Not written from memory. |
 | Deploy of the new build | **Not mine** | I never deploy, push or touch Cloudflare. |
@@ -210,7 +210,7 @@ The audit report is `C:\ct\marketing-ledger\api-hub\HUB-ROUND2-AUDIT-2026-11-15.
 
 | Item | Status | What was done, or why not |
 |---|---|---|
-| Manifest `projexa.json`, 16 functions, Testing | **Done** | See "PROJEXA: the third product". Made through the same validator. |
+| Manifest `projexa.json`, 16 functions, Live, version 0.2.2 (see `register/live-register.json`) | **Done** | See "PROJEXA: the third product". Made through the same validator. |
 | Made by a converter from the product's own tool and API definition | **Done, with hand-written parts flagged** | Tools, paths, levels, money flags and parameters are machine-read; the cards, the screens and the direct-list rule's words and areas are by hand. |
 | Writes are drafts or undoable only if the product does that | **The product does neither for a Level 1 link** | No undo exists; level 2 is applied at once. The manifest says so; the Hub's cards make everything but a short computed list ask-only. This is not enforced by the product. |
 | Money flag from the product's own code | **Done, with a limit** | The product's own `money_sensitive` flag plus a field-name rule. `make_change` is `none` with a review marked not human; the card forbids money changes. |
