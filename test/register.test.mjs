@@ -1,7 +1,7 @@
 // The live register: a product is Live only with a row in the owner's VERSIONS.csv; every product has an owner and a version slot; dist/version.json answers the Hub version.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT, tambola, workspace } from "./helpers.mjs";
 import { loadRegister, registerProblems, statusFor } from "../src/register.mjs";
@@ -47,7 +47,7 @@ test("the snapshots follow the manifests", () => {
 // A workspace with a version file, a register and one product (the real products need their repos on the computer, so this does not use them).
 function ws(manifest, register, version = { name: "veridian-api-hub", version: "9.9.9", released: "2026-01-01" }) {
   const w = workspace({ [manifest.code]: manifest }, { hub_mode: "on" });
-  mkdirSync(resolve(w.dir, "register")); writeFileSync(resolve(w.dir, "register/live-register.json"), JSON.stringify(register));
+  writeFileSync(resolve(w.dir, "register/live-register.json"), JSON.stringify(register));
   const versionPath = resolve(w.dir, "version.json"); if (version) writeFileSync(versionPath, JSON.stringify(version));
   return { ...w, versionPath };
 }
@@ -76,4 +76,26 @@ test("version.json, package.json and the top of CHANGELOG.md all say 0.2.0", () 
   const v = JSON.parse(readFileSync(resolve(ROOT, "version.json"), "utf8")); const p = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
   assert.equal(v.version, "0.2.0"); assert.equal(p.version, v.version); assert.equal(v.released, "2026-12-04");
   assert.match(readFileSync(resolve(ROOT, "CHANGELOG.md"), "utf8"), /^# Changelog\s+## 0\.2\.0 - 2026-12-04/);
+});
+
+test("openapi.json info.version is the Hub version from version.json (a built test Hub, and the code that makes it)", () => {
+  const w = ws(plain(), oneRow("tambola", {}));
+  build(w);
+  assert.equal(JSON.parse(readFileSync(resolve(w.outDir, "openapi.json"), "utf8")).info.version, "9.9.9");
+  const real = JSON.parse(readFileSync(resolve(ROOT, "version.json"), "utf8")).version;
+  assert.doesNotMatch(readFileSync(resolve(ROOT, "src/render.mjs"), "utf8"), /title: "API Hub", version: "\d/, "render.mjs must not hold a version number");
+  assert.match(real, /^\d+\.\d+\.\d+$/);
+});
+test("the build fails with a clear error when register/live-register.json is missing, even for a Live manifest", () => {
+  const m = plain(); m.status = "Live"; m.api.deployed = true;
+  const w = ws(m, oneRow("tambola", { live_version: "1.0.0", live_date: "2026-01-01", register_address: "x.example.com" }));
+  rmSync(resolve(w.dir, "register/live-register.json"));
+  assert.throws(() => build(w), (e) => e instanceof BuildError && /live-register\.json/.test(e.message) && /is missing/.test(e.message));
+});
+test("README and the design doc do not call a Live product Testing (dpdp and projexa are Live 0.2.2 in the register)", () => {
+  const reg = loadRegister(); const text = readFileSync(resolve(ROOT, "README.md"), "utf8") + "\n" + readFileSync(resolve(ROOT, "docs/HUB-DESIGN.md"), "utf8");
+  for (const code of ["dpdp", "projexa"]) assert.ok(reg.products[code].live_version, code + " must be live in the register");
+  assert.doesNotMatch(text, /\(`dpdp`\) \| \d+ \| Testing/); assert.doesNotMatch(text, /\(`projexa`\) \| \d+ \| Testing/);
+  assert.doesNotMatch(text, /Done as Testing/); assert.doesNotMatch(text, /projexa\.json`, 16 functions, Testing/); assert.doesNotMatch(text, /Testing: the Hub did not call it/);
+  assert.match(text, /register\/live-register\.json/);
 });

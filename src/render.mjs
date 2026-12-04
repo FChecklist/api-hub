@@ -117,7 +117,8 @@ const toSchema = (s) => {
   return o;
 };
 
-export function openapi(items, status) {
+export function openapi(items, status, hubVersion) {
+  if (typeof hubVersion !== "string" || !hubVersion) throw new Error("openapi needs the Hub version (from version.json)");
   const paths = {};
   for (const { m, st } of items) {
     if (st.status === "Off") continue;
@@ -144,7 +145,7 @@ export function openapi(items, status) {
       if (slot[verb]) (slot[verb]["x-also-on-this-path"] ??= []).push(op); else slot[verb] = op;
     }
   }
-  return { openapi: "3.1.0", info: { title: "API Hub", version: "0.1.0", description: "Every product's AI functions in one file, built from the manifests. Products that are Off are not listed." },
+  return { openapi: "3.1.0", info: { title: "API Hub", version: hubVersion, description: "Every product's AI functions in one file, built from the manifests. Products that are Off are not listed." },
     components: { securitySchemes: { signed_hmac: { type: "apiKey", in: "header", name: "x-mnp-key", description: "Signed calls (Moneypenny): the key id goes in x-mnp-key and every call also carries x-mnp-timestamp, x-mnp-nonce and x-mnp-signature (an HMAC of the call made with the key's secret). An AI never holds the secret: a signing helper that the person runs signs for it." }, bearer: { type: "http", scheme: "bearer", description: "A key of a product that uses keys (Tambola): send it only in the Authorization header. The link products (DPDP, PROJEXA) use the person's own long link in the address instead and send nothing in a header." } } },
     paths, "x-hub-status": { mode: status.hub.mode, products: Object.fromEntries(Object.entries(status.products).map(([k, v]) => [k, v.status])) } };
 }

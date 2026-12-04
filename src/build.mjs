@@ -35,8 +35,9 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir
     try { wiring = JSON.parse(readFileSync(wiringPath, "utf8")); } catch { problems.push({ file: "wiring/suite.json", where: "(file)", problem: "is not readable JSON" }); }
     if (wiring) problems.push(...suiteProblems(wiring, { manifests: results.map((r) => r.manifest).filter(Boolean), planned: plannedResults.map((r) => r.entry).filter(Boolean), contractsDir }));
   }
-  // THE LIVE REGISTER (register/live-register.json): a Live product needs a row with a live version and date; a repo without the file has no register.
+  // THE LIVE REGISTER (register/live-register.json): a Live product needs a row with a live version and date; a missing file stops the build.
   const register = loadRegister(registerPath);
+  if (register === null) throw new BuildError([{ file: "register/live-register.json", where: "(file)", problem: "is missing: the Hub cannot say which products are Live without it. Restore it from git; the build does not guess" }]);
   problems.push(...registerProblems(register, results.map((r) => r.manifest).filter(Boolean)).map((p) => ({ file: "register/live-register.json", ...p })));
   if (problems.length) throw new BuildError(problems);
   const planned = plannedResults.map((r) => r.entry);
@@ -62,12 +63,13 @@ export function buildHub({ manifestsDir = resolve(ROOT, "manifests"), plannedDir
     for (const a of m.actions) w(`screens/${m.code}/${a.id}.svg`, exampleSvg(a));
   }
   w("llms.txt", llmsTxt(items, status, planned, { suite: Boolean(wiring) }));
-  w("openapi.json", openapi(items, status));
+  // The Hub version is read once, before openapi.json, so both files carry the same number.
+  if (!existsSync(versionPath)) throw new BuildError([{ file: "version.json", where: "(file)", problem: "is missing: /version.json cannot be built without it" }]);
+  const ver = JSON.parse(readFileSync(versionPath, "utf8"));
+  w("openapi.json", openapi(items, status, ver.version));
   w("mcp-tools.json", mcpTools(items, status));
   w("status.json", status);
   // /version.json: which version of the Hub this is (copied from the repo's version.json; a test keeps it equal to package.json).
-  if (!existsSync(versionPath)) throw new BuildError([{ file: "version.json", where: "(file)", problem: "is missing: /version.json cannot be built without it" }]);
-  const ver = JSON.parse(readFileSync(versionPath, "utf8"));
   w("version.json", { name: ver.name, version: ver.version, released: ver.released ?? null, products: manifests.length, live: Object.entries(status.products).filter(([, p]) => !p.alias_of && p.status === "Live").map(([c]) => c).sort() });
   // For Cloudflare Pages: the off-switch file must never be held in a cache.
   w("_headers", "/status.json\n  Cache-Control: no-cache\n/version.json\n  Cache-Control: no-cache\n/*\n  X-Content-Type-Options: nosniff\n");
