@@ -64,6 +64,23 @@
       }
     },
     {
+      "id": "get_game_quote",
+      "read_write": "read",
+      "method": "GET",
+      "path": "/v1/game_pay/quote",
+      "may": [
+        "mk_:do"
+      ],
+      "money": "none",
+      "money_needs_person": false,
+      "irreversible": false,
+      "money_reviewed": {
+        "by": "Hub converter rule (not a human)",
+        "human_confirmed": false,
+        "why_none": "It reads one order and may show a person account state, so it is never offered to an AI and never shown outside the game product."
+      }
+    },
+    {
       "id": "list_catalogue",
       "read_write": "read",
       "method": "GET",

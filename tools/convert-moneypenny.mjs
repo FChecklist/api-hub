@@ -114,6 +114,7 @@ export const EXCLUDED = {
   "POST /v1/game_pay/link": "Creates a game payment link (api key). An AI is never in the payment path.",
   "POST /v1/game_pay/link/start": "Starts a game payment link (api key). An AI is never in the payment path.",
   "POST /v1/game_pay/payment_confirmed": "The payment system's own notice that a game payment arrived. Never an AI action.",
+  "GET /v1/invoices/:id": "One invoice with its credit statement (api, read or admin keys). The product's own contract refuses AI keys for it, so the Hub offers no card and no AI access.",
 };
 
 // ---- reading the product (nothing is run, nothing is called)
@@ -131,6 +132,8 @@ export function parseRoutes(apiJs) {
   if (conv) for (const act of conv[1].split("|")) out.push({ method: "POST", path: `/v1/admin/conversions/:id/${act}`, keys: ["admin"], idempotency_key: true });
   const appr = /admin\\\/approvals\\\/\(\[A-Za-z0-9_\]\+\)\\\/\(([a-z_|]+)\)\$/.exec(apiJs);
   if (appr) for (const act of appr[1].split("|")) out.push({ method: "POST", path: `/v1/admin/approvals/:id/${act}`, keys: ["admin"], idempotency_key: true });
+  // GET /v1/invoices/:id is matched by a regular expression in api.js (not in the ROUTES table), so read it here.
+  if (apiJs.includes("invoices") && apiJs.includes("(inv_[a-f0-9]{32})$")) out.push({ method: "GET", path: "/v1/invoices/:id", keys: ["api", "read", "admin"], idempotency_key: false });
   return out;
 }
 /** The operations of the product's own contract (contract/v1/openapi.json): what the product itself says each route is. */

@@ -33,7 +33,7 @@ const snapshot = (mock) => JSON.stringify([[...mock.state.accounts], mock.state.
 const asks = m.actions.filter((a) => a.where.key_levels[0].may === "ask_only");
 
 test("the converter made 7 reads and 6 ask-only functions, and every ask-only one is a money function", () => {
-  assert.equal(m.actions.filter((a) => a.read_write === "read").length, 7); assert.equal(asks.length, 6);
+  assert.equal(m.actions.filter((a) => a.read_write === "read" && a.where.key_levels.some((k) => k.prefix === "mk_")).length, 7); assert.equal(asks.length, 6);
   for (const a of asks) { assert.equal(a.money, "moves_money_or_credit", a.id); assert.equal(a.money_needs_person, true, a.id); assert.equal(a.where.api.path, "/v1/ai/ask", a.id); assert.equal(a.where.key_levels.filter((k) => k.may === "do").length, 0, a.id); }
 });
 

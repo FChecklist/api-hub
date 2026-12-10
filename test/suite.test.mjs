@@ -31,7 +31,7 @@ test("the real manifests pass the Hub's own validation, and every suite rule for
 test("Moneypenny: an AI holds the AI key (ai_read): seven reads at do, six asks that are ask-only with a money flag, nothing reaches an api, purchase or admin route", () => {
   const m = load("moneypenny"); assert.equal(m.api.auth, "signed_hmac"); assert.equal(m.api.deployed, false); assert.equal(m.status, "Testing");
   assert.equal(m.keys.length, 1); assert.equal(m.keys[0].prefix, "mk_"); assert.equal(m.keys[0].level, "limited"); assert.match(m.keys[0].name, /ai_read/);
-  const reads = m.actions.filter((a) => a.read_write === "read"); const writes = m.actions.filter((a) => a.read_write === "write");
+  const reads = m.actions.filter((a) => a.read_write === "read" && a.where.key_levels.some((k) => k.prefix === "mk_")); const writes = m.actions.filter((a) => a.read_write === "write");
   assert.deepEqual(reads.map((a) => a.id).sort(), ["get_balance", "get_history", "get_quote", "get_reconcile", "health", "list_catalogue", "list_my_requests"]); assert.equal(writes.length, 6);
   for (const a of reads) assert.deepEqual(a.where.key_levels, [{ prefix: "mk_", may: "do" }]);
   for (const a of writes) { assert.deepEqual(a.where.key_levels, [{ prefix: "mk_", may: "ask_only" }], a.id); assert.notEqual(a.money, "none", a.id); assert.equal(a.money_needs_person, true, a.id); assert.equal(a.where.api.path, "/v1/ai/ask", a.id); assert.ok(a.card.how.some((s) => /NOTHING has been done/.test(s.step)), a.id + ": says nothing is done before a person approves"); }

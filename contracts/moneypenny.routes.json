@@ -1,7 +1,7 @@
 {
   "repo": "moneypenny",
-  "commit": "2729a42053ab",
-  "version": "0.1.0",
+  "commit": "5a4930f81d0d",
+  "version": "0.5.5",
   "contract_version": "1.0.0",
   "ai_reachable": [
     "GET /v1/admin/reconcile",
@@ -62,6 +62,72 @@
     {
       "method": "POST",
       "path": "/v1/spend/reserve_item",
+      "keys": [
+        "api"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/game_pay/quote",
+      "keys": [
+        "api",
+        "read"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/game_pay/start",
+      "keys": [
+        "api"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/game_pay/confirm",
+      "keys": [
+        "api"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/game_pay/payment_confirmed",
+      "keys": [
+        "purchase"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/game_pay/status",
+      "keys": [
+        "api",
+        "read"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/game_pay/link",
+      "keys": [
+        "api"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/game_pay/link",
+      "keys": [
+        "api"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/game_pay/link/start",
       "keys": [
         "api"
       ],
@@ -131,6 +197,26 @@
         "purchase"
       ],
       "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/invoices",
+      "keys": [
+        "api",
+        "read",
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/mpc_txn",
+      "keys": [
+        "api",
+        "read",
+        "admin"
+      ],
+      "idempotency_key": false
     },
     {
       "method": "GET",
@@ -295,6 +381,38 @@
       "idempotency_key": true
     },
     {
+      "method": "GET",
+      "path": "/v1/admin/invoices/export",
+      "keys": [
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/invoices/pending",
+      "keys": [
+        "admin"
+      ],
+      "idempotency_key": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/invoices/issue",
+      "keys": [
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/invoices/deliver",
+      "keys": [
+        "admin"
+      ],
+      "idempotency_key": true
+    },
+    {
       "method": "POST",
       "path": "/v1/admin/webhooks",
       "keys": [
@@ -371,6 +489,16 @@
         "admin"
       ],
       "idempotency_key": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/invoices/:id",
+      "keys": [
+        "api",
+        "read",
+        "admin"
+      ],
+      "idempotency_key": false
     }
   ]
 }
