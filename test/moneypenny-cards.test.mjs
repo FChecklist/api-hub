@@ -30,7 +30,7 @@ function follow(mock, id, who, vals = {}, { idem = "k-" + Math.random().toString
 }
 const VALS = { email: "ada@example.com", product: "bingo", item: "extra_cards_pack", order_ref: "o1", credits: 100, hold_id: "hold_1", conversion_id: "cv_1", step: "approve", fx_margin_bps: 100, inr_paise_per_usd: 8400, reason: "x", the_reason_in_a_few_words: "a customer asked", type: "order" };
 const snapshot = (mock) => JSON.stringify([[...mock.state.accounts], mock.state.catalogue, mock.state.holds, mock.state.orders, mock.state.bonuses, mock.state.refunds, mock.state.conversions, mock.state.rules, mock.state.settings]);
-const asks = m.actions.filter((a) => a.where.key_levels[0].may === "ask_only");
+const asks = m.actions.filter((a) => a.where.key_levels[0]?.may === "ask_only");
 
 test("the converter made 7 reads and 6 ask-only functions, and every ask-only one is a money function", () => {
   assert.equal(m.actions.filter((a) => a.read_write === "read" && a.where.key_levels.some((k) => k.prefix === "mk_")).length, 7); assert.equal(asks.length, 6);
