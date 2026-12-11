@@ -21,13 +21,14 @@
       "type": "object", "additionalProperties": false, "required": ["where", "deployed", "base_path"],
       "properties": {
         "where": { "type": "string", "minLength": 10, "description": "Plain words: where this product's API lives and who runs it." },
-        "auth": { "enum": ["bearer_key", "link_token"], "description": "bearer_key (the default): a key sent in the Authorization header. link_token: the credential is a long link the person pastes; its token is part of the address and no header is sent." },
+        "auth": { "enum": ["bearer_key", "link_token", "signed_hmac"], "description": "bearer_key (the default): a key sent in the Authorization header. link_token: the credential is a long link the person pastes; its token is part of the address and no header is sent. signed_hmac: every call is signed with the key's secret (headers x-mnp-key, x-mnp-timestamp, x-mnp-nonce, x-mnp-signature): an AI never holds the secret; a signing helper that the person runs signs for it." },
         "origin": { "type": ["string", "null"], "pattern": "^https://[^/\\s]+$", "description": "https origin of the product's API once it is live; null while nothing is deployed." },
         "base_path": { "type": "string", "pattern": "^/" },
         "deployed": { "type": "boolean" },
         "deployed_proof": { "type": "object", "additionalProperties": false, "required": ["checked_on", "url", "http_status", "how"], "description": "REQUIRED when deployed is true (round-4 audit M1): who or what showed the product answers at its address, and when. The Hub itself does not call products, so this is a person's or a test's record.", "properties": { "checked_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "url": { "type": "string", "pattern": "^https://" }, "http_status": { "type": "integer", "minimum": 100, "maximum": 599 }, "how": { "type": "string", "minLength": 20 }, "by": { "type": "string", "minLength": 3 } } },
         "openapi_path": { "type": ["string", "null"] },
-        "docs_path": { "type": ["string", "null"] }
+        "docs_path": { "type": ["string", "null"] },
+        "status_code": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,20}$", "description": "The code the product's OWN gateway looks up in the Hub's status file (for example mnp or mon), when it is not the manifest code. The status file then lists the product under both." }
       }
     },
     "keys": {
@@ -95,7 +96,7 @@
         "where": {
           "type": "object", "additionalProperties": false, "required": ["api", "roles", "key_levels"],
           "properties": {
-            "api": { "type": "object", "additionalProperties": false, "required": ["method", "path"], "properties": { "method": { "enum": ["GET", "POST", "PATCH"] }, "path": { "type": "string", "pattern": "^/" } } },
+            "api": { "type": "object", "additionalProperties": false, "required": ["method", "path"], "properties": { "method": { "enum": ["GET", "POST", "PATCH", "PUT"] }, "path": { "type": "string", "pattern": "^/" }, "operation_id": { "type": "string", "maxLength": 80, "description": "The id the product's own code uses for this step when it checks the Hub's status file (disabled_actions). The status file lists it next to the function id." } } },
             "roles": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 } },
             "key_levels": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["prefix", "may"], "properties": { "prefix": { "type": "string", "pattern": "^([a-z]{2,6}_|level[0-9])$" }, "may": { "enum": ["do", "ask_only", "no"] } } } },
             "product_screen": { "type": ["string", "null"] }
@@ -117,7 +118,7 @@
                 "properties": {
                   "n": { "type": "integer", "minimum": 1 },
                   "step": { "type": "string", "minLength": 8 },
-                  "example_call": { "type": "object", "additionalProperties": false, "required": ["method", "path", "headers"], "properties": { "method": { "enum": ["GET", "POST", "PATCH"] }, "path": { "type": "string" }, "headers": { "type": "array", "items": { "type": "string" } }, "body": { "type": ["object", "null"] } } },
+                  "example_call": { "type": "object", "additionalProperties": false, "required": ["method", "path", "headers"], "properties": { "method": { "enum": ["GET", "POST", "PATCH", "PUT"] }, "path": { "type": "string" }, "headers": { "type": "array", "items": { "type": "string" } }, "body": { "type": ["object", "null"] } } },
                   "example_answer": { "type": "object", "description": "What the answer looks like (shape and a plain example)." }
                 }
               }

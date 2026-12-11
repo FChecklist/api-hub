@@ -22,7 +22,7 @@ test("H1 (now true): the manifest says the gateway reads the Hub status file onl
   assert.doesNotMatch(read(ws, "index.html"), /does not yet stop the product's own gateway/);
   const gw = findGateway(null);
   if (!gw) return; // the loud SKIPPED line lives in convert.test.mjs
-  for (const [file, re] of [["src/hub.mjs", "export function decideAction"], ["src/worker.mjs", "hub: hubFromEnvLive("], ["src/engine.mjs", "hubDecide(await hub.get()"], ["src/engine.mjs", "const hubBlocks = async (rec)"]]) assert.ok(readFileSync(resolve(gw, file), "utf8").includes(re), "the manifest claims the gateway reads the Hub status file, but " + file + " does not show it");
+  for (const [file, re] of [["src/hub.mjs", "export function decideAction"], ["src/worker.mjs", "hub: hubFromEnvLive("], ["src/engine.mjs", "const hubStatus = async () => { try { return await hub.get(); }"], ["src/engine.mjs", "const hubBlocks = async (rec)"]]) assert.ok(readFileSync(resolve(gw, file), "utf8").includes(re), "the manifest claims the gateway reads the Hub status file, but " + file + " does not show it");
 });
 
 test("M1: long paths wrap and wide tables scroll inside themselves (measured at 390 px in a real browser: page 390 wide with all 30 panels open)", () => {

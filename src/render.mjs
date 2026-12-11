@@ -3,7 +3,7 @@ import { esc, screenSvg } from "./screen.mjs";
 
 const CSS = "body{font:17px/1.55 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#14181f}main{max-width:52rem;margin:0 auto;padding:1.2rem 16px 4rem}h1{font-size:1.5rem;margin:.2rem 0 .6rem}h2{font-size:1.2rem;margin:1.6rem 0 .5rem}h3{font-size:1rem;margin:1rem 0 .3rem}a{color:#0b57d0}.card{background:#fff;border:1px solid #cfd5df;border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}.off{background:#fdeceb;border-color:#e39a95}.testing{background:#fff7e0;border-color:#e3c774}.badge{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:.1rem .6rem;border:1px solid #14181f}.Live{background:#e9f7ee;border-color:#2a8a4a}.Testing{background:#fff7e0;border-color:#a37a00}.Off{background:#fdeceb;border-color:#b3261e}.money{background:#fff0d6;border-color:#a35a00}pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f6;border-radius:8px;padding:.7rem;font-size:.9rem;overflow-x:auto}code{background:#f0f2f6;border-radius:4px;padding:0 .25rem}code,td,th,summary,li,p{overflow-wrap:anywhere}table{display:block;overflow-x:auto;max-width:100%}details{border-top:1px solid #cfd5df;padding:.5rem 0}summary{cursor:pointer;font-weight:600}small,.muted{color:#4a5360}img{max-width:100%}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfd5df;padding:.3rem .5rem;text-align:left;vertical-align:top;font-size:.92rem}@media (prefers-color-scheme:dark){body{background:#12151a;color:#e9ecf1}.card{background:#1b2028;border-color:#3a4252}.off{background:#2d1a19}.testing{background:#2c2614}pre,code{background:#262c37}a{color:#8ab4f8}.Live{background:#14281c}.Testing{background:#2c2614}.Off{background:#2d1a19}.money{background:#33260f}td,th,details{border-color:#3a4252}small,.muted{color:#a9b2c0}}";
 
-const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main>${body}</main></body></html>\n`;
+export const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main>${body}</main></body></html>\n`;
 const badge = (s) => `<span class="badge ${esc(s)}">${esc(s)}</span>`;
 /** The MCP destructiveHint: true when the step moves money or credit OR the product has no undo for it (audit round 3, R1). */
 export const isDestructive = (a) => a.money === "moves_money_or_credit" || a.irreversible === true;
@@ -14,12 +14,14 @@ const ol = (xs) => `<ol>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
 export const NOT_DEPLOYED = "NOT DEPLOYED. ";
 const deployedFirst = (m, text) => (m.api?.deployed === false ? NOT_DEPLOYED + text : text);
 export const isLink = (m) => m.api?.auth === "link_token";
+export const isSigned = (m) => m.api?.auth === "signed_hmac";
+export const authKind = (m) => (isLink(m) ? "link_token" : isSigned(m) ? "signed_hmac" : "bearer_key");
 export const toolName = (m, a) => `${m.code}_${a.id}`;
 /** Said first, in every file an AI reads, for every step that involves money or credit. */
 export const MONEY_SENTENCE = "Moves money or credit: you only ask; a person approves on a page. Never do it alone.";
 const moneyFirst = (a, text) => (a.money === "none" ? text : `${MONEY_SENTENCE} ${text}`);
 
-export function hubPage(items, status, { title = "API Hub", planned = [] } = {}) {
+export function hubPage(items, status, { title = "API Hub", planned = [], suite = false } = {}) {
   const hubNote = status.hub.mode === "on" ? "" : `<div class="card off"><strong>${esc(status.hub.message)}</strong></div>`;
   const cards = items.map(({ m, st }) => {
     const c = counts(m);
@@ -34,6 +36,7 @@ ${st.status === "Off" ? `<p><strong>Off.</strong> ${esc(st.reason ?? "")} An AI 
 <p>One place where each product shows what an AI assistant may do with it, in plain words. Every function has an instruction card, and every answer gives the AI a screen to show you with numbered choices.</p>
 ${hubNote}
 <h2>Products</h2>
+${suite ? `<p><a href="suite-wiring.html"><strong>Suite wiring</strong></a>: who calls whom across Moneypenny, IT Services, Monopoly, Partner Circle and the games, the contract and status of each link, and the safeguards every member must meet (machine file: <a href="suite-wiring.json"><code>suite-wiring.json</code></a>).</p>` : ""}
 ${cards}
 ${plannedCards(planned)}
 <h2 id="connect">Connect your AI</h2>
@@ -85,13 +88,14 @@ ${m.actions.map((a) => actionHtml(m, a, off || st.disabled_actions.includes(a.id
   return page(`${m.name} - API Hub`, body);
 }
 
-export function llmsTxt(items, status, planned = []) {
+export function llmsTxt(items, status, planned = [], { suite = false } = {}) {
   const out = ["# API Hub", "", "Fast path for an AI assistant: the product pages are long and many tools cut a long page off. Read mcp-tools.json (every function with its full Instruction Card, one tool each, named <product>_<function>) or openapi.json instead, and read the whole card of the function you need before you call anything. Never skip a card because the page seemed short.", "", "One place where each product shows what an AI assistant may do with it. Read a product's page before you use it. Show the person every screen exactly as written and offer only its numbered choices. Never ask for a full key; ask for the limited key the product offers. Never move money alone: a person approves money steps.", "How to send a key: only in the header Authorization: Bearer <key>. Never put a key in an address or a message. A product marked 'link' uses no key: the link the person pasted is the credential, and it goes in the address exactly as pasted, never anywhere else.", "", `Hub status: ${status.hub.message}`, ""];
   for (const { m, st } of items) {
     out.push(`## ${m.name} [${st.status}]`, m.summary, "");
     if (st.status === "Off") { out.push(`OFF: ${st.reason ?? ""} Every function refuses. Do not try.`, ""); continue; }
     for (const f of m.facts ?? []) out.push(`You may say (proven in the product's own code, see its page): ${f.line}`, "");
     out.push(`Page: products/${m.code}.html`, `API: ${m.api.origin ? m.api.origin + m.api.base_path : m.api.base_path + " (not deployed yet)"}`);
+    if (isSigned(m)) out.push("Credential: a key whose every call is SIGNED by the person's signing helper (headers x-mnp-key, x-mnp-timestamp, x-mnp-nonce, x-mnp-signature). You never hold the secret. Hold a READ key only; steps marked ask-only are written for a person to make with the person's own key.");
     if (isLink(m)) out.push("Credential: the person's own link (the text after /ai/ in it). Put it in the address as pasted. Never show it, save it or send it anywhere else.");
     out.push("Functions:");
     for (const a of m.actions) { if (st.disabled_actions.includes(a.id)) continue; out.push(`- ${a.id} (${a.read_write}${a.money !== "none" ? ", money: a person approves" : ""}): ${a.card.what}`); }
@@ -126,7 +130,7 @@ export function openapi(items, status) {
       const op = {
         operationId: toolName(m, a), summary: moneyFirst(a, a.title), description: deployedFirst(m, moneyFirst(a, `${a.card.what}\n\nWhy: ${a.card.why}\nWhen: ${a.card.when}`)), "x-hub-deployed": m.api.deployed === true, tags: [m.code],
         servers: [{ url: m.api.origin ?? "https://not-deployed.invalid" }],
-        security: link ? [] : [{ bearer: [] }],
+        security: link ? [] : isSigned(m) ? [{ signed_hmac: [] }] : [{ bearer: [] }],
         "x-read-write": a.read_write, "x-irreversible": a.irreversible === true, "x-money": a.money, "x-money-needs-person": a.money_needs_person, "x-product-status": st.status,
         "x-instruction-card": a.card, "x-screen": { text: a.screen.text, choices: a.screen.choices },
         ...(get ? { parameters: [...pathParams, ...Object.entries(rest).map(([name, s]) => ({ name, in: "query", required: (restSchema.required ?? []).includes(name), schema: s }))] } : { ...(pathParams.length ? { parameters: pathParams } : {}), requestBody: { required: (restSchema.required ?? []).length > 0, content: { "application/json": { schema: restSchema } } } }),
@@ -139,7 +143,7 @@ export function openapi(items, status) {
     }
   }
   return { openapi: "3.1.0", info: { title: "API Hub", version: "0.1.0", description: "Every product's AI functions in one file, built from the manifests. Products that are Off are not listed." },
-    components: { securitySchemes: { bearer: { type: "http", scheme: "bearer", description: "A key of a product that uses keys (Tambola): send it only in the Authorization header. The link products (DPDP, PROJEXA) use the person's own long link in the address instead and send nothing in a header." } } },
+    components: { securitySchemes: { signed_hmac: { type: "apiKey", in: "header", name: "x-mnp-key", description: "Signed calls (Moneypenny): the key id goes in x-mnp-key and every call also carries x-mnp-timestamp, x-mnp-nonce and x-mnp-signature (an HMAC of the call made with the key's secret). An AI never holds the secret: a signing helper that the person runs signs for it." }, bearer: { type: "http", scheme: "bearer", description: "A key of a product that uses keys (Tambola): send it only in the Authorization header. The link products (DPDP, PROJEXA) use the person's own long link in the address instead and send nothing in a header." } } },
     paths, "x-hub-status": { mode: status.hub.mode, products: Object.fromEntries(Object.entries(status.products).map(([k, v]) => [k, v.status])) } };
 }
 
@@ -154,7 +158,7 @@ export function mcpTools(items, status) {
         description: deployedFirst(m, moneyFirst(a, `${a.card.what} Use when: ${a.card.when} Never: ${a.card.must_never[0]}`)),
         inputSchema: { ...toSchema(a.inputs), additionalProperties: false },
         annotations: { readOnlyHint: a.read_write === "read", destructiveHint: isDestructive(a), idempotentHint: a.read_write === "read", openWorldHint: false },
-        "x-hub": { product: m.code, auth: isLink(m) ? "link_token" : "bearer_key", action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status, deployed: m.api.deployed === true },
+        "x-hub": { product: m.code, auth: authKind(m), action: a.id, method: a.where.api.method, path: a.where.api.path, money: a.money, money_needs_person: a.money_needs_person, product_status: st.status, deployed: m.api.deployed === true },
       });
     }
   }

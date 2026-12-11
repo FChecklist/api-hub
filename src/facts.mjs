@@ -17,6 +17,9 @@ export const FACT_REPOS = {
   luckbychance: [process.env.CT_GAME_LUCKBYCHANCE, "C:/ct/luckbychance"],
   "partner-circle": [process.env.CT_PARTNER_CIRCLE, "C:/ct/partner-circle"],
   "voter-list": [process.env.CT_VOTER_LIST, "C:/ct/voter-list"],
+  moneypenny: [process.env.CT_MONEYPENNY, "C:/ct/moneypenny"],
+  monopoly: [process.env.CT_MONOPOLY, "C:/ct/monopoly"],
+  "itservices-console": [process.env.CT_ITSERVICES, "C:/ct/itservices-console"],
 };
 export const findRepo = (name) => (FACT_REPOS[name] ?? []).filter(Boolean).find((d) => existsSync(resolve(d, ".git"))) ?? null;
 

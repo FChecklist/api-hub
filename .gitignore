@@ -1,3 +1,6 @@
 dist/
 node_modules/
 *.log
+.wrangler/
+harness/.mnp-test-key.json
+harness/.mon-test-key.json

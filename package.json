@@ -13,6 +13,10 @@
     "convert:compliance": "node tools/convert-compliance.mjs",
     "convert:games": "node tools/convert-games.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "convert:moneypenny": "node tools/convert-moneypenny.mjs",
+    "convert:itservices": "node tools/convert-itservices.mjs",
+    "convert:monopoly": "node tools/convert-monopoly.mjs",
+    "contract:check": "node tools/contract-check.mjs",
     "convert:partner": "node tools/convert-partner.mjs",
     "snapshot": "node tools/snapshot.mjs"
   },

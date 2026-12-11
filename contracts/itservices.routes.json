@@ -1,0 +1,24 @@
+{
+  "repo": "itservices-console",
+  "commit": "de6048d19e55",
+  "route_files": [
+    "functions/api/console/data.js",
+    "functions/api/console/links.js",
+    "functions/api/console/login.js",
+    "functions/api/console/logout.js",
+    "functions/api/pay/commission.js",
+    "functions/api/pay/expense.js",
+    "functions/api/pay/ledger.js",
+    "functions/api/pay/order.js",
+    "functions/api/pay/payout.js",
+    "functions/api/pay/paytest-verify.js",
+    "functions/api/pay/paytest.js",
+    "functions/api/pay/ping.js",
+    "functions/api/pay/reconcile.js",
+    "functions/api/pay/report.js",
+    "functions/api/pay/retention.js",
+    "functions/api/pay/site-summary.js",
+    "functions/api/pay/verify.js",
+    "functions/api/pay/webhook.js"
+  ]
+}
