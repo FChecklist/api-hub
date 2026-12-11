@@ -19,6 +19,8 @@ Each product adds **one manifest file**. The build reads all manifests and write
 
 **Nothing is deployed from this folder.** There is no network call, no key, no spend and no push in it. The owner's team uploads `dist/` by hand. The copy that is live today (https://veridian-api-hub.pages.dev, status Testing) is the build of commit `241c894`; everything committed after that (the money-flag rule, the honest off-switch sentence, the fairness line, the card test, link products, the DPDP product) is **not live until it is built and uploaded again**.
 
+Version history is in [CHANGELOG.md](CHANGELOG.md) (current version in `version.json`).
+
 ## Products
 
 | Product | Functions | Status | How its manifest is made |
