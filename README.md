@@ -119,6 +119,7 @@ PROJEXA is tested like DPDP: `test/projexa-cards.test.mjs` follows all 16 functi
 | `controls/` | the owner's off-switch settings |
 | `test/` | the tests |
 | `docs/HUB-DESIGN.md` | how it works, the checklist for the next product and the audit fix table |
+| `docs/TESTING-HISTORY.md` | testing history, 18 Oct to 17 Dec 2026 |
 
 ## What is not built yet
 
