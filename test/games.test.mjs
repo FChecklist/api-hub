@@ -15,7 +15,7 @@ const problems = (m) => validateManifest(m).problems.map((p) => `${p.where}: ${p
 const HUMAN = ["pay", "cancel", "guest_list", "helpers", "people", "credit", "clone", "sign_in", "demo", "format_clock", "rounds_window"];
 const HANDOVER = ["publish", "mark_seat", "pause_stop", "end_game", "erase"];
 const noBun = !haveBun() ? "SKIPPED, NOT PROVEN: bun is not on this computer, so the games' function lists could not be read" : false;
-const COUNTS = { bingo: 23, tictactoe: 22, snakesladders: 23, luckbychance: 22 };
+const COUNTS = { bingo: 23, tictactoe: 22, snakesladders: 23, luckbychance: 22, luckydraw: 22 };
 
 for (const g of GAMES) {
   test(`${g.code}: valid, Testing, a link product with the game's own key shape (cba_, not Tambola's cta_), made by machine and said so`, () => {

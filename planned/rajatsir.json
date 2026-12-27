@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "code": "rajatsir",
+  "name": "Rajat Sir startup coaching site",
+  "status": "Planned",
+  "summary": "NO API YET. The Rajat Sir website presents the coaching service to people. It has no key, no address and no function for an AI to use.",
+  "what_exists": "A public website for startup coaching (startup.rajatsir.com), built from the rajatsir-site repository and read by people in a browser.",
+  "no_api_because": "No API key, key scope, OpenAPI document or AI role for an assistant was found in the source search of the site repository.",
+  "before_it_can_have_functions": [
+    "The owner decides that an AI should work with this product, and which jobs are in scope.",
+    "The product gets its own AI key kind with a fixed, safe list of rights that can never pay or publish.",
+    "Each function is written through the checklist in docs/HUB-DESIGN.md and this entry is replaced by a real manifest."
+  ],
+  "nothing_to_call": true,
+  "checked": {
+    "repo": "rajatsir-site",
+    "commit": "09b91a1e023f",
+    "on": "2026-12-28",
+    "what": "Searched the source for an API key, AI link, OpenAPI or MCP route. Found none. The Hub did not call the live site."
+  }
+}

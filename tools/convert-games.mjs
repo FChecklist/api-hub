@@ -27,6 +27,7 @@ export const GAMES = [
   { code: "tictactoe", title: "Corporate Tic Tac Toe", repo: "tictactoe", env: "CT_GAME_TICTACTOE", dirs: ["C:/ct/tictactoe"], site: "https://corporate-tic-tac-toe.pages.dev", piece: "seat" },
   { code: "snakesladders", title: "Corporate Snakes and Ladders", repo: "snakesladders", env: "CT_GAME_SNAKESLADDERS", dirs: ["C:/ct/snakesladders"], site: "https://corporate-snakes-and-ladders.pages.dev", piece: "card" },
   { code: "luckbychance", title: "Corporate Luck by Chance", repo: "luckbychance", env: "CT_GAME_LUCKBYCHANCE", dirs: ["C:/ct/luckbychance"], site: "https://corporate-luck-by-chance.pages.dev", piece: "seat" },
+  { code: "luckydraw", title: "Corporate Lucky Draw", repo: "luckydraw", env: "CT_GAME_LUCKYDRAW", dirs: ["C:/ct/luckydraw"], site: "https://corporate-luckydraw.pages.dev", piece: "ticket" },
 ];
 export const TAMBOLA_DIRS = [process.env.CT_GAME_TAMBOLA, "C:/ct/tambola-live-check", "C:/ct/tambola"].filter(Boolean);
 export const findGame = (g, given) => [given, process.env[g.env], ...g.dirs].filter(Boolean).find((d) => existsSync(resolve(d, FN_FILE))) ?? null;
