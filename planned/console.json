@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "code": "console",
+  "name": "Corporate Games console",
+  "status": "Planned",
+  "summary": "NO API YET. The console is the sign-in, game list and billing pages for the games. It has no AI key and no function for an AI to use.",
+  "what_exists": "One sign-in, the six games and billing: static pages plus a small sign-in service on Cloudflare Pages. An organizer uses it in a browser; each game has its own AI work link, listed separately.",
+  "no_api_because": "The HTTP routes of the console serve its own pages, the games and payment services. No API key, scope or AI role for an assistant was found in the source search.",
+  "before_it_can_have_functions": [
+    "The owner decides that an AI should work with this product, and which jobs are in scope.",
+    "The product gets its own AI key kind with a fixed, safe list of rights that can never pay or publish.",
+    "Each function is written through the checklist in docs/HUB-DESIGN.md and this entry is replaced by a real manifest."
+  ],
+  "nothing_to_call": true,
+  "checked": {
+    "repo": "corporate-console",
+    "commit": "792761cd299b",
+    "on": "2026-12-28",
+    "what": "Searched the source for an API key, AI link, OpenAPI or MCP route. Found none. The Hub did not call the live site."
+  }
+}

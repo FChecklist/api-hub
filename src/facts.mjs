@@ -15,6 +15,7 @@ export const FACT_REPOS = {
   tictactoe: [process.env.CT_GAME_TICTACTOE, "C:/ct/tictactoe"],
   snakesladders: [process.env.CT_GAME_SNAKESLADDERS, "C:/ct/snakesladders"],
   luckbychance: [process.env.CT_GAME_LUCKBYCHANCE, "C:/ct/luckbychance"],
+  luckydraw: [process.env.CT_GAME_LUCKYDRAW, "C:/ct/luckydraw"],
   "partner-circle": [process.env.CT_PARTNER_CIRCLE, "C:/ct/partner-circle"],
   "voter-list": [process.env.CT_VOTER_LIST, "C:/ct/voter-list"],
   moneypenny: [process.env.CT_MONEYPENNY, "C:/ct/moneypenny"],
