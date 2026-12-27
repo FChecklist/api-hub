@@ -22,7 +22,7 @@ test("F2: a deployed product carries no such prefix, and x-hub.deployed is true"
   for (const t of tools) { assert.ok(!t.description.startsWith("NOT DEPLOYED"), t.name); assert.equal(t["x-hub"].deployed, true); } for (const o of ops(openapi)) assert.ok(!o.description.startsWith("NOT DEPLOYED"), o.operationId);
 });
 
-const ALL = ["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "partner", "moneypenny", "itservices", "monopoly"];
+const ALL = ["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "luckydraw", "partner", "moneypenny", "itservices", "monopoly"];
 const EVIDENCE = { itservices: [200, "https://itservices-rajat-agarwal.pages.dev/api/pay/ping"], compliance: [200, "https://veridian-compliance-ai.vercel.app/api/v1/openapi.json"], dpdp: [404, "https://dpdp.veridian-aios.com/ai/"], projexa: [404, "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/"] };
 
 test("F2 (round-4 follow-up): deployed true gives zero NOT DEPLOYED prefixes, deployed false gives all, each way, in a built Hub of one product", () => {

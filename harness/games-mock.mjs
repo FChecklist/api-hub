@@ -19,7 +19,7 @@ export function createGamesMock(prefix) {
     if ((r = /^z\/([^/]+)\/(summary|participants|results|prizes|reportlink|info|life)$/.exec(rest)) && method === "GET") { const g = games.find((x) => x.id === r[1]); return g ? reply(200, { ...g, view: r[2], counts: { joined: 0 } }) : reply(404, { error: "no such game" }); }
     if (method === "POST" && rest === "z/suggestions") { if (!body || typeof body !== "object") return reply(400, { error: "body needed" }); saved.push({ at: "suggestions", body }); return reply(200, { ok: true }); }
     if (method === "POST" && rest === "z") { if (!body?.id) return reply(400, { error: "id needed" }); games.push({ id: body.id, status: "draft", ...body }); saved.push({ at: "new", body }); return reply(200, { ok: true, draft: true, openUrl: "/zc.html?e=" + body.id }); }
-    if ((r = /^z\/([^/]+)\/(settings|reuse|announce|prizegiven)$/.exec(rest))) {
+    if ((r = /^z\/([^/]+)\/(settings|drawset|reuse|announce|prizegiven)$/.exec(rest))) {
       const g = games.find((x) => x.id === r[1]); if (!g) return reply(404, { error: "no such game" });
       if (!body || typeof body !== "object") return reply(400, { error: "body needed" });
       saved.push({ at: r[2], id: r[1], method, body }); return reply(200, { ok: true });
