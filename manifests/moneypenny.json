@@ -15,7 +15,7 @@
       "by": "Hub builder session, plain GET with no key",
       "url": "https://moneypenny.corporatetambola.com/health",
       "http_status": 200,
-      "how": "A plain GET with no key returned HTTP 200 and the service's own JSON with ok true. That shows the service answers at its address; it does not show that any signed call or AI key works, and the Hub has made none."
+      "how": "A plain GET with no key returned HTTP 200 and the service's own JSON with ok true. That shows the service answers at its address; it does not show that any single function works, and the Hub has made no signed call and tried no AI key."
     },
     "openapi_path": null,
     "docs_path": null,

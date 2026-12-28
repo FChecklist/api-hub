@@ -309,7 +309,7 @@ export function convert(x, { source = null, commit = null } = {}) {
     api: {
       where: "Corporate Moneypenny's own HTTP API (a Cloudflare Worker and D1). It is deployed: its health address answered on 28 December 2026. Every call is signed with an HMAC. The Hub has made no signed call to it, and the functions here were read from the product's code at the commit named below, so the live version may differ. Products reach it by API only; people never visit it.",
       auth: "signed_hmac", origin: "https://moneypenny.corporatetambola.com", base_path: "/", deployed: true,
-      deployed_proof: { checked_on: "2026-12-28", by: "Hub builder session, plain GET with no key", url: "https://moneypenny.corporatetambola.com/health", http_status: 200, how: "A plain GET with no key returned HTTP 200 and the service's own JSON with ok true. That shows the service answers at its address; it does not show that any signed call or AI key works, and the Hub has made none." },
+      deployed_proof: { checked_on: "2026-12-28", by: "Hub builder session, plain GET with no key", url: "https://moneypenny.corporatetambola.com/health", http_status: 200, how: "A plain GET with no key returned HTTP 200 and the service's own JSON with ok true. That shows the service answers at its address; it does not show that any single function works, and the Hub has made no signed call and tried no AI key." },
        openapi_path: null, docs_path: null, status_code: "mnp",
     },
     keys: [
