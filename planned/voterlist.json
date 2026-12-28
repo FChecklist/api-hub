@@ -14,16 +14,16 @@
   "nothing_to_call": true,
   "checked": {
     "repo": "voter-list",
-    "commit": "76976b5d889e",
-    "on": "2026-11-15",
-    "what": "Read its README and handler (src/handler.ts) and searched its source for an API key, bearer-token, OpenAPI or MCP route. Found none. The Hub did not call the preview."
+    "commit": "74c7f80a5137",
+    "on": "2026-12-28",
+    "what": "Read its README and handler (src/handler.ts); the Hub test searches its source for an API key, bearer-token, OpenAPI or MCP route. Found none. The Hub did not call the preview."
   },
   "facts": [
     {
       "id": "voter_sign_in_is_an_emailed_code",
       "line": "Voters sign in on the product's own pages with their e-mail ID and a 6-digit code, with no passwords.",
       "limits": "Read from the product's README at the commit named. The Hub did not use the product.",
-      "evidence": [{ "repo": "voter-list", "file": "README.md", "commit": "76976b5d889e", "marker": "sign in with their e-mail ID and a 6-digit code (no passwords)" }]
+      "evidence": [{ "repo": "voter-list", "file": "README.md", "commit": "74c7f80a5137", "marker": "sign in with their e-mail ID and a 6-digit code (no passwords)" }]
     },
     {
       "id": "voter_list_is_live",
@@ -35,7 +35,7 @@
       "id": "voter_list_routes_are_its_own_pages",
       "line": "The product's routes are those its own pages call: a sign-in start route and a route that says who is signed in, among others.",
       "limits": "The two routes are named in the product's handler at the commit named. This does not list every route, and the Hub did not call any.",
-      "evidence": [{ "repo": "voter-list", "file": "src/handler.ts", "commit": "76976b5d889e", "marker": "route(\"POST\", \"/api/auth/start\"" }, { "repo": "voter-list", "file": "src/handler.ts", "commit": "76976b5d889e", "marker": "route(\"GET\", \"/api/me\"" }]
+      "evidence": [{ "repo": "voter-list", "file": "src/handler.ts", "commit": "74c7f80a5137", "marker": "route(\"POST\", \"/api/auth/start\"" }, { "repo": "voter-list", "file": "src/handler.ts", "commit": "74c7f80a5137", "marker": "route(\"GET\", \"/api/me\"" }]
     }
   ]
 }
