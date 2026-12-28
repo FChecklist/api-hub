@@ -33,7 +33,7 @@ jobs:
           get veridian-dpdp veridian-dpdp 0b5289a
           get compliance-tracker ct 0ae9eda26
           get partner-circle partner-circle 80168fc
-          get voter-list voter-list bc2bc07
+          get voter-list voter-list 76976b5
           get moneypenny moneypenny 5a4930f
           get monopoly monopoly c505465
           get itservices-site itservices-console de6048d
