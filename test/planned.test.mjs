@@ -20,7 +20,7 @@ test("voterlist: a short honest entry, Planned, no functions, key, address or li
   assert.equal(e.status, "Planned"); assert.equal(e.nothing_to_call, true); assert.match(e.summary, /^NO API YET/);
   for (const k of ["actions", "api", "keys", "limits", "off_switch", "do_not"]) assert.ok(!(k in e), k);
   assert.ok(e.facts.length >= 3); for (const f of e.facts) for (const ev of f.evidence) assert.equal(ev.repo, "voter-list");
-  assert.match(e.what_exists, /Only a preview copy is deployed/); assert.match(e.what_exists, /no other Townhall product folder was found/);
+  assert.match(e.what_exists, /It is live at voterlist\.townhall-records\.com/); assert.match(e.what_exists, /no other Townhall product folder was found/);
   assert.equal(validatePlannedAll(resolve(ROOT, "planned"), []).every((r) => r.ok), true);
 });
 
