@@ -54,7 +54,7 @@
         {
           "repo": "itservices-console",
           "file": "functions/api/pay/ledger.js",
-          "commit": "de6048d19e55",
+          "commit": "850f156a4a87",
           "marker": "if (!ownerOk(request, env)) return new Response(\"Not found\", { status: 404 });"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "repo": "itservices-console",
           "file": "functions/api/pay/expense.js",
-          "commit": "de6048d19e55",
+          "commit": "850f156a4a87",
           "marker": "if (!ownerOk(request, env)) return new Response(\"Not found\", { status: 404 });"
         }
       ]
@@ -80,7 +80,7 @@
         {
           "repo": "itservices-console",
           "file": "functions/api/pay/ledger.js",
-          "commit": "de6048d19e55",
+          "commit": "850f156a4a87",
           "marker": "carry NO payer e-mail, mobile, name or raw message"
         }
       ]
@@ -93,7 +93,7 @@
         {
           "repo": "itservices-console",
           "file": "functions/api/pay/payout.js",
-          "commit": "de6048d19e55",
+          "commit": "850f156a4a87",
           "marker": "never moves money by itself"
         }
       ]
