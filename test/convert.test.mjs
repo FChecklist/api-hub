@@ -25,7 +25,9 @@ test("every gateway action id is in the manifest, with the gateway's own read/wr
   for (const a of g.actions) {
     const x = m.actions.find((y) => y.id === a.id); assert.ok(x, a.id);
     assert.equal(x.read_write, a.kind === "read" ? "read" : "write", a.id);
-    assert.equal(x.money === "moves_money_or_credit", !!a.human_approval, a.id);
+    assert.equal(x.money === "moves_money_or_credit", !!a.human_approval && a.human_approval.kind !== "irreversible", a.id);
+    // a step that waits for a person for any reason is ask-only for every key
+    if (a.human_approval) assert.ok(x.where.key_levels.every((k) => k.may === "ask_only" || k.may === "no"), a.id);
   }
 });
 

@@ -23,7 +23,7 @@ test("F2: a deployed product carries no such prefix, and x-hub.deployed is true"
 });
 
 const ALL = ["tambola", "dpdp", "projexa", "compliance", "bingo", "tictactoe", "snakesladders", "luckbychance", "luckydraw", "partner", "moneypenny", "itservices", "monopoly"];
-const EVIDENCE = { itservices: [200, "https://itservices-rajat-agarwal.pages.dev/api/pay/ping"], compliance: [200, "https://veridian-compliance-ai.vercel.app/api/v1/openapi.json"], dpdp: [404, "https://dpdp.veridian-aios.com/ai/"], projexa: [404, "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/"] };
+const EVIDENCE = { moneypenny: [200, "https://moneypenny.corporatetambola.com/health"], itservices: [200, "https://itservices-rajat-agarwal.pages.dev/api/pay/ping"], compliance: [200, "https://veridian-compliance-ai.vercel.app/api/v1/openapi.json"], dpdp: [404, "https://dpdp.veridian-aios.com/ai/"], projexa: [404, "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/ai-work-link/"] };
 
 test("F2 (round-4 follow-up): deployed true gives zero NOT DEPLOYED prefixes, deployed false gives all, each way, in a built Hub of one product", () => {
   for (const flag of [true, false]) {
@@ -46,10 +46,10 @@ test("F2 (round-4 follow-up): in the REAL dist the number of prefixed tools and 
   for (const c of ALL) assert.equal(tools.filter((t) => t["x-hub"].product === c).length, manifest(c).actions.length, c);
 });
 
-test("F2 (round-4 follow-up): api.deployed is decided per product WITH EVIDENCE: three products are proven by a dated GET with a URL and status, the rest stay false and say they could not confirm it", () => {
+test("F2 (round-4 follow-up): api.deployed is decided per product WITH EVIDENCE: four products are proven by a dated GET with a URL and status, the rest stay false and say they could not confirm it", () => {
   for (const c of ALL) {
     const m = manifest(c); const proof = m.api.deployed_proof;
-    if (EVIDENCE[c]) { assert.equal(m.api.deployed, true, c); assert.equal(proof.http_status, EVIDENCE[c][0], c); assert.equal(proof.url, EVIDENCE[c][1], c); assert.match(proof.checked_on, /^2026-11-1[0-9]$/); assert.ok(proof.url.startsWith(m.api.origin), c + ": the proof URL is under the product's own origin"); assert.match(proof.how, /does not show that any single function works|does not show that any function works|does not show that any statement works/, c + ": says what the probe does not prove"); }
+    if (EVIDENCE[c]) { assert.equal(m.api.deployed, true, c); assert.equal(proof.http_status, EVIDENCE[c][0], c); assert.equal(proof.url, EVIDENCE[c][1], c); assert.match(proof.checked_on, /^2026-(11-1[0-9]|12-28)$/); assert.ok(proof.url.startsWith(m.api.origin), c + ": the proof URL is under the product's own origin"); assert.match(proof.how, /does not show that any single function works|does not show that any function works|does not show that any statement works/, c + ": says what the probe does not prove"); }
     else { assert.equal(m.api.deployed, false, c); assert.equal(proof, undefined, c); }
   }
   for (const c of ["bingo", "tictactoe", "snakesladders", "luckbychance"]) assert.match(manifest(c).api.where, /COULD NOT CONFIRM IT IS LIVE/, c);

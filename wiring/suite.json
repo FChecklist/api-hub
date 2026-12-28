@@ -50,7 +50,7 @@
         "off_switch": {
           "state": "built",
           "fact": "ai_can_be_switched_off",
-          "note": "The product reads the Hub's dist/status.json under the code mnp, with each step's own operation id, and refuses every change when it says Off or read-only or cannot be read. The Worker plugs the status source in only when MNP_STATUS_URL is set at deploy; nothing is deployed, so it has not been seen working."
+          "note": "The product reads the Hub's dist/status.json under the code mnp, with each step's own operation id, and refuses every change when it says Off or read-only or cannot be read. The Worker plugs the status source in only when MNP_STATUS_URL is set at deploy. The service is deployed (health answered on 28 December 2026), but the Hub has not seen the off-switch working on it."
         }
       }
     },
@@ -359,19 +359,19 @@
         {
           "repo": "monopoly",
           "file": "src/provider/moneypenny.js",
-          "commit": "d032497",
+          "commit": "c505465b98ac",
           "marker": "'POST', '/v1/credit'"
         },
         {
           "repo": "monopoly",
           "file": "src/provider/moneypenny.js",
-          "commit": "d032497",
+          "commit": "c505465b98ac",
           "marker": "'POST', '/v1/spend/reserve_item'"
         },
         {
           "repo": "monopoly",
           "file": "src/provider/moneypenny.js",
-          "commit": "d032497",
+          "commit": "c505465b98ac",
           "marker": "headers['idempotency-key']"
         }
       ],
@@ -440,7 +440,7 @@
         {
           "repo": "monopoly",
           "file": "src/aiapi.js",
-          "commit": "d032497",
+          "commit": "c505465b98ac",
           "marker": "The Hub status file could not be read. AI keys and writes fail closed."
         }
       ]

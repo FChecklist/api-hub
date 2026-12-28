@@ -27,12 +27,20 @@ const NO_MONEY_REASONS = {
   cancel_game_preview: "It only shows what cancelling would do (a paid game becomes credit, no refund). It cancels nothing.",
   clone_game: "It makes a new free draft; the payment is never copied.",
   request_fresh_ai_key: "It asks the game to e-mail a new AI key. The text only says the limited key cannot pay.",
+  erase_guest_data: "It erases guests' personal records after a person approves. No payment is made or changed.",
+  retire_team_member: "It removes a team member's access after a person approves. No payment is made or changed.",
 };
 const REVIEWED = (id) => ({ by: "Claude builder session (read the gateway's own action; a person has not signed this off yet)", on: "2026-11-14", why_none: NO_MONEY_REASONS[id], human_confirmed: false });
 
 /** create_game works from any state (a new draft each time), so the generated "do not use it while the game is ..." would be wrong. */
 const WHEN_NOT = {
   create_game: ["Do not use it when the organizer only wants to change or look at a game they already have: use change_settings or game_status for that.", "Do not use it when the organizer already has 10 drafts: tell them to finish or cancel one first."],
+};
+
+/** Lines added by hand to "must never" where a step cannot be taken back and the gateway's own text does not say so. */
+const MUST_NEVER = {
+  reopen_game: "Treat reopening as not reversible: guests who had joined must join again, and a person has to approve it.",
+  request_fresh_ai_key: "Treat sending the key as something that cannot be undone: once the e-mail has gone it cannot be called back.",
 };
 
 /**
@@ -83,7 +91,9 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
 
   const actions = g.actions.map((a) => {
     const c = a.card; const ha = a.human_approval;
-    const money = ha ? "moves_money_or_credit" : a.id === "create_payment_link" ? "asks_for_payment" : "none";
+    // Some steps wait for a person only because they cannot be taken back (erasing data, sending a new key); those move no money.
+    const movesMoney = Boolean(ha) && ha.kind !== "irreversible";
+    const money = movesMoney ? "moves_money_or_credit" : a.id === "create_payment_link" ? "asks_for_payment" : "none";
     const state = stateFor(a);
     const links = linksFor(state);
     const screen0 = buildScreen({ gameTitle: g.title, state, stateMeaning: g.states[state], say: g.states[state], links, order: g.screen_order, hasTypedText: false });
@@ -108,7 +118,7 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
     const confirmText = "ask the organizer in plain words; if they agree, ask them to type the exact sentence in details.confirm_phrase themself, then repeat the same call with confirm.phrase and confirm.token. Never type the sentence for them.";
     const confirmAnswer = { ok: false, error: { code: "confirmation_required", status: 409, details: { confirm_phrase: "<the sentence the person must type>", token: "<token>" } } };
     if (ha) {
-      add(`${ha.when_paid && a.confirm ? "If the game was paid, the" : "The"} first answer is approval_required (HTTP 409): nothing was done. The step moves money or credit, so only a person can approve it. Tell the organizer in plain words what you asked for, give them details.approval_url, and ask them to open it and press Approve with their own organizer key. Never ask for the key. Later read details.status_path or call game_status to see the outcome.`, { example_answer: { ok: false, error: { code: "approval_required", status: 409, details: { approval_url: "<page address for the person>", status_path: "<path to read the outcome>" } }, shape_only: true } });
+      add(`${ha.when_paid && a.confirm ? "If the game was paid, the" : "The"} first answer is approval_required (HTTP 409): nothing was done. ${movesMoney ? "The step moves money or credit" : "The step cannot be undone"}, so only a person can approve it. Tell the organizer in plain words what you asked for, give them details.approval_url, and ask them to open it and press Approve with their own organizer key. Never ask for the key. Later read details.status_path or call game_status to see the outcome.`, { example_answer: { ok: false, error: { code: "approval_required", status: 409, details: { approval_url: "<page address for the person>", status_path: "<path to read the outcome>" } }, shape_only: true } });
       if (ha.when_paid && a.confirm) add(`If the game was not paid, the first answer is confirmation_required (HTTP 409): nothing was done. Then ${confirmText}`, { example_answer: { ...confirmAnswer, shape_only: true } });
     } else if (a.confirm) add(`The first answer is confirmation_required (HTTP 409): nothing was done, because the step cannot be undone. Then ${confirmText}`, { example_answer: { ...confirmAnswer, shape_only: true } });
     if (c.how.person_step) add(c.how.person_step);
@@ -137,7 +147,7 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
     code_("gateway_paused"); code_("game_unreachable");
 
     const say = ["Tell the organizer in one plain sentence what happened (say_to_organizer, in your own words)."];
-    if (ha) say.push("Say clearly: this step moves money or credit, so only a person can approve it, on the page; you only asked.");
+    if (ha) say.push(`Say clearly: this step ${movesMoney ? "moves money or credit" : "cannot be undone"}, so only a person can approve it, on the page; you only asked.`);
     else if (a.confirm) say.push("Say clearly what the step does and that it cannot be undone, then ask the organizer to type the sentence themself.");
     if (money === "asks_for_payment") say.push("Say that the AI never pays: a person opens the payment link and pays on the payment page.");
     say.push("Then show the screen exactly as written.");
@@ -158,7 +168,7 @@ export function convert(bundle, { code = "tambola", gameDir = findGame(null) } =
       inputs,
       card: {
         what: c.what, why: c.why, when: c.when.note, when_not,
-        how, can: c.can, must_never: a.id === "reopen_game" ? [...c.cannot, "Treat reopening as not reversible: guests who had joined must join again, and a person has to approve it."] : c.cannot, say,
+        how, can: c.can, must_never: MUST_NEVER[a.id] ? [...c.cannot, MUST_NEVER[a.id]] : c.cannot, say,
         show: "Show screen.text exactly as written, with its numbered choices. If the chat can show pictures or open links, also offer screen.image_url (the picture) or screen.page_url (the phone page).",
         if_wrong: wrong,
         next: screen0.choices.filter((x) => x.n > 0).map((x) => x.action),

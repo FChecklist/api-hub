@@ -1,0 +1,50 @@
+name: test
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  test:
+    # Windows, because the product folders are expected under C:/ct (see src/facts.mjs)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - name: Get the product repositories (all public, read only) at the pinned commits
+        shell: bash
+        run: |
+          set -e
+          git config --global core.autocrlf false
+          get() { git clone -q --filter=blob:none "https://github.com/FChecklist/$1.git" "C:/ct/$2"; git -C "C:/ct/$2" checkout -q "$3"; echo "$2 $(git -C "C:/ct/$2" rev-parse --short HEAD)"; }
+          get games-ai-gateway games-ai-gateway d51bd35
+          get corporate-tambola tambola 8d28867d
+          get corporate-tambola tambola-live-check c6897f2
+          get corporate-bingo bingo 83df36b
+          get corporate-tic-tac-toe tictactoe e945864
+          get corporate-snakes-and-ladders snakesladders 94a17e2
+          get corporate-luck-by-chance luckbychance ddfa703
+          get corporate-luckydraw corporate-luckydraw cb0c86a
+          get veridian-dpdp veridian-dpdp 0b5289a
+          get compliance-tracker ct 0ae9eda26
+          get partner-circle partner-circle 80168fc
+          get voter-list voter-list e20bce9
+          get moneypenny moneypenny 5a4930f
+          get monopoly monopoly c505465
+          get itservices-site itservices-console 850f156
+          get projexa projexa d96cfbe5
+      - name: Validate and build
+        env:
+          GATEWAY_DIR: C:/ct/games-ai-gateway
+        run: |
+          npm run validate
+          npm run build
+      - name: Tests
+        env:
+          GATEWAY_DIR: C:/ct/games-ai-gateway
+        run: npm test

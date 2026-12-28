@@ -3,13 +3,20 @@
   "code": "moneypenny",
   "name": "Corporate Moneypenny (credits ledger)",
   "status": "Testing",
-  "summary": "NOT DEPLOYED (code only). The credit register between every product and IT Services. An AI with its own key of type ai_read reads a balance, a price, the price list, a history and the owner's totals (7 reads) and may ASK for 6 things that move credit or money or change a rate or a price: each ask only waits for a person to approve it.",
+  "summary": "The credit register between every product and IT Services. An AI with its own key of type ai_read reads a balance, a price, the price list, a history and the owner's totals (7 reads) and may ASK for 6 things that move credit or money or change a rate or a price: each ask only waits for a person to approve it.",
   "api": {
-    "where": "Corporate Moneypenny's own HTTP API (Cloudflare Worker and D1 once deployed). Every call is signed with an HMAC. NOTHING IS DEPLOYED: the product's folder is code, contract and tests only, no address exists and the Hub has not called it. Every function here is what the code does once the owner deploys it. Products reach it by API only; people never visit it.",
+    "where": "Corporate Moneypenny's own HTTP API (a Cloudflare Worker and D1). It is deployed: its health address answered on 28 December 2026. Every call is signed with an HMAC. The Hub has made no signed call to it, and the functions here were read from the product's code at the commit named below, so the live version may differ. Products reach it by API only; people never visit it.",
     "auth": "signed_hmac",
-    "origin": null,
+    "origin": "https://moneypenny.corporatetambola.com",
     "base_path": "/",
-    "deployed": false,
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-12-28",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://moneypenny.corporatetambola.com/health",
+      "http_status": 200,
+      "how": "A plain GET with no key returned HTTP 200 and the service's own JSON with ok true. That shows the service answers at its address; it does not show that any single function works, and the Hub has made no signed call and tried no AI key."
+    },
     "openapi_path": null,
     "docs_path": null,
     "status_code": "mnp"
@@ -29,12 +36,12 @@
     "max_body_bytes": 65536
   },
   "off_switch": {
-    "how": "The product has its own stops: the owner can switch every AI key off (ai_enabled), switch the whole service off (kill_switch), revoke or freeze a key and freeze an account; each works at once. The product also reads the Hub's status file (product code mnp, each step by its own operation id) and, when the Hub says Off or read-only, or the file cannot be read, refuses every change (a person can still look). Its Worker plugs the status source in only when the variable MNP_STATUS_URL is set at deploy. NOTHING IS DEPLOYED, so this has not been seen working, and marking Moneypenny Off in the Hub changes this site (its page, llms.txt, openapi.json and mcp-tools.json stop offering it) but reaches the product itself only once MNP_STATUS_URL is set. The six asks share one operation id (aiAsk), so one switched off switches all six off. The Suite wiring page lists this link as caller built, not verified.",
+    "how": "The product has its own stops: the owner can switch every AI key off (ai_enabled), switch the whole service off (kill_switch), revoke or freeze a key and freeze an account; each works at once. The product also reads the Hub's status file (product code mnp, each step by its own operation id) and, when the Hub says Off or read-only, or the file cannot be read, refuses every change (a person can still look). Its Worker plugs the status source in only when the variable MNP_STATUS_URL is set at deploy. The Hub has not seen this working on the live service, and marking Moneypenny Off in the Hub changes this site (its page, llms.txt, openapi.json and mcp-tools.json stop offering it) but reaches the product itself only once MNP_STATUS_URL is set. The six asks share one operation id (aiAsk), so one switched off switches all six off. The Suite wiring page lists this link as caller built, not verified.",
     "gateway_setting": "ai_enabled",
     "status_path": null
   },
   "do_not": [
-    "The product is not deployed. Do not tell anyone it is running, and do not make up an address for it.",
+    "The Hub has only seen the health address answer. Do not tell anyone a step works until the product's own answer says so.",
     "Every call is signed. Never ask for, show, save or guess a key's secret: the person's signing helper signs, and you only name the call.",
     "You hold the AI key. Spending, converting to cash, returning an order's credits, a payout step, and changing a rate or a price are ASK-ONLY: your request waits, and a person approves it in the admin area with the person's own admin key. Nothing is done before that.",
     "A hand-given bonus, buying credits, earning rules and the other settings cannot be asked for by an AI at all. If a person wants one, say a person must do it in the admin area.",

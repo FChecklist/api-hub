@@ -17,6 +17,8 @@ Each product adds **one manifest file**. The build reads all manifests and write
 | `dist/manifests/<code>.json` | A copy of each manifest. |
 | `dist/planned/<code>.html` and `.json` | A short "no API yet" page for a product that has nothing for an AI to call (see `planned/`). |
 
+**Tests.** `.github/workflows/test.yml` checks out the product repositories and runs the whole suite on every pull request.
+
 **Nothing is deployed from this folder.** There is no network call, no key, no spend and no push in it. The owner's team uploads `dist/` by hand. The copy that is live today (https://veridian-api-hub.pages.dev, status Testing) is the build of commit `241c894`; everything committed after that (the money-flag rule, the honest off-switch sentence, the fairness line, the card test, link products, the DPDP product) is **not live until it is built and uploaded again**.
 
 ## Products
@@ -30,7 +32,7 @@ Each product adds **one manifest file**. The build reads all manifests and write
 | Bingo (`bingo`), Tic Tac Toe (`tictactoe`), Snakes and Ladders (`snakesladders`), Luck by Chance (`luckbychance`) | 23, 22, 23, 22 | Testing | One family, made from each game's own function list (`npm run convert:games`, needs bun). Keys are `cba_` and `cbh_`. Differences from Tambola are in each manifest's notes. |
 | Lucky Draw (`luckydraw`) | 22 | Testing | Same family as the other games, made from its own function list (`npm run convert:games`, needs bun; the code is the GitHub repository `corporate-luckydraw`: clone it to `C:/ct/corporate-luckydraw` or set `CT_GAME_LUCKYDRAW`; without it the build stops because Lucky Draw facts cannot be proven). The Hub did not call it. |
 | Partner Circle (`partner`) | 15 | Testing, **not deployed** | Made from the product's route table and key rules (`npm run convert:partner`). The AI never touches a payout. |
-| Corporate Moneypenny (`moneypenny`) | 13 | Testing, **not deployed** | Made by machine from the product's own contract (`contract/v1/openapi.json`), its route table and its AI layer (`npm run convert:moneypenny`). Seven reads and six **ask-only** functions (spend, conversion, refund, payout, rate change, price change): an ask only queues a request, a person approves with an admin key. The AI key class reaches 7 reads and one ask route and nothing else. |
+| Corporate Moneypenny (`moneypenny`) | 13 | Testing, deployed (health answered 28 Dec 2026; no signed call made by the Hub) | Made by machine from the product's own contract (`contract/v1/openapi.json`), its route table and its AI layer (`npm run convert:moneypenny`). Seven reads and six **ask-only** functions (spend, conversion, refund, payout, rate change, price change): an ask only queues a request, a person approves with an admin key. The AI key class reaches 7 reads and one ask route and nothing else. |
 | IT Services (`itservices`) | 3 | Testing, deployed (read only) | Made by machine from the console's own route table (`npm run convert:itservices`). **Statements and status only**: the Hub offers no order, refund or payout. |
 | Corporate Monopoly (`monopoly`) | 15 | Testing, **not deployed** | Made by machine from the product's own contract (`CONTRACT/openapi-v1.json`) and its AI API code (`npm run convert:monopoly`). Six reads and nine **ask-only** proposals (event, reward, rate card, target, penalty). A penalty takes board points or steps only, never pay. |
 | Voter List, Townhall Records (`voterlist`) | none | Planned | **No API yet.** A planned entry in `planned/`, not a manifest. |

@@ -88,9 +88,9 @@ test("L1: a call that does not say read or write counts as a write", () => {
 // ---- M5 and L2, L4: the converter output ----
 test("M5b: money and confirmation steps tell the AI what the FIRST answer is, inside the how-steps", () => {
   const m = tambola(); const steps = (id) => action(m, id).card.how.map((s) => s.step).join("\n");
-  for (const id of ["cancel_game", "reopen_game"]) { assert.match(steps(id), /first answer is approval_required/, id); assert.match(steps(id), /details\.approval_url/, id); assert.match(steps(id), /Never ask for the key/, id); }
+  for (const id of ["cancel_game", "reopen_game", "erase_guest_data", "retire_team_member", "request_fresh_ai_key"]) { assert.match(steps(id), /first answer is approval_required/, id); assert.match(steps(id), /details\.approval_url/, id); assert.match(steps(id), /Never ask for the key/, id); }
   assert.match(steps("cancel_game"), /first answer is confirmation_required/); // an unpaid game is cancelled with a typed sentence
-  for (const id of ["create_payment_link", "erase_guest_data", "retire_team_member", "change_extra_settings", "request_fresh_ai_key"]) { assert.match(steps(id), /first answer is confirmation_required/, id); assert.match(steps(id), /details\.confirm_phrase/, id); }
+  for (const id of ["create_payment_link", "change_extra_settings"]) { assert.match(steps(id), /first answer is confirmation_required/, id); assert.match(steps(id), /details\.confirm_phrase/, id); }
 });
 test("M5a: every example answer is labelled 'shape only', and the page says so", () => {
   for (const a of tambola().actions) for (const s of a.card.how) if (s.example_answer) assert.equal(s.example_answer.shape_only, true, a.id);
@@ -105,7 +105,7 @@ test("M5d: create_game's 'when not' no longer says draft games are off limits", 
 test("L4: a step only the organizer's own key can do is marked on every screen that offers it", () => {
   const m = tambola(); const lvl = (a, p) => a.where.key_levels.find((k) => k.prefix === p).may;
   const orgOnly = m.actions.filter((a) => lvl(a, "cta_") === "no" && lvl(a, "ctk_") === "do").map((a) => a.id);
-  assert.ok(orgOnly.includes("create_payment_link"));
+  assert.ok(orgOnly.includes("clone_game"));
   const offers = m.actions.flatMap((a) => a.screen.choices.filter((c) => orgOnly.includes(c.action)));
   assert.ok(offers.length > 0); for (const c of offers) assert.match(c.label, /\(the organizer does this\)/, c.action);
 });

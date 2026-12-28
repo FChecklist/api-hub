@@ -29,7 +29,7 @@ test("the real manifests pass the Hub's own validation, and every suite rule for
 });
 
 test("Moneypenny: an AI holds the AI key (ai_read): seven reads at do, six asks that are ask-only with a money flag, nothing reaches an api, purchase or admin route", () => {
-  const m = load("moneypenny"); assert.equal(m.api.auth, "signed_hmac"); assert.equal(m.api.deployed, false); assert.equal(m.status, "Testing");
+  const m = load("moneypenny"); assert.equal(m.api.auth, "signed_hmac"); assert.equal(m.api.deployed, true); assert.ok(m.api.deployed_proof.url.startsWith(m.api.origin)); assert.equal(m.status, "Testing");
   assert.equal(m.keys.length, 1); assert.equal(m.keys[0].prefix, "mk_"); assert.equal(m.keys[0].level, "limited"); assert.match(m.keys[0].name, /ai_read/);
   const reads = m.actions.filter((a) => a.read_write === "read" && a.where.key_levels.some((k) => k.prefix === "mk_")); const writes = m.actions.filter((a) => a.read_write === "write");
   assert.deepEqual(reads.map((a) => a.id).sort(), ["get_balance", "get_history", "get_quote", "get_reconcile", "health", "list_catalogue", "list_my_requests"]); assert.equal(writes.length, 6);
@@ -190,11 +190,11 @@ test("the Hub's off-switch reaches the new products: status.json lists them, Off
   const ro = computeStatus(ms, { hub_mode: "read_only", product_overrides: {} }); for (const c of ["moneypenny", "itservices"]) { assert.equal(ro.products[c].writes_allowed, false, c); }
 });
 
-test("the built Hub: Suite wiring page and machine file exist, the Moneypenny tools are signed, NOT DEPLOYED, ask-only writes are destructive; IT Services is deployed and carries no prefix", () => {
+test("the built Hub: Suite wiring page and machine file exist, the Moneypenny tools are signed and ask-only writes are destructive; Moneypenny and IT Services are deployed and carry no prefix", () => {
   const d = resolve(ROOT, "dist"); const j = JSON.parse(readFileSync(resolve(d, "suite-wiring.json"), "utf8")); assert.equal(j.members.length, 4); assert.ok(readFileSync(resolve(d, "suite-wiring.html"), "utf8").includes("Who calls whom"));
   assert.ok(readFileSync(resolve(d, "index.html"), "utf8").includes("suite-wiring.html"));
   const tools = JSON.parse(readFileSync(resolve(d, "mcp-tools.json"), "utf8")).tools; const m = tools.filter((t) => t["x-hub"].product === "moneypenny"); const i = tools.filter((t) => t["x-hub"].product === "itservices");
-  assert.equal(m.length, 13); assert.equal(i.length, 3); assert.ok(m.every((t) => t["x-hub"].auth === "signed_hmac" && t.description.startsWith("NOT DEPLOYED. ")));
+  assert.equal(m.length, 13); assert.equal(i.length, 3); assert.ok(m.every((t) => t["x-hub"].auth === "signed_hmac" && !t.description.startsWith("NOT DEPLOYED")));
   assert.ok(i.every((t) => t["x-hub"].auth === "bearer_key" && !t.description.startsWith("NOT DEPLOYED") && t.annotations.readOnlyHint === true));
   for (const t of m.filter((x) => x["x-hub"].money !== "none")) { assert.equal(t.annotations.destructiveHint, t["x-hub"].money === "moves_money_or_credit", t.name); assert.equal(t.annotations.readOnlyHint, false, t.name); assert.match(t.description, /you only ask; a person approves/, t.name); }
   const openapi = JSON.parse(readFileSync(resolve(d, "openapi.json"), "utf8")); assert.equal(openapi.components.securitySchemes.signed_hmac.type, "apiKey");
