@@ -148,7 +148,7 @@
       "path": "/api/ai/v1/tambola/actions/create_payment_link",
       "may": [
         "ctk_:do",
-        "cta_:no",
+        "cta_:do",
         "cth_:no"
       ],
       "money": "asks_for_payment",
@@ -162,7 +162,7 @@
       "path": "/api/ai/v1/tambola/actions/share_payment_link",
       "may": [
         "ctk_:do",
-        "cta_:no",
+        "cta_:do",
         "cth_:no"
       ],
       "money": "none",
@@ -358,13 +358,18 @@
       "method": "POST",
       "path": "/api/ai/v1/tambola/actions/erase_guest_data",
       "may": [
-        "ctk_:do",
-        "cta_:no",
+        "ctk_:ask_only",
+        "cta_:ask_only",
         "cth_:no"
       ],
       "money": "none",
       "money_needs_person": false,
-      "irreversible": true
+      "irreversible": true,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It erases guests' personal records after a person approves. No payment is made or changed."
+      }
     },
     {
       "id": "clone_game",
@@ -391,13 +396,18 @@
       "method": "POST",
       "path": "/api/ai/v1/tambola/actions/retire_team_member",
       "may": [
-        "ctk_:do",
-        "cta_:no",
+        "ctk_:ask_only",
+        "cta_:ask_only",
         "cth_:no"
       ],
       "money": "none",
       "money_needs_person": false,
-      "irreversible": true
+      "irreversible": true,
+      "money_reviewed": {
+        "by": "Claude builder session (read the gateway's own action; a person has not signed this off yet)",
+        "human_confirmed": false,
+        "why_none": "It removes a team member's access after a person approves. No payment is made or changed."
+      }
     },
     {
       "id": "change_extra_settings",
@@ -461,8 +471,8 @@
       "method": "POST",
       "path": "/api/ai/v1/tambola/actions/request_fresh_ai_key",
       "may": [
-        "ctk_:do",
-        "cta_:no",
+        "ctk_:ask_only",
+        "cta_:ask_only",
         "cth_:no"
       ],
       "money": "none",

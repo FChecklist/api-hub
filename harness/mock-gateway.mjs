@@ -12,8 +12,8 @@ export const SPEC = {
   game_status: { kind: "read", org: true, ai: true, idem: false, required: ["game_id"], game: true },
   create_game: { kind: "write", org: true, ai: true, idem: false, required: ["name", "start_at", "max_players"] },
   change_settings: { kind: "write", org: true, ai: true, idem: false, required: ["game_id"], game: true },
-  create_payment_link: { kind: "write", org: true, ai: false, idem: true, required: ["game_id"], game: true, confirm: (g) => `CREATE PAYMENT LINK ${g.id}` },
-  erase_guest_data: { kind: "write", org: true, ai: false, idem: true, required: ["game_id"], game: true, confirm: (g) => `ERASE GUEST DATA ${g.id}` },
+  create_payment_link: { kind: "write", org: true, ai: true, idem: true, required: ["game_id"], game: true, confirm: (g) => `CREATE PAYMENT LINK ${g.id}` },
+  erase_guest_data: { kind: "write", org: true, ai: "ask", idem: true, required: ["game_id"], game: true, confirm: (g) => `ERASE GUEST DATA ${g.id}`, approval: "always" },
   cancel_game: { kind: "write", org: true, ai: "ask", idem: true, required: ["game_id"], game: true, confirm: (g) => `CANCEL GAME ${g.id}`, approval: "when_paid" },
   reopen_game: { kind: "write", org: true, ai: "ask", idem: true, required: ["game_id", "start_at"], game: true, confirm: (g) => `REOPEN GAME ${g.id}`, approval: "always" },
 };

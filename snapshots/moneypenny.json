@@ -3,10 +3,16 @@
   "status": "Testing",
   "api": {
     "auth": "signed_hmac",
-    "origin": null,
+    "origin": "https://moneypenny.corporatetambola.com",
     "base_path": "/",
-    "deployed": false,
-    "deployed_proof": null
+    "deployed": true,
+    "deployed_proof": {
+      "checked_on": "2026-12-28",
+      "by": "Hub builder session, plain GET with no key",
+      "url": "https://moneypenny.corporatetambola.com/health",
+      "http_status": 200,
+      "how": "A plain GET with no key returned HTTP 200 and the service's own JSON with ok true. That shows the service answers at its address; it does not show that any signed call or AI key works, and the Hub has made none."
+    }
   },
   "keys": [
     "mk_:limited"
